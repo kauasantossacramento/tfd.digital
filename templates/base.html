@@ -56,6 +56,13 @@
   </header>
 
   <main id="conteudo">
+    {% if messages %}
+      <div class="container" style="padding-top:1rem">
+        {% for mensagem in messages %}
+          <div class="alerta alerta--{% if mensagem.tags == 'error' %}erro{% elif mensagem.tags == 'success' %}sucesso{% else %}atencao{% endif %}" role="alert">{{ mensagem }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
     {% block conteudo %}{% endblock %}
   </main>
 

@@ -1,0 +1,14 @@
+{% extends "pacientes/etapas/_base_etapa.html" %}
+
+{% block etapa_titulo %}Seus dados do SUS{% endblock %}
+
+{% block etapa_intro %}
+  <div style="display:flex;justify-content:center;margin-bottom:1rem">
+    {% include "components/icone_documento.html" with tipo="cartao-sus" rotulo="Cartão SUS" tamanho=64 %}
+  </div>
+  <details style="margin-bottom:1rem">
+    <summary style="cursor:pointer;font-weight:600;color:var(--cor-secundaria)">Não sei meu número do Cartão SUS</summary>
+    <p style="margin:0.5rem 0 0">O número fica impresso no seu cartão do SUS. Se você não tem o cartão em mãos,
+    pode consultar na sua Unidade de Saúde (posto) ou no aplicativo <strong>Meu SUS Digital (Conecte SUS)</strong>.</p>
+  </details>
+{% endblock %}

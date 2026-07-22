@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cadastro — Revisão — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:560px">
+      {% include "components/stepper.html" with etapa=etapa nomes_etapas=nomes_etapas rascunho_salvo=True %}
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Confira seus dados</h2>
+          <p>Toque em "Corrigir" para ajustar qualquer informação antes de concluir.</p>
+        </div>
+        <div class="cartao__corpo">
+          <div class="bloco-revisao">
+            <div class="bloco-revisao__cabecalho">
+              <h3>Identificação</h3>
+              <a class="botao botao--contorno" href="{% url 'wizard_etapa' etapa=1 %}?de=revisao">Corrigir</a>
+            </div>
+            <p><strong>Nome:</strong> {{ dados.nome_completo|default:"—" }}</p>
+            <p><strong>CPF:</strong> {{ dados.cpf|default:"—" }}</p>
+            <p><strong>Nascimento:</strong> {{ dados.data_nascimento|default:"—" }}</p>
+            <p><strong>Nome da mãe:</strong> {{ dados.nome_mae|default:"—" }}</p>
+          </div>
+
+          <div class="bloco-revisao">
+            <div class="bloco-revisao__cabecalho">
+              <h3>Contato e endereço</h3>
+              <a class="botao botao--contorno" href="{% url 'wizard_etapa' etapa=2 %}?de=revisao">Corrigir</a>
+            </div>
+            <p><strong>Endereço:</strong> {{ dados.logradouro|default:"—" }}, {{ dados.numero|default:"s/n" }} — {{ dados.bairro|default:"" }}, {{ dados.cidade|default:"" }}/{{ dados.uf|default:"" }} — CEP {{ dados.cep|default:"—" }}</p>
+            <p><strong>Telefones:</strong> {{ dados.telefone_contato|default:"—" }}{% if dados.telefone_alternativo %} · {{ dados.telefone_alternativo }}{% endif %}</p>
+          </div>
+
+          <div class="bloco-revisao">
+            <div class="bloco-revisao__cabecalho">
+              <h3>SUS e documentos</h3>
+              <a class="botao botao--contorno" href="{% url 'wizard_etapa' etapa=3 %}?de=revisao">Corrigir</a>
+            </div>
+            <p><strong>Cartão SUS:</strong> {{ dados.cartao_sus|default:"—" }}</p>
+            <div style="display:flex;gap:1.5rem;margin-top:0.5rem">
+              {% include "components/icone_documento.html" with tipo="identidade" rotulo="RG/CNH" estado=paciente.documento_identidade|yesno:"validado,neutro" %}
+              {% include "components/icone_documento.html" with tipo="comprovante-residencia" rotulo="Residência" estado=paciente.comprovante_residencia|yesno:"validado,neutro" %}
+            </div>
+            {% if not paciente.documento_identidade or not paciente.comprovante_residencia %}
+              <p><a class="botao botao--contorno" href="{% url 'wizard_etapa' etapa=4 %}?de=revisao" style="margin-top:0.5rem">Enviar documentos</a></p>
+            {% endif %}
+          </div>
+
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            <button type="submit" class="botao botao--primario botao--largo">Concluir Cadastro</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

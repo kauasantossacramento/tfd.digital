@@ -11,6 +11,7 @@ urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("", include("accounts.urls")),
     path("", include("dashboard.urls")),
+    path("", include("pacientes.urls")),
     path("manifest.json", ManifestView.as_view(), name="pwa_manifest"),
     path("sw.js", ServiceWorkerView.as_view(), name="service_worker"),
     path("offline/", OfflineView.as_view(), name="offline"),

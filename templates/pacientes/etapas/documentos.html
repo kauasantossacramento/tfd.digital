@@ -1,0 +1,19 @@
+{% extends "pacientes/etapas/_base_etapa.html" %}
+
+{% block etapa_titulo %}Seus documentos{% endblock %}
+{% block etapa_subtitulo %}Etapa {{ etapa }} de {{ total_etapas }} — pode tirar foto com o celular.{% endblock %}
+{% block form_attrs %}enctype="multipart/form-data"{% endblock %}
+
+{% block etapa_intro %}
+  <div style="display:flex;justify-content:center;gap:1.5rem;margin-bottom:1rem">
+    {% include "components/icone_documento.html" with tipo="identidade" rotulo="RG/CNH" estado=paciente.documento_identidade|yesno:"validado,neutro" %}
+    {% include "components/icone_documento.html" with tipo="comprovante-residencia" rotulo="Comp. residência" estado=paciente.comprovante_residencia|yesno:"validado,neutro" %}
+  </div>
+  {% if paciente.documento_identidade or paciente.comprovante_residencia %}
+    <div class="alerta alerta--sucesso" role="status">
+      {% if paciente.documento_identidade %}✓ Documento de identidade já enviado.{% endif %}
+      {% if paciente.comprovante_residencia %}✓ Comprovante de residência já enviado.{% endif %}
+      Só envie de novo se quiser trocar o arquivo.
+    </div>
+  {% endif %}
+{% endblock %}

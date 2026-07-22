@@ -44,4 +44,23 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 2. Superusuário é isento do middleware LGPD (senão o primeiro acesso ao `/admin/` de uma instância recém-instalada ficaria travado).
 3. Username interno = CPF (11 dígitos) para pacientes; perfis internos podem usar username tradicional.
 
-## Próxima fase: Fase 2 — Cadastro do Paciente (Wizard)
+## Fase 2 — Cadastro do Paciente / Wizard (concluída em 22/07/2026)
+
+**Entregue:**
+- Model `Paciente` com todos os campos da seção 2.3, propriedades calculadas (`idade`, `eh_idoso`, `eh_menor`, `acompanhante_obrigatorio` — regra 4.2) e campos de rascunho (`rascunho_wizard_step`, `rascunho_wizard_dados` JSON).
+- Wizard próprio de 5 etapas (`pacientes/wizard.py` orquestra; views finas): Identificação → Contato/Endereço → Cartão SUS → Documentos → Revisão.
+- Rascunho automático a cada "Próximo"; tela de retomada ("continuar de onde parou / recomeçar"); guard que impede pular etapas não alcançadas.
+- Revisão final com blocos editáveis (link "Corrigir" volta à etapa com `?de=revisao` e retorna direto à revisão após salvar) — sem refazer o wizard.
+- Validação de CPF client-side (máscara + dígito verificador em `static/js/formularios.js`) e server-side; CNS validado pelo algoritmo oficial.
+- CEP com autopreenchimento via ViaCEP (fetch no blur, tolerante a falta de internet).
+- `stepper.html` com indicador de "rascunho salvo"; ícones ilustrados nas etapas 3 e 4 via `icone_documento.html` (estados neutro/validado conforme upload).
+- Uploads (RG/CNH, comprovante) com validação de extensão e tamanho (10 MB), atributo `capture` para tirar foto no celular.
+- 8 novos testes (total 27) cobrindo os critérios de aceite: retomada exata da etapa com dados preservados, CPF inválido rejeitado, revisão editável sem perda, fluxo completo.
+
+**Decisões:**
+1. Wizard com implementação própria (permitida pelo manual) em vez de `django-formtools` — o rascunho precisa viver no banco (`rascunho_wizard_dados`), não na sessão, para sobreviver a troca de aparelho/navegador.
+2. `Acompanhante` adiado para a Fase 3: o model tem FK obrigatória para `SolicitacaoTFD`, que ainda não existe.
+3. Arquivos da Etapa 4 salvos direto em `FileField`s do `Paciente` (`documento_identidade`, `comprovante_residencia`) — arquivo não é serializável em JSON de rascunho. O manual não previa esses campos no model; desvio pragmático registrado.
+4. Mensagens (`django.contrib.messages`) renderizadas globalmente no `base.html` — alertas de pendência aparecem em qualquer tela.
+
+## Próxima fase: Fase 3 — Núcleo de Solicitações de TFD

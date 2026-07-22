@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titulo %}Continuar cadastro — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:460px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Você tem um cadastro iniciado</h2>
+          <p>Suas respostas ficaram salvas. Deseja continuar de onde parou?</p>
+        </div>
+        <div class="cartao__corpo">
+          <p>Você parou na etapa <strong>{{ etapa }} de 5 ({{ nome_etapa }})</strong>.</p>
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            <button type="submit" name="acao" value="continuar" class="botao botao--primario botao--largo">
+              Continuar de onde parei
+            </button>
+            <button type="submit" name="acao" value="recomecar" class="botao botao--contorno botao--largo">
+              Recomeçar do zero
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

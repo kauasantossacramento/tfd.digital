@@ -1,0 +1,19 @@
+{% comment %}
+Barra de progresso do wizard (seção 3.4).
+Parâmetros: etapa (atual, 1-based), total_etapas, nomes_etapas (lista), rascunho_salvo (bool)
+{% endcomment %}
+<nav class="stepper" aria-label="Progresso do cadastro">
+  <ol class="stepper__lista">
+    {% for nome in nomes_etapas %}
+      <li class="stepper__passo
+                 {% if forloop.counter < etapa %}stepper__passo--feito{% elif forloop.counter == etapa %}stepper__passo--atual{% endif %}"
+          {% if forloop.counter == etapa %}aria-current="step"{% endif %}>
+        <span class="stepper__bolinha">{% if forloop.counter < etapa %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="stepper__nome">{{ nome }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if rascunho_salvo %}
+    <p class="stepper__rascunho" role="status">✓ Suas respostas estão salvas. Pode sair e voltar quando quiser.</p>
+  {% endif %}
+</nav>

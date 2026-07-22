@@ -448,6 +448,80 @@ a { color: var(--cor-secundaria); }
 .alerta--sucesso { background: color-mix(in srgb, var(--cor-sucesso) 12%, white); color: var(--cor-sucesso); }
 .alerta--atencao { background: color-mix(in srgb, var(--cor-atencao) 15%, white); color: #7A5700; }
 
+/* --------------------------------------------------------------------------
+   Stepper do wizard (seção 3.4) + blocos de revisão
+   -------------------------------------------------------------------------- */
+.stepper { margin-bottom: 1.25rem; }
+.stepper__lista {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stepper__passo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--cor-texto-suave);
+}
+.stepper__bolinha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #C7CCD1;
+  background: var(--cor-branco);
+  font-weight: 700;
+}
+.stepper__passo--atual .stepper__bolinha {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+}
+.stepper__passo--feito .stepper__bolinha {
+  border-color: var(--cor-sucesso);
+  background: var(--cor-sucesso);
+  color: var(--cor-branco);
+}
+.stepper__passo--atual { color: var(--cor-texto); font-weight: 600; }
+.stepper__nome { font-size: 0.75rem; text-align: center; }
+@media (min-width: 480px) { .stepper__nome { font-size: 0.85rem; } }
+.stepper__rascunho {
+  text-align: center;
+  color: var(--cor-sucesso);
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0;
+}
+
+.wizard-acoes {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.wizard-acoes .botao { flex: 1; }
+
+.bloco-revisao {
+  border: 1px solid #E3E6E9;
+  border-radius: var(--raio-borda);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.bloco-revisao__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.bloco-revisao h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.bloco-revisao p { margin: 0.25rem 0; }
+
 /* Acessibilidade: respeitar preferência por menos movimento */
 @media (prefers-reduced-motion: reduce) {
   .pwa-indicador { animation: none; }
