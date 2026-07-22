@@ -1,0 +1,70 @@
+# TFD.Digital — ambiente local de desenvolvimento (Fase 0)
+# O compose de produção (com Nginx, Celery beat, etc.) chega na Fase 11.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tfd
+      POSTGRES_USER: tfd
+      POSTGRES_PASSWORD: tfd
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tfd"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://tfd:tfd@db:5432/tfd
+      REDIS_URL: redis://redis:6379/0
+      DEBUG: "True"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+      - media:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery:
+    build: .
+    command: celery -A config worker -l info
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://tfd:tfd@db:5432/tfd
+      REDIS_URL: redis://redis:6379/0
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

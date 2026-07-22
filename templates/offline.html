@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}Sem conexão — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:520px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Sem conexão com a internet</h2>
+        </div>
+        <div class="cartao__corpo">
+          <p>Não foi possível carregar esta página porque seu aparelho está sem internet no momento.</p>
+          <p>Verifique sua conexão e tente novamente.</p>
+          <a class="botao botao--primario" href="/">Tentar novamente</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

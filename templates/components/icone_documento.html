@@ -1,0 +1,25 @@
+{% comment %}
+Componente único para renderizar ícones ilustrados de documentos (seção 3.11).
+Nunca escrever <svg> solto em uma tela — sempre incluir este componente.
+
+Parâmetros:
+  tipo    — slug do ícone: cartao-sus | identidade | cpf | comprovante-residencia |
+            laudo-medico | exame | acompanhante | protocolo | viagem
+  rotulo  — texto exibido abaixo/ao lado do ícone (ex.: "Cartão SUS")
+  estado  — neutro (padrão) | pendente | validado
+  tamanho — tamanho em px (padrão 48)
+Uso: {% include "components/icone_documento.html" with tipo="cartao-sus" rotulo="Cartão SUS" estado="validado" %}
+{% endcomment %}
+<span class="icone-documento icone-documento--{{ estado|default:'neutro' }}" role="img" aria-label="{{ rotulo }}{% if estado == 'validado' %} — documento validado{% elif estado == 'pendente' %} — aguardando validação{% else %} — ainda não enviado{% endif %}">
+  <span class="icone-documento__figura" style="--icone-tamanho: {{ tamanho|default:48 }}px">
+    <svg class="icone-documento__svg" width="{{ tamanho|default:48 }}" height="{{ tamanho|default:48 }}" aria-hidden="true" focusable="false">
+      <use href="#icon-{{ tipo }}"></use>
+    </svg>
+    {% if estado == 'validado' %}
+      <svg class="icone-documento__selo" width="20" height="20" aria-hidden="true" focusable="false">
+        <use href="#icon-selo-validado"></use>
+      </svg>
+    {% endif %}
+  </span>
+  {% if rotulo %}<span class="icone-documento__rotulo">{{ rotulo }}</span>{% endif %}
+</span>

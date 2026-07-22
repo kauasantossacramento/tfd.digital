@@ -1,0 +1,24 @@
+/* ==========================================================================
+   TFD.Digital — Tokens de design (seção 3.3 do manual)
+   --tenant-cor-primaria / --tenant-cor-secundaria são injetadas por um
+   <style> inline no <head> do base.html, lidas de ConfiguracaoInstitucional.
+   ========================================================================== */
+:root {
+  --cor-primaria: var(--tenant-cor-primaria, #0B5E3D);
+  --cor-primaria-escura: color-mix(in srgb, var(--cor-primaria) 80%, black);
+  --cor-primaria-suave: color-mix(in srgb, var(--cor-primaria) 10%, white);
+  --cor-secundaria: var(--tenant-cor-secundaria, #1877F2);
+  --cor-sucesso: #1E8E3E;
+  --cor-atencao: #E8A400;
+  --cor-erro: #C62828;
+  --cor-texto: #1A1A1A;
+  --cor-texto-suave: #5A5A5A;
+  --cor-fundo: #F5F6F7;
+  --cor-branco: #FFFFFF;
+  --fonte-base: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tamanho-texto-base: 16px;      /* nunca abaixo disso — público idoso */
+  --raio-borda: 14px;
+  --raio-borda-botao: 999px;       /* botões em pílula, padrão SIGAL */
+  --sombra-card: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --area-toque-minima: 44px;       /* WCAG / público-alvo do sistema */
+}

@@ -1,0 +1,20 @@
+{% comment %}
+Botão "Instalar aplicativo" (seção 3.12). Estados controlados por pwa.js:
+  - escondido por padrão; aparece só quando o navegador sinaliza instalabilidade
+    (beforeinstallprompt) ou quando é iOS não instalado;
+  - some por completo em modo standalone (app já instalado);
+  - selo "já instalado" quando aplicável.
+Parâmetros: variante = "destaque" (hero da home) | "discreto" (header/painel)
+{% endcomment %}
+{% if variante == "destaque" %}
+  <button type="button" hidden data-pwa-instalar class="botao botao--claro">
+    <span aria-hidden="true">📲</span> Instalar Aplicativo
+    <span class="pwa-indicador" aria-hidden="true"></span>
+  </button>
+{% else %}
+  <button type="button" hidden data-pwa-instalar class="botao botao--contorno" title="Adicionar o {{ config.nome_programa }} à tela do seu celular">
+    <span aria-hidden="true">📲</span> Instalar
+    <span class="pwa-indicador" aria-hidden="true"></span>
+  </button>
+{% endif %}
+<span hidden data-pwa-instalado class="pwa-selo-instalado">✓ Você já tem o app instalado</span>

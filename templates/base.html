@@ -1,0 +1,75 @@
+{% load static tfd_icons %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ config.nome_programa }} — {{ config.nome_municipio }}{% endblock %}</title>
+  <meta name="description" content="{{ config.texto_ajuda_home }}">
+  <meta name="theme-color" content="{{ config.cor_primaria }}">
+
+  {# PWA — manifest dinâmico por município (seção 3.12) #}
+  <link rel="manifest" href="{% url 'pwa_manifest' %}">
+  {% if config.logo %}<link rel="apple-touch-icon" href="{{ config.logo.url }}">{% endif %}
+
+  {# Cores do município injetadas de ConfiguracaoInstitucional (seção 3.3) #}
+  <style>
+    :root {
+      --tenant-cor-primaria: {{ config.cor_primaria }};
+      --tenant-cor-secundaria: {{ config.cor_secundaria }};
+    }
+  </style>
+  <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block css_extra %}{% endblock %}
+</head>
+<body>
+  {# Sprite de ícones inline — habilita <use href="#icon-..."> em toda tela #}
+  {% sprite_icones %}
+
+  <header class="header">
+    <div class="container header__conteudo">
+      <a class="header__marca" href="{% url 'home' %}">
+        {% if config.brasao %}
+          <img class="header__brasao" src="{{ config.brasao.url }}" alt="Brasão de {{ config.nome_municipio }}">
+        {% endif %}
+        <span>
+          <span class="header__nome-programa">{{ config.nome_programa }}</span>
+          <span class="header__nome-municipio">{{ config.nome_municipio }}</span>
+        </span>
+      </a>
+      <nav class="header__nav" aria-label="Menu principal">
+        <a href="{% url 'home' %}">Início</a>
+        <a href="#minhas-solicitacoes">Minhas Solicitações</a>
+        <a href="#ajuda">Ajuda</a>
+      </nav>
+      <div class="header__acoes">
+        {% include "components/botao_instalar_app.html" with variante="discreto" %}
+        <a class="botao botao--primario" href="{{ LOGIN_URL|default:'/entrar/' }}">Entrar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape__conteudo">
+      <span class="rodape__sistema">{{ config.nome_programa }} — Tratamento Fora de Domicílio</span>
+      <span>Prefeitura de {{ config.nome_municipio }} · Secretaria Municipal de Saúde</span>
+      {% if config.telefone_secretaria %}<span>Telefone: {{ config.telefone_secretaria }}</span>{% endif %}
+      <a class="rodape__assinatura" href="https://kstec.online" target="_blank" rel="noopener">
+        <span>{% now "Y" %} · Desenvolvido por</span>
+        <img class="logo-kstec" src="{% static 'img/ks-tec-logo.png' %}" alt="KS TEC Soluções de Tecnologia">
+      </a>
+      <span>KS TEC SOLUÇÕES DE TECNOLOGIA LTDA — CNPJ 62.501.281/0001-13</span>
+    </div>
+  </footer>
+
+  {% include "components/assistente_flutuante.html" %}
+  {% include "components/modal_instalar_app.html" %}
+
+  <script src="{% static 'js/pwa.js' %}" defer></script>
+  {% block js_extra %}{% endblock %}
+</body>
+</html>

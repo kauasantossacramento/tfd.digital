@@ -1,0 +1,408 @@
+/* ==========================================================================
+   TFD.Digital — layout base (mobile-first, padrão visual SIGAL, seção 3.2)
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: var(--tamanho-texto-base); }
+
+body {
+  margin: 0;
+  font-family: var(--fonte-base);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; }
+
+a { color: var(--cor-secundaria); }
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Botões — pílula, área de toque mínima 44px
+   -------------------------------------------------------------------------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--area-toque-minima);
+  padding: 0.65rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--raio-borda-botao);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.botao:focus-visible { outline: 3px solid var(--cor-secundaria); outline-offset: 2px; }
+
+.botao--primario { background: var(--cor-primaria); color: var(--cor-branco); }
+.botao--primario:hover { background: var(--cor-primaria-escura); }
+
+.botao--contorno {
+  background: transparent;
+  color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+.botao--contorno:hover { background: var(--cor-primaria-suave); }
+
+.botao--claro { background: var(--cor-branco); color: var(--cor-primaria); }
+.botao--claro:hover { background: var(--cor-primaria-suave); }
+
+/* --------------------------------------------------------------------------
+   Header fixo e simples (seção 3.2)
+   -------------------------------------------------------------------------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--cor-branco);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.header__conteudo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+}
+.header__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--cor-texto);
+}
+.header__brasao { height: 40px; width: auto; }
+.header__nome-programa {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--cor-primaria);
+  white-space: nowrap;
+}
+.header__nome-municipio {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  display: block;
+  line-height: 1.2;
+}
+.header__nav {
+  display: none;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.header__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--area-toque-minima);
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--raio-borda-botao);
+  color: var(--cor-texto);
+  text-decoration: none;
+  font-weight: 600;
+}
+.header__nav a:hover { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+.header__acoes { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+
+@media (min-width: 768px) {
+  .header__nav { display: flex; }
+  .header__acoes { margin-left: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Hero / banner da home (gradiente na cor institucional)
+   -------------------------------------------------------------------------- */
+.hero {
+  background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-escura) 100%);
+  color: var(--cor-branco);
+  padding: 3rem 0 3.5rem;
+  text-align: center;
+}
+.hero h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+  line-height: 1.2;
+}
+.hero p {
+  margin: 0 auto 1.75rem;
+  max-width: 640px;
+  font-size: 1.1rem;
+  opacity: 0.95;
+}
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   Cartão central com header colorido (padrão "Acesso ao SIGAL")
+   -------------------------------------------------------------------------- */
+.cartao {
+  background: var(--cor-branco);
+  border-radius: var(--raio-borda);
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+}
+.cartao__cabecalho {
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  padding: 1.25rem 1.5rem;
+}
+.cartao__cabecalho h2 { margin: 0; font-size: 1.3rem; }
+.cartao__cabecalho p { margin: 0.25rem 0 0; opacity: 0.9; font-size: 0.95rem; }
+.cartao__corpo { padding: 1.5rem; }
+
+/* --------------------------------------------------------------------------
+   Cards de ação ("O que você deseja fazer")
+   -------------------------------------------------------------------------- */
+.grade-acoes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .grade-acoes { grid-template-columns: repeat(3, 1fr); }
+}
+.card-acao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  background: var(--cor-branco);
+  border-radius: var(--raio-borda);
+  box-shadow: var(--sombra-card);
+  padding: 1.5rem;
+  color: var(--cor-primaria);
+}
+.card-acao--destaque { border: 2px solid var(--cor-primaria); }
+.card-acao h3 { margin: 0; font-size: 1.15rem; color: var(--cor-texto); }
+.card-acao p { margin: 0; color: var(--cor-texto-suave); font-size: 0.95rem; }
+.card-acao .botao { margin-top: auto; }
+
+/* --------------------------------------------------------------------------
+   Jornada do Cidadão — 5 passos numerados (padrão SIGAL)
+   -------------------------------------------------------------------------- */
+.jornada {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  counter-reset: passo;
+}
+@media (min-width: 768px) {
+  .jornada { grid-template-columns: repeat(5, 1fr); }
+}
+.jornada__passo {
+  background: var(--cor-branco);
+  border-radius: var(--raio-borda);
+  box-shadow: var(--sombra-card);
+  padding: 1.25rem 1rem;
+  text-align: center;
+}
+.jornada__passo::before {
+  counter-increment: passo;
+  content: counter(passo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.6rem;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.jornada__passo strong { display: block; margin-bottom: 0.25rem; }
+.jornada__passo span { color: var(--cor-texto-suave); font-size: 0.9rem; }
+
+.secao { padding: 2.5rem 0; }
+.secao__titulo {
+  text-align: center;
+  font-size: 1.5rem;
+  margin: 0 0 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Ícones de documentos — 3 estados (seção 3.11)
+   -------------------------------------------------------------------------- */
+.icone-documento {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+.icone-documento__figura {
+  position: relative;
+  display: inline-flex;
+  width: var(--icone-tamanho, 48px);
+  height: var(--icone-tamanho, 48px);
+}
+.icone-documento__selo {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+}
+.icone-documento__rotulo { font-size: 0.85rem; font-weight: 600; }
+
+.icone-documento--neutro { color: var(--cor-texto-suave); }
+.icone-documento--neutro .icone-documento__svg { opacity: 0.75; }
+.icone-documento--pendente { color: var(--cor-atencao); }
+.icone-documento--validado { color: var(--cor-sucesso); }
+
+/* --------------------------------------------------------------------------
+   Rodapé institucional (seção 3.2) — logo KS TEC adaptada ao fundo por CSS
+   -------------------------------------------------------------------------- */
+.rodape {
+  background: #14181D;
+  color: #C9CFD6;
+  padding: 2rem 0 1.25rem;
+  margin-top: 3rem;
+  font-size: 0.95rem;
+}
+.rodape__conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.rodape__sistema { font-weight: 700; color: var(--cor-branco); }
+.rodape__assinatura {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+.rodape__assinatura:hover .logo-kstec { opacity: 1; }
+
+/* A logo original da KS TEC é azul sólido. Em fundo escuro (rodapé padrão),
+   vira branca via filter; em fundos claros (.rodape--claro, PDFs, etc.)
+   mantém a cor original. */
+.logo-kstec { height: 30px; width: auto; opacity: 0.9; transition: opacity 0.15s ease; }
+.fundo-escuro .logo-kstec,
+.rodape .logo-kstec { filter: brightness(0) invert(1); }
+.rodape--claro { background: var(--cor-branco); color: var(--cor-texto-suave); }
+.rodape--claro .logo-kstec { filter: none; }
+.rodape--claro .rodape__sistema { color: var(--cor-texto); }
+
+/* --------------------------------------------------------------------------
+   Widget flutuante do assistente (placeholder funcional na Fase 0)
+   -------------------------------------------------------------------------- */
+.assistente-flutuante {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: var(--cor-secundaria);
+  color: var(--cor-branco);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.assistente-flutuante svg { width: 28px; height: 28px; }
+.assistente-flutuante__balao {
+  position: fixed;
+  right: 1rem;
+  bottom: 5.2rem;
+  z-index: 90;
+  max-width: 260px;
+  background: var(--cor-branco);
+  color: var(--cor-texto);
+  border-radius: var(--raio-borda);
+  box-shadow: var(--sombra-card);
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Botão e modal de instalação do PWA (seção 3.12)
+   -------------------------------------------------------------------------- */
+[data-pwa-instalar] { position: relative; }
+[data-pwa-instalar][hidden] { display: none !important; }
+.pwa-indicador {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-atencao);
+  animation: pwa-pulso 1.8s ease-in-out infinite;
+}
+@keyframes pwa-pulso {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+.pwa-selo-instalado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--cor-sucesso);
+  font-weight: 600;
+}
+
+.modal-pwa[hidden] { display: none !important; }
+.modal-pwa {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.55);
+}
+.modal-pwa__caixa {
+  width: 100%;
+  max-width: 420px;
+  background: var(--cor-branco);
+  border-radius: var(--raio-borda);
+  overflow: hidden;
+}
+.modal-pwa__cabecalho {
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  padding: 1.1rem 1.4rem;
+}
+.modal-pwa__cabecalho h2 { margin: 0; font-size: 1.2rem; }
+.modal-pwa__corpo { padding: 1.4rem; }
+.modal-pwa__corpo ul { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }
+.modal-pwa__corpo li { margin-bottom: 0.4rem; }
+.modal-pwa__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1.4rem 1.4rem;
+}
+.modal-pwa__ilustracao { text-align: center; margin-bottom: 0.5rem; color: var(--cor-primaria); }
+@media (min-width: 480px) {
+  .modal-pwa__acoes { flex-direction: row; justify-content: flex-end; }
+}
+
+/* Acessibilidade: respeitar preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .pwa-indicador { animation: none; }
+  * { transition: none !important; }
+}

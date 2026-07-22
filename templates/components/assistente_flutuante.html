@@ -1,0 +1,13 @@
+{% comment %}
+Widget flutuante do assistente (seção 3.2/3.9). Na Fase 0 é um placeholder
+visual com balão de boas-vindas; o chat com IA chega na Fase 7.
+{% endcomment %}
+<div class="assistente-flutuante__balao" id="assistente-balao" role="status">
+  Posso te ajudar a entender seu pedido de TFD. Clique para conversar!
+</div>
+<button type="button" class="assistente-flutuante" aria-label="Abrir assistente de ajuda"
+        onclick="document.getElementById('assistente-balao').textContent = 'O assistente estará disponível em breve. Por enquanto, ligue para a Secretaria: {{ config.telefone_secretaria|default:'telefone em breve' }}.'">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+</button>
