@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meu painel — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:720px">
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.25rem">
+        <h1 style="margin:0;font-size:1.5rem">Olá, {{ paciente.nome_completo|default:user.first_name }}!</h1>
+        <div style="display:flex;gap:0.5rem;align-items:center">
+          {% include "components/botao_instalar_app.html" with variante="discreto" %}
+          <a class="botao botao--primario" href="{% url 'solicitacao_nova' %}">Nova Solicitação</a>
+        </div>
+      </div>
+
+      {% if documentos_rejeitados %}
+        <div class="cartao" style="margin-bottom:1.25rem;border:2px solid var(--cor-erro)">
+          <div class="cartao__corpo">
+            <h3 style="margin-top:0;color:var(--cor-erro)">Atenção: falta resolver um documento</h3>
+            {% for documento in documentos_rejeitados %}
+              <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:0.75rem">
+                {% include "components/icone_documento.html" with tipo="exame" rotulo=documento.get_tipo_documento_display estado="pendente" %}
+                <div style="flex:1;min-width:200px">
+                  <p style="margin:0"><strong>Por quê:</strong> {{ documento.motivo_rejeicao }}</p>
+                  <form method="post" action="{% url 'reenviar_documento' pk=documento.pk %}" enctype="multipart/form-data" class="formulario" style="display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem">
+                    {% csrf_token %}
+                    <input type="file" name="arquivo" accept=".pdf,image/*" capture="environment" required>
+                    <button type="submit" class="botao botao--primario">Reenviar</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if destaque %}
+        <div class="cartao" style="margin-bottom:1.25rem">
+          <div class="cartao__cabecalho">
+            <h2>Seu pedido mais recente</h2>
+            <p>Protocolo {{ destaque.protocolo }}</p>
+          </div>
+          <div class="cartao__corpo">
+            <p style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap">
+              {% include "components/badge_status.html" with status=destaque.status %}
+              <span>{{ destaque.status_amigavel }}</span>
+            </p>
+            {% if destaque.status == "DOCUMENTACAO_PENDENTE" %}
+              <div class="alerta alerta--erro"><strong>O que falta:</strong> {{ destaque.pendencia_descricao }}</div>
+            {% endif %}
+
+            <h3>Seus documentos</h3>
+            <div style="display:flex;gap:1.25rem;flex-wrap:wrap">
+              {% for doc in documentos %}
+                {% include "components/icone_documento.html" with tipo=doc.tipo rotulo=doc.rotulo estado=doc.estado %}
+              {% endfor %}
+            </div>
+            <p style="margin-top:1rem">
+              <a class="botao botao--contorno" href="{% url 'solicitacao_detalhe' pk=destaque.pk %}">Ver linha do tempo completa</a>
+            </p>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if rascunho %}
+        <div class="alerta alerta--atencao">
+          Você tem uma solicitação começada e não enviada.
+          <a href="{% url 'solicitacao_etapa' pk=rascunho.pk etapa=rascunho.rascunho_etapa %}">Continuar de onde parei</a>
+        </div>
+      {% endif %}
+
+      <div class="cartao" id="minhas-solicitacoes">
+        <div class="cartao__cabecalho"><h2>Minhas Solicitações</h2></div>
+        <div class="cartao__corpo">
+          {% for solicitacao in solicitacoes %}
+            <a href="{% url 'solicitacao_detalhe' pk=solicitacao.pk %}"
+               style="display:flex;align-items:center;gap:0.9rem;padding:0.75rem 0;border-bottom:1px solid #EEE;text-decoration:none;color:inherit">
+              <svg width="36" height="36" aria-hidden="true" style="color:var(--cor-primaria)"><use href="#icon-protocolo"></use></svg>
+              <span style="flex:1">
+                <strong>{{ solicitacao.protocolo }}</strong><br>
+                <span style="color:var(--cor-texto-suave);font-size:0.9rem">
+                  {{ solicitacao.especialidade|default:"—" }} · {{ solicitacao.data_criacao|date:"d/m/Y" }}
+                </span>
+              </span>
+              {% include "components/badge_status.html" with status=solicitacao.status %}
+            </a>
+          {% empty %}
+            <p>Você ainda não enviou nenhuma solicitação de TFD.</p>
+            <a class="botao botao--primario" href="{% url 'solicitacao_nova' %}">Fazer minha primeira solicitação</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <p style="margin-top:1.25rem">
+        <a class="botao botao--contorno" href="{% url 'meus_dados' %}">Meus Dados (endereço e telefone)</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

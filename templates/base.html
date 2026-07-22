@@ -39,8 +39,10 @@
       </a>
       <nav class="header__nav" aria-label="Menu principal">
         <a href="{% url 'home' %}">Início</a>
-        <a href="#minhas-solicitacoes">Minhas Solicitações</a>
-        <a href="#ajuda">Ajuda</a>
+        {% if user.is_authenticated and user.tipo_perfil == "PACIENTE" %}
+          <a href="{% url 'painel_paciente' %}">Minhas Solicitações</a>
+        {% endif %}
+        <a href="{% url 'home' %}#ajuda">Ajuda</a>
       </nav>
       <div class="header__acoes">
         {% include "components/botao_instalar_app.html" with variante="discreto" %}

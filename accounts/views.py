@@ -11,10 +11,22 @@ from core import ratelimit
 from .forms import CadastroForm, LoginForm
 
 
+def _destino_pos_login(usuario):
+    if usuario.tipo_perfil == "PACIENTE":
+        return "painel_paciente"
+    if usuario.tipo_perfil in ("ATENDENTE", "AUDITOR", "GESTOR"):
+        return "secretaria_fila"
+    return "home"
+
+
 class EntrarView(LoginView):
     template_name = "accounts/entrar.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def get_default_redirect_url(self):
+        from django.urls import reverse
+        return reverse(_destino_pos_login(self.request.user))
 
     def form_valid(self, form):
         ratelimit.limpar_falhas(self.request, form.data.get("username", ""))
@@ -47,7 +59,7 @@ class AceiteLGPDView(LoginRequiredMixin, TemplateView):
 
     def get(self, request, *args, **kwargs):
         if request.user.aceite_termos_lgpd_em:
-            return redirect("home")
+            return redirect(_destino_pos_login(request.user))
         return super().get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
@@ -55,5 +67,5 @@ class AceiteLGPDView(LoginRequiredMixin, TemplateView):
             request.user.aceite_termos_lgpd_em = timezone.now()
             request.user.primeiro_acesso = False
             request.user.save(update_fields=["aceite_termos_lgpd_em", "primeiro_acesso"])
-            return redirect("home")
+            return redirect(_destino_pos_login(request.user))
         return self.get(request, *args, **kwargs)

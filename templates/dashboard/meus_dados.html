@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus dados — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:520px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Meus dados</h2>
+          <p>Atualize seu endereço e telefones. O resto do cadastro fica como está.</p>
+        </div>
+        <div class="cartao__corpo">
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            {% for campo in form %}
+              <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                {{ campo }}
+                {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+                {% for erro in campo.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+              </div>
+            {% endfor %}
+            <div class="wizard-acoes">
+              <a class="botao botao--contorno" href="{% url 'painel_paciente' %}">Cancelar</a>
+              <button type="submit" class="botao botao--primario">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block js_extra %}
+  {% load static %}<script src="{% static 'js/formularios.js' %}" defer></script>
+{% endblock %}

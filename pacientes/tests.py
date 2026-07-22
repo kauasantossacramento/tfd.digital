@@ -90,7 +90,7 @@ class WizardTests(TestCase):
             "comprovante_residencia": arquivo_fake("conta.pdf"),
         })
         resposta = self.client.post("/cadastro-paciente/etapa/5/")
-        self.assertRedirects(resposta, "/")
+        self.assertRedirects(resposta, "/painel/")
         paciente = Paciente.objects.get(usuario=self.usuario)
         self.assertTrue(paciente.cadastro_completo)
         self.assertEqual(paciente.nome_completo, "Maria da Silva")

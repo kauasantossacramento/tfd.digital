@@ -81,4 +81,16 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 3. Historico é criado dentro de `services._transicionar` (caminho único de escrita); o signal fica responsável só pela notificação — mais auditável que signal para ambos.
 4. Aviso educativo de distância mínima (regra 4.1) adiado: depende de fonte de distância entre municípios (a definir — tabela IBGE/rotas). Registrado como pendência.
 
-## Próxima fase: Fase 4 — Painel do Paciente
+## Fase 4 — Painel do Paciente (concluída em 22/07/2026)
+
+**Entregue:**
+- `/painel/` (`dashboard/views_paciente.py`): cartão de destaque com status amigável da solicitação mais recente, lista "Minhas Solicitações" (protocolo + ícone + badge), grade de documentos com `icone_documento.html` nos estados neutro/pendente/validado refletindo `DocumentoAnexo.status_validacao`, alerta de rascunho não enviado, botão "Nova Solicitação" e botão de instalação do PWA (variante discreta).
+- Bloco de pendência em destaque: documentos `REJEITADO` aparecem com motivo e formulário de reenvio direto no painel.
+- Reenvio substitui apenas o documento apontado (regra 4.3); quando não resta rejeição, a solicitação volta automaticamente para `EM_ANALISE` via `services.reenviar_documentacao`.
+- "Meus Dados": atualização de endereço/telefones reutilizando o form da etapa 2, sem reabrir o wizard.
+- Pós-login direcionado por perfil: `PACIENTE` → `/painel/`, internos → `/secretaria/`; aceite LGPD idem. Menu "Minhas Solicitações" aponta para o painel.
+- 5 novos testes (total 46): nunca exibe status técnico, reenvio isolado do documento, isolamento entre pacientes, meus dados sem wizard, RBAC do painel.
+
+**Pendência:** bloco "próxima viagem" (cartão de embarque) entra na Fase 6 junto com o model `Viagem`.
+
+## Próxima fase: Fase 5 — Painel da Secretaria (Backoffice)
