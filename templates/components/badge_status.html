@@ -11,4 +11,7 @@ Nunca exibir o status técnico cru ao paciente.
 {% elif status == "CONCLUIDO" %}<span class="badge badge--neutro">Concluído</span>
 {% elif status == "NEGADO" %}<span class="badge badge--erro">Não aprovado</span>
 {% elif status == "CANCELADO" %}<span class="badge badge--neutro">Cancelado</span>
+{% elif status == "PENDENTE" %}<span class="badge badge--atencao">Aguardando validação</span>
+{% elif status == "VALIDO" %}<span class="badge badge--sucesso">Válido</span>
+{% elif status == "REJEITADO" %}<span class="badge badge--erro">Rejeitado</span>
 {% endif %}

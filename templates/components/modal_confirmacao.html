@@ -1,0 +1,23 @@
+{% comment %}
+Modal de confirmação para ações que exigem justificativa (seção 3.4).
+Parâmetros: id, titulo, acao_url_nome (nome da url), pk, acao, campo_label, botao_rotulo
+{% endcomment %}
+<div class="modal-pwa" id="{{ id }}" hidden role="dialog" aria-modal="true">
+  <div class="modal-pwa__caixa">
+    <div class="modal-pwa__cabecalho"><h2>{{ titulo }}</h2></div>
+    <div class="modal-pwa__corpo">
+      <form method="post" action="{% url acao_url_nome pk=pk acao=acao %}" class="formulario">
+        {% csrf_token %}
+        <div class="campo">
+          <label for="{{ id }}-justificativa">{{ campo_label }}</label>
+          <textarea id="{{ id }}-justificativa" name="justificativa" rows="3" required
+                    style="width:100%;border-radius:10px;border:2px solid #C7CCD1;padding:0.6rem 0.9rem;font-family:inherit"></textarea>
+        </div>
+        <div class="modal-pwa__acoes" style="padding:0">
+          <button type="button" class="botao botao--contorno" onclick="document.getElementById('{{ id }}').hidden=true">Cancelar</button>
+          <button type="submit" class="botao botao--primario">{{ botao_rotulo }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

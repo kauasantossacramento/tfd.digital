@@ -93,4 +93,24 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 
 **Pendência:** bloco "próxima viagem" (cartão de embarque) entra na Fase 6 junto com o model `Viagem`.
 
-## Próxima fase: Fase 5 — Painel da Secretaria (Backoffice)
+## Fase 5 — Painel da Secretaria / Backoffice (concluída em 22/07/2026)
+
+**Entregue:**
+- `/secretaria/` (`FilaTrabalhoView`): fila filtrável por status, especialidade e "só meus casos", ordenada por data de criação (mais antigo primeiro — urgência), com contagem por status e paginação.
+- `/secretaria/solicitacao/<pk>/` (`AnaliseSolicitacaoView`): laudo embutido (`<iframe>` para PDF, `<img>` para foto), checklist de documentos com botões Válido/Rejeitado (rejeição exige motivo, sempre visível ao paciente depois), dados do acompanhante, campo de observações internas (nunca exposto ao paciente).
+- Ações via `AcaoSolicitacaoView` (`triar`, `aprovar`, `pendencia`, `negar`), sempre passando pela máquina de estados de `solicitacoes.services` — nunca `.save()` direto; `TransicaoInvalida` vira mensagem amigável em vez de erro 500.
+- Restrição por perfil: `ATENDENTE` triagem apenas (bota Aprovar/Negar somem do HTML e o POST direto retorna 403 via `PermissionDenied` em `_exigir_decisao`); só `AUDITOR`/`GESTOR` aprovam ou negam.
+- `ValidarDocumentoView`: aprova ou rejeita documento individual; rejeição sem motivo é bloqueada no servidor.
+- Auditoria (regra 4.5): abrir a análise com laudo presente grava `LogAcesso` (usuário, solicitação, recurso `LAUDO_MEDICO`).
+- Modal de confirmação reutilizável (`modal_confirmacao.html`) para pendência/negativa, sempre pedindo justificativa antes de confirmar.
+- `badge_status.html` estendido para também traduzir `DocumentoAnexo.status_validacao` (PENDENTE/VALIDO/REJEITADO).
+- 12 novos testes (total 58): filtro de fila, restrição de perfil (HTML e POST direto), negar sem motivo bloqueado, pendência exige descrição, transição inválida não quebra a tela, log de acesso ao laudo, RBAC do paciente na tela de análise.
+
+**Decisões:**
+1. `AcaoSolicitacaoView` usa um único endpoint parametrizado por `acao` (`triar|aprovar|pendencia|negar`) em vez de 4 views — menos rotas, mesma cobertura de teste.
+2. Auditoria de acesso ao laudo é registrada no `GET` da tela de análise (não em endpoint separado) — é o único ponto onde o dado sensível é efetivamente exibido.
+3. Dashboard gerencial (perfil Gestor, gráficos) fica para uma iteração futura — o manual já prevê isso como parte da seção 3.8, mas não é um critério de aceite explícito da Fase 5; registrado como pendência.
+
+**Pendência conhecida:** dashboard gerencial com indicadores/gráficos (Chart.js) ainda não implementado.
+
+## Próxima fase: Fase 6 — Agendamento e Notificações

@@ -573,6 +573,54 @@ a { color: var(--cor-secundaria); }
 .timeline__data { font-size: 0.85rem; color: var(--cor-texto-suave); }
 .timeline__descricao { margin: 0.15rem 0 0; }
 
+/* --------------------------------------------------------------------------
+   Backoffice da Secretaria (seção 3.8) — fila e filtros
+   -------------------------------------------------------------------------- */
+.filtros-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.filtros-fila .campo { margin-bottom: 0; min-width: 180px; flex: 1; }
+.filtros-fila select {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 2px solid #C7CCD1;
+  padding: 0.4rem 0.6rem;
+  font-family: inherit;
+}
+
+.tabela-fila-scroll { overflow-x: auto; }
+.tabela-fila {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.tabela-fila th {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 2px solid #E3E6E9;
+  color: var(--cor-texto-suave);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.tabela-fila td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #EEE;
+  vertical-align: middle;
+}
+
+.paginacao {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 /* Acessibilidade: respeitar preferência por menos movimento */
 @media (prefers-reduced-motion: reduce) {
   .pwa-indicador { animation: none; }
