@@ -27,7 +27,7 @@ class LoginTests(TestCase):
         resposta = self.client.post(
             "/entrar/", {"username": "529.982.247-25", "password": SENHA}
         )
-        self.assertRedirects(resposta, "/painel/")
+        self.assertRedirects(resposta, "/cadastro-paciente/")
 
     def test_bloqueio_apos_5_tentativas(self):
         criar_usuario()
@@ -42,7 +42,7 @@ class LoginTests(TestCase):
         for _ in range(3):
             self.client.post("/entrar/", {"username": CPF_VALIDO, "password": "errada"})
         resposta = self.client.post("/entrar/", {"username": CPF_VALIDO, "password": SENHA})
-        self.assertRedirects(resposta, "/painel/")
+        self.assertRedirects(resposta, "/cadastro-paciente/")
 
 
 class AceiteLGPDTests(TestCase):

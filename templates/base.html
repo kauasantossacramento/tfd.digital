@@ -84,7 +84,10 @@
   {% include "components/assistente_flutuante.html" %}
   {% include "components/modal_instalar_app.html" %}
 
+  <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/vendor/alpine.min.js' %}" defer></script>
   <script src="{% static 'js/pwa.js' %}" defer></script>
+  <script src="{% static 'js/reveal.js' %}" defer></script>
   {% block js_extra %}{% endblock %}
 </body>
 </html>

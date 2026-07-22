@@ -2,12 +2,11 @@
 
 {% block conteudo %}
   <section class="hero">
-    <div class="container">
+    <div class="container hero__conteudo">
       <h1>Tratamento Fora de Domicílio<br>sem sair de casa</h1>
       <p>{{ config.texto_ajuda_home }}</p>
       <div class="hero__acoes">
-        <a class="botao botao--claro" href="#solicitar">Solicitar TFD</a>
-        <a class="botao botao--contorno" style="color:#fff;border-color:#fff" href="{% url 'entrar' %}">Entrar no Sistema</a>
+        <a class="botao botao--claro" href="{% url 'comecar' %}">Começar agora</a>
         {% include "components/botao_instalar_app.html" with variante="destaque" %}
       </div>
     </div>
@@ -15,10 +14,11 @@
 
   <section class="secao" id="solicitar">
     <div class="container">
-      <h2 class="secao__titulo">O que você deseja fazer?</h2>
+      <h2 class="secao__titulo reveal">O que você deseja fazer?</h2>
+      {% url 'comecar' as url_comecar %}
       <div class="grade-acoes">
-        {% include "components/card_acao.html" with icone="laudo-medico" titulo="Solicitar Tratamento Fora de Domicílio" descricao="Envie seu laudo médico e documentos e peça seu TFD pela internet." rotulo_botao="Começar solicitação" url="/entrar/" destaque=True %}
-        {% include "components/card_acao.html" with icone="protocolo" titulo="Consultar minha solicitação" descricao="Acompanhe o andamento do seu pedido e veja o que falta." rotulo_botao="Consultar" url="/entrar/" %}
+        {% include "components/card_acao.html" with icone="laudo-medico" titulo="Solicitar Tratamento Fora de Domicílio" descricao="Informe seus dados e peça seu TFD pela internet, sem precisar ir até a Secretaria." rotulo_botao="Começar solicitação" url=url_comecar destaque=True %}
+        {% include "components/card_acao.html" with icone="protocolo" titulo="Consultar minha solicitação" descricao="Já tem cadastro? Acompanhe o andamento do seu pedido e veja o que falta." rotulo_botao="Acessar minha conta" url=url_comecar %}
         {% include "components/card_acao.html" with icone="acompanhante" titulo="Falar com a Secretaria" descricao="Tire dúvidas com a equipe da Secretaria Municipal de Saúde." rotulo_botao="Ver contatos" url="#ajuda" %}
       </div>
     </div>
@@ -26,20 +26,20 @@
 
   <section class="secao">
     <div class="container">
-      <h2 class="secao__titulo">Como funciona — Jornada do Cidadão</h2>
+      <h2 class="secao__titulo reveal">Como funciona — Jornada do Cidadão</h2>
       <div class="jornada">
-        <div class="jornada__passo"><strong>Cadastro Único</strong><span>Você se cadastra uma única vez, no seu ritmo.</span></div>
-        <div class="jornada__passo"><strong>Laudo e Documentos</strong><span>Envie o laudo médico e seus documentos pelo celular.</span></div>
-        <div class="jornada__passo"><strong>Análise Médica</strong><span>A equipe de saúde avalia seu pedido.</span></div>
-        <div class="jornada__passo"><strong>Aprovação e Agendamento</strong><span>Você recebe a data, o horário e o veículo da viagem.</span></div>
-        <div class="jornada__passo"><strong>Acompanhamento</strong><span>Acompanhe tudo pelo sistema, sem filas.</span></div>
+        <div class="jornada__passo reveal"><strong>Cadastro Único</strong><span>Você se cadastra uma única vez, no seu ritmo.</span></div>
+        <div class="jornada__passo reveal"><strong>Laudo e Documentos</strong><span>Envie o laudo médico e seus documentos pelo celular.</span></div>
+        <div class="jornada__passo reveal"><strong>Análise Médica</strong><span>A equipe de saúde avalia seu pedido.</span></div>
+        <div class="jornada__passo reveal"><strong>Aprovação e Agendamento</strong><span>Você recebe a data, o horário e o veículo da viagem.</span></div>
+        <div class="jornada__passo reveal"><strong>Acompanhamento</strong><span>Acompanhe tudo pelo sistema, sem filas.</span></div>
       </div>
     </div>
   </section>
 
   <section class="secao" id="ajuda">
     <div class="container" style="max-width:640px">
-      <div class="cartao">
+      <div class="cartao reveal">
         <div class="cartao__cabecalho">
           <h2>Precisa de ajuda?</h2>
           <p>A Secretaria Municipal de Saúde está à disposição.</p>

@@ -6,7 +6,7 @@
   <section class="secao">
     <div class="container" style="max-width:560px">
       {% include "components/stepper.html" with etapa=etapa nomes_etapas=nomes_etapas rascunho_salvo=True %}
-      <div class="cartao">
+      <div class="cartao cartao--entrada">
         <div class="cartao__cabecalho">
           <h2>{% block etapa_titulo %}{{ nome_etapa }}{% endblock %}</h2>
           <p>{% block etapa_subtitulo %}Etapa {{ etapa }} de {{ total_etapas }}{% endblock %}</p>

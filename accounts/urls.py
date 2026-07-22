@@ -1,9 +1,11 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from .views import AceiteLGPDView, CadastroView, EntrarView
+from .views import AceiteLGPDView, CadastroView, ComecarView, EntrarView, VerificarCPFView
 
 urlpatterns = [
+    path("comecar/", ComecarView.as_view(), name="comecar"),
+    path("comecar/verificar-cpf/", VerificarCPFView.as_view(), name="verificar_cpf"),
     path("entrar/", EntrarView.as_view(), name="entrar"),
     path("sair/", auth_views.LogoutView.as_view(), name="sair"),
     path("cadastro/", CadastroView.as_view(), name="cadastro"),

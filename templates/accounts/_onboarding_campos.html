@@ -1,0 +1,41 @@
+{% comment %}
+Parcial dinâmico do fluxo "Começar" — devolvido pelo HTMX ao sair do campo
+CPF (existe=True/False), e reaproveitado no fallback sem JS (view final
+re-renderiza esta mesma seção quando falta preencher algo).
+Parâmetros: form, existe (True | False)
+{% endcomment %}
+{% if existe %}
+  <div class="entrada-suave onboarding-bloco onboarding-bloco--entrar">
+    <p class="alerta alerta--sucesso">✓ Encontramos sua conta! Digite sua senha para continuar.</p>
+    <div class="campo{% if form.senha.errors %} campo--erro{% endif %}">
+      <label for="{{ form.senha.id_for_label }}">Sua senha</label>
+      {{ form.senha }}
+      {% for erro in form.senha.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+    <p class="onboarding-link-secundario"><a href="{% url 'recuperar_senha' %}">Esqueci minha senha</a></p>
+  </div>
+{% elif existe == False %}
+  <div class="entrada-suave onboarding-bloco onboarding-bloco--criar">
+    <p class="alerta alerta--atencao">Esse CPF ainda não tem conta. Vamos criar a sua agora — é rápido.</p>
+    <div class="campo{% if form.senha.errors %} campo--erro{% endif %}">
+      <label for="{{ form.senha.id_for_label }}">Crie uma senha</label>
+      {{ form.senha }}
+      {% for erro in form.senha.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+    <div class="campo{% if form.confirmar_senha.errors %} campo--erro{% endif %}">
+      <label for="{{ form.confirmar_senha.id_for_label }}">Confirme a senha</label>
+      {{ form.confirmar_senha }}
+      {% for erro in form.confirmar_senha.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+    <div class="campo{% if form.data_nascimento.errors %} campo--erro{% endif %}">
+      <label for="{{ form.data_nascimento.id_for_label }}">Data de nascimento</label>
+      {{ form.data_nascimento }}
+      {% for erro in form.data_nascimento.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+    <div class="campo{% if form.nome_mae.errors %} campo--erro{% endif %}">
+      <label for="{{ form.nome_mae.id_for_label }}">Nome completo da sua mãe</label>
+      {{ form.nome_mae }}
+      {% for erro in form.nome_mae.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+  </div>
+{% endif %}

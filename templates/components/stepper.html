@@ -3,7 +3,7 @@ Barra de progresso do wizard (seção 3.4).
 Parâmetros: etapa (atual, 1-based), total_etapas, nomes_etapas (lista), rascunho_salvo (bool)
 {% endcomment %}
 <nav class="stepper" aria-label="Progresso do cadastro">
-  <ol class="stepper__lista">
+  <ol class="stepper__lista" style="--total-etapas: {{ nomes_etapas|length }}">
     {% for nome in nomes_etapas %}
       <li class="stepper__passo
                  {% if forloop.counter < etapa %}stepper__passo--feito{% elif forloop.counter == etapa %}stepper__passo--atual{% endif %}"

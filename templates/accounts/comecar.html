@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block titulo %}Vamos começar — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:480px">
+      <div class="cartao cartao--entrada">
+        <div class="cartao__cabecalho">
+          <h2>Vamos começar seu atendimento</h2>
+          <p>Preencha seus dados — identificamos sua conta automaticamente pelo CPF.</p>
+        </div>
+        <div class="cartao__corpo">
+          <form method="post" action="{% url 'comecar' %}" class="formulario" id="form-comecar">
+            {% csrf_token %}
+            <div class="campo{% if form.nome.errors %} campo--erro{% endif %}">
+              <label for="{{ form.nome.id_for_label }}">Nome</label>
+              {{ form.nome }}
+              {% for erro in form.nome.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+            </div>
+            <div class="campo{% if form.sobrenome.errors %} campo--erro{% endif %}">
+              <label for="{{ form.sobrenome.id_for_label }}">Sobrenome</label>
+              {{ form.sobrenome }}
+              {% for erro in form.sobrenome.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+            </div>
+            <div class="campo{% if form.cpf.errors %} campo--erro{% endif %}">
+              <label for="{{ form.cpf.id_for_label }}">CPF</label>
+              {{ form.cpf }}
+              {% for erro in form.cpf.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+            </div>
+
+            <div id="onboarding-carregando" class="htmx-indicator onboarding-carregando">
+              <span class="spinner-inline" aria-hidden="true"></span> Verificando CPF...
+            </div>
+
+            <div id="onboarding-dinamico">
+              {% if existe is not None %}
+                {% include "accounts/_onboarding_campos.html" %}
+              {% endif %}
+            </div>
+
+            <button type="submit" class="botao botao--primario botao--largo">Continuar</button>
+          </form>
+          <p class="onboarding-link-secundario" style="text-align:center;margin-bottom:0">
+            É servidor da Secretaria? <a href="{% url 'entrar' %}">Entrar pelo painel interno</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block js_extra %}
+  {% load static %}<script src="{% static 'js/formularios.js' %}" defer></script>
+{% endblock %}

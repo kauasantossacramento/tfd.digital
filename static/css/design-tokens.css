@@ -7,6 +7,7 @@
   --cor-primaria: var(--tenant-cor-primaria, #0B5E3D);
   --cor-primaria-escura: color-mix(in srgb, var(--cor-primaria) 80%, black);
   --cor-primaria-suave: color-mix(in srgb, var(--cor-primaria) 10%, white);
+  --cor-primaria-glow: color-mix(in srgb, var(--cor-primaria) 35%, transparent);
   --cor-secundaria: var(--tenant-cor-secundaria, #1877F2);
   --cor-sucesso: #1E8E3E;
   --cor-atencao: #E8A400;
@@ -18,7 +19,19 @@
   --fonte-base: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --tamanho-texto-base: 16px;      /* nunca abaixo disso — público idoso */
   --raio-borda: 14px;
+  --raio-borda-grande: 22px;
   --raio-borda-botao: 999px;       /* botões em pílula, padrão SIGAL */
-  --sombra-card: 0 2px 10px rgba(0, 0, 0, 0.08);
   --area-toque-minima: 44px;       /* WCAG / público-alvo do sistema */
+
+  /* Elevação — escala de sombra para hierarquia visual (cards, modais, hover) */
+  --sombra-1: 0 1px 3px rgba(20, 24, 29, 0.07), 0 1px 2px rgba(20, 24, 29, 0.05);
+  --sombra-2: 0 4px 14px rgba(20, 24, 29, 0.09), 0 2px 4px rgba(20, 24, 29, 0.06);
+  --sombra-3: 0 12px 32px rgba(20, 24, 29, 0.14), 0 4px 10px rgba(20, 24, 29, 0.08);
+  --sombra-card: var(--sombra-2); /* mantido por compatibilidade com componentes existentes */
+
+  /* Movimento — durações e curva únicas para todo o sistema */
+  --duracao-rapida: 150ms;
+  --duracao-media: 280ms;
+  --duracao-lenta: 480ms;
+  --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);
 }

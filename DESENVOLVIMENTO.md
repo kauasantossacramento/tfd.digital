@@ -113,4 +113,23 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 
 **Pendência conhecida:** dashboard gerencial com indicadores/gráficos (Chart.js) ainda não implementado.
 
+## Interlúdio — Redesign de UX/UI e fluxo unificado "Começar" (22/07/2026)
+
+**Motivação:** antes de seguir para a Fase 6, o cliente pediu uma interface mais dinâmica/moderna e uma mudança de UX: o clique em "Começar" não deveria abrir uma tela de login separada — deveria se sentir como o início do próprio wizard, pedindo Nome/Sobrenome/CPF e, a partir do CPF, revelando automaticamente o campo de senha (login) ou os campos de criação de conta, tudo na mesma tela.
+
+**Entregue:**
+- **Sistema de design elevado:** `design-tokens.css` ganhou escala de elevação (`--sombra-1/2/3`), durações/curva de movimento (`--duracao-*`, `--curva-suave`) e glow de cor primária. `base.css` recebeu micro-interações consistentes (botões com leve elevação/scale ao interagir, cards com hover elevado, header com blur+sombra ao rolar via `reveal.js`), hero da home com formas decorativas animadas ("aurora" em CSS puro, respeitando `prefers-reduced-motion`), stepper com linha de conexão entre os passos e destaque animado no passo atual, e entrada animada dos cartões de cada etapa do wizard (`.cartao--entrada`).
+- **HTMX + Alpine.js auto-hospedados** (`static/js/vendor/`) — stack já prevista na seção 2.1 do manual mas ainda não usada até aqui. Baixados localmente (não via CDN) para manter a leveza/confiabilidade offline-first já seguida pelo PWA.
+- **Utilitário `.reveal`** (`static/js/reveal.js`): entrada suave por `IntersectionObserver` ao rolar a home/painel, com fallback 100% funcional sem JS.
+- **Fluxo unificado "Começar" (`accounts/forms.py::OnboardingForm`, `accounts/views.py::ComecarView`/`VerificarCPFView`, `/comecar/`):** uma única tela pede Nome, Sobrenome e CPF; ao sair do campo CPF, uma chamada HTMX (`/comecar/verificar-cpf/`) devolve um fragmento revelando **ou** o campo de senha (CPF já cadastrado) **ou** senha+confirmação+data de nascimento+nome da mãe (CPF novo) — sem qualquer redirecionamento a uma página de login separada. A validação de verdade (incluindo autenticação e o mesmo rate limiting de `core/ratelimit.py`) acontece só no POST final, nunca confiando no fragmento do HTMX. Criar conta pelo fluxo já semeia o rascunho da Etapa 1 do wizard (`rascunho_wizard_dados`, `rascunho_wizard_step=2`), pulando direto para a Etapa 2 (Contato).
+- `_destino_pos_login` corrigido: pacientes agora são sempre roteados para `cadastro_paciente` (que decide sozinho entre continuar o wizard ou ir ao painel), em vez de cair direto em `/painel/` mesmo com cadastro incompleto — corrige um gap que já existia no login tradicional.
+- Home e painel do paciente redesenhados: CTA único "Começar agora" no hero (a antiga separação "Solicitar TFD" / "Entrar no Sistema" foi unificada), cards de ação com ícone em destaque e hover elevado, jornada do cidadão com linha de conexão; painel do paciente reorganizado em classes dedicadas (`.painel-*`) substituindo estilos inline, com cabeçalho claro (saudação + ações), bloco de pendência mais destacado, grade de documentos com fundo diferenciado e lista de solicitações com hover.
+- Login interno da Secretaria (`/entrar/`) mantido intacto — a nova tela `/comecar/` é exclusiva do fluxo do cidadão; `/entrar/` continua acessível (inclusive linkado a partir de `/comecar/`) para servidores e para quem prefere o login tradicional.
+- 23 novos testes em `accounts/tests_onboarding.py` (total 70): criação inline de conta com validações (senha fraca, confirmação divergente, campos obrigatórios), autenticação inline de conta existente, bloqueio por tentativas reaproveitando o rate limiter, CPF inválido, usuário já autenticado pulando a tela.
+
+**Decisões:**
+1. A checagem de CPF via HTMX é **só uma prévia visual** — nunca decide sozinha se cria conta ou loga; o POST final sempre revalida tudo do zero, incluindo existência do CPF, para não abrir brecha de segurança em torno do rate limiting.
+2. HTMX/Alpine self-hosted (não CDN) para não introduzir uma dependência de rede externa num sistema pensado para conexões ruins de municípios pequenos.
+3. `/cadastro/` (formulário antigo) e `/entrar/` continuam existindo — não foram removidos, apenas deixaram de ser o caminho principal a partir da home. Isso preserva compatibilidade com qualquer link direto já compartilhado e mantém o login interno da Secretaria funcionando como antes.
+
 ## Próxima fase: Fase 6 — Agendamento e Notificações

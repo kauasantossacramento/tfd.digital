@@ -1,19 +1,28 @@
+import re
+
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
-from django.shortcuts import redirect
+from django.core.exceptions import ValidationError
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.views import View
 from django.views.generic import CreateView, TemplateView
 
 from core import ratelimit
+from core.validators import validar_cpf
 
-from .forms import CadastroForm, LoginForm
+from .forms import CadastroForm, LoginForm, OnboardingForm
+from .models import Usuario
 
 
 def _destino_pos_login(usuario):
     if usuario.tipo_perfil == "PACIENTE":
-        return "painel_paciente"
+        # cadastro_paciente decide sozinho: cadastro completo → painel;
+        # incompleto → retoma o wizard de onde parou (seção 3.5).
+        return "cadastro_paciente"
     if usuario.tipo_perfil in ("ATENDENTE", "AUDITOR", "GESTOR"):
         return "secretaria_fila"
     return "home"
@@ -46,6 +55,51 @@ class CadastroView(CreateView):
         resposta = super().form_valid(form)
         login(self.request, self.object)  # já entra logado e cai no aceite LGPD
         return resposta
+
+
+class ComecarView(View):
+    """Ponto único de entrada do cidadão (fluxo "Começar").
+
+    Uma tela só: nome, sobrenome e CPF. Ao sair do campo CPF, o HTMX
+    revela — na mesma tela, sem redirecionar para um login separado — a
+    senha para quem já tem conta, ou os campos para criar a conta agora.
+    """
+
+    template_name = "accounts/comecar.html"
+
+    def get(self, request):
+        if request.user.is_authenticated:
+            return redirect(_destino_pos_login(request.user))
+        return render(request, self.template_name, {"form": OnboardingForm(), "existe": None})
+
+    def post(self, request):
+        form = OnboardingForm(request.POST, request=request)
+        if form.is_valid():
+            usuario = form.identificar_ou_criar()
+            login(request, usuario)
+            return redirect(_destino_pos_login(usuario))
+        return render(request, self.template_name, {
+            "form": form, "existe": form.conta_existe,
+        })
+
+
+class VerificarCPFView(View):
+    """Endpoint HTMX chamado ao sair do campo CPF (seção "Começar").
+
+    Só decide QUAIS campos mostrar em seguida — a validação e a
+    autenticação de verdade acontecem no POST final de `ComecarView`.
+    """
+
+    def post(self, request):
+        cpf = re.sub(r"\D", "", request.POST.get("cpf", ""))
+        try:
+            validar_cpf(cpf)
+        except ValidationError:
+            return HttpResponse("")
+        existe = Usuario.objects.filter(cpf=cpf).exists()
+        return render(request, "accounts/_onboarding_campos.html", {
+            "form": OnboardingForm(), "existe": existe,
+        })
 
 
 class AceiteLGPDView(LoginRequiredMixin, TemplateView):

@@ -2,8 +2,10 @@
 Card de ação da home/dashboard (seção 3.4).
 Parâmetros: icone, titulo, descricao, rotulo_botao, url, destaque (bool)
 {% endcomment %}
-<div class="card-acao{% if destaque %} card-acao--destaque{% endif %}">
-  <svg width="48" height="48" aria-hidden="true" focusable="false"><use href="#icon-{{ icone }}"></use></svg>
+<div class="card-acao{% if destaque %} card-acao--destaque{% endif %} reveal">
+  <span class="card-acao__icone">
+    <svg width="28" height="28" aria-hidden="true" focusable="false"><use href="#icon-{{ icone }}"></use></svg>
+  </span>
   <h3>{{ titulo }}</h3>
   <p>{{ descricao }}</p>
   <a class="botao {% if destaque %}botao--primario{% else %}botao--contorno{% endif %}" href="{{ url }}">{{ rotulo_botao }}</a>
