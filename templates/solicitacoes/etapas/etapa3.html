@@ -1,0 +1,18 @@
+{% extends "solicitacoes/etapas/_base_etapa.html" %}
+
+{% block etapa_titulo %}Exames e documentos de apoio{% endblock %}
+{% block etapa_subtitulo %}Etapa {{ etapa }} de {{ total_etapas }} — se tiver exames, envie aqui (pode pular).{% endblock %}
+
+{% block etapa_intro %}
+  <div style="display:flex;justify-content:center;margin-bottom:1rem">
+    {% include "components/icone_documento.html" with tipo="exame" rotulo="Exames" tamanho=64 estado=exames|yesno:"validado,neutro" %}
+  </div>
+  {% if exames %}
+    <div class="alerta alerta--sucesso" role="status">
+      ✓ {{ exames|length }} arquivo(s) já enviado(s):
+      {% for exame in exames %}{{ exame.arquivo.name|slice:"11:" }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block rotulo_avancar %}{% if exames %}Próximo{% else %}Enviar / Pular{% endif %}{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block titulo %}Solicitação — {{ nome_etapa }} — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:560px">
+      {% include "components/stepper.html" with etapa=etapa nomes_etapas=nomes_etapas rascunho_salvo=True %}
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>{% block etapa_titulo %}{{ nome_etapa }}{% endblock %}</h2>
+          <p>{% block etapa_subtitulo %}Etapa {{ etapa }} de {{ total_etapas }}{% endblock %}</p>
+        </div>
+        <div class="cartao__corpo">
+          {% block etapa_intro %}{% endblock %}
+          <form method="post" class="formulario" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if voltar_para_revisao %}<input type="hidden" name="voltar_para_revisao" value="1">{% endif %}
+            {% block campos %}
+              {% for campo in form %}
+                <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+                  {% if campo.field.widget.input_type == "checkbox" %}
+                    <label style="display:flex;gap:0.6rem;align-items:flex-start;cursor:pointer">
+                      {{ campo }} <span>{{ campo.label }}</span>
+                    </label>
+                  {% else %}
+                    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                    {{ campo }}
+                  {% endif %}
+                  {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+                  {% for erro in campo.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+                </div>
+              {% endfor %}
+            {% endblock %}
+            <div class="wizard-acoes">
+              {% if etapa > 1 %}
+                <a class="botao botao--contorno" href="{% url 'solicitacao_etapa' pk=solicitacao.pk etapa=etapa|add:'-1' %}">Voltar</a>
+              {% endif %}
+              <button type="submit" class="botao botao--primario">{% block rotulo_avancar %}Próximo{% endblock %}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block js_extra %}
+  {% load static %}<script src="{% static 'js/formularios.js' %}" defer></script>
+{% endblock %}

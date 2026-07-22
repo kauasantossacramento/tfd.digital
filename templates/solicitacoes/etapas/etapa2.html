@@ -1,0 +1,14 @@
+{% extends "solicitacoes/etapas/_base_etapa.html" %}
+
+{% block etapa_titulo %}Laudo médico{% endblock %}
+
+{% block etapa_intro %}
+  <div style="display:flex;justify-content:center;margin-bottom:1rem">
+    {% include "components/icone_documento.html" with tipo="laudo-medico" rotulo="Laudo de TFD" tamanho=64 estado=laudo|yesno:"validado,neutro" %}
+  </div>
+  <p class="alerta alerta--atencao">O laudo deve ser preenchido pelo médico que está te acompanhando.
+  Se ainda não tiver esse documento, procure sua Unidade de Saúde antes de continuar.</p>
+  {% if laudo %}
+    <div class="alerta alerta--sucesso" role="status">✓ Laudo já enviado. Só preencha de novo se quiser trocar.</div>
+  {% endif %}
+{% endblock %}

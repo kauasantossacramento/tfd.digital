@@ -63,4 +63,22 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 3. Arquivos da Etapa 4 salvos direto em `FileField`s do `Paciente` (`documento_identidade`, `comprovante_residencia`) — arquivo não é serializável em JSON de rascunho. O manual não previa esses campos no model; desvio pragmático registrado.
 4. Mensagens (`django.contrib.messages`) renderizadas globalmente no `base.html` — alertas de pendência aparecem em qualquer tela.
 
-## Próxima fase: Fase 3 — Núcleo de Solicitações de TFD
+## Fase 3 — Núcleo de Solicitações de TFD (concluída em 22/07/2026)
+
+**Entregue:**
+- Models `SolicitacaoTFD` (com protocolo `TFD-AAAA-NNNNNN` gerado com `select_for_update`), `LaudoMedico`, `DocumentoAnexo`, `HistoricoSolicitacao`, `TipoTratamento`, `Especialidade`, `Acompanhante` (pacientes) e `UnidadeReferencia` (agenda, antecipado por FK) + `Notificacao` (notificacoes, antecipado pela regra 4.4).
+- Máquina de estados em `solicitacoes/services.py`: transições nomeadas (`enviar`, `iniciar_analise`, `aprovar`, `solicitar_documentacao`, `reenviar_documentacao`, `negar`, `agendar`, `concluir`, `cancelar`); transições inválidas lançam `TransicaoInvalida`; `negar`/`solicitar_documentacao` exigem justificativa.
+- Cada transição grava `HistoricoSolicitacao` (linguagem simples) e emite o signal `transicao_realizada`; receiver em `signals.py` cria `Notificacao` in-app via `notificacoes.services.notificar` (canal-agnóstico).
+- Wizard de solicitação em 5 etapas (seção 3.6): tratamento → laudo → exames (multi-upload opcional) → acompanhante (pré-obrigatório para idoso/PCD/menor, regra 4.2) → revisão/envio; usa a própria `SolicitacaoTFD` em `RASCUNHO` como rascunho.
+- Componentes `badge_status.html` (tradução amigável de todos os status) e `timeline_solicitacao.html` + tela de detalhe do pedido com timeline.
+- Upload de laudo/exames validado (PDF/JPG/PNG, limite configurável `UPLOAD_TAMANHO_MAXIMO_MB`, default 10).
+- Seed de domínio (15 especialidades, 5 tipos de tratamento) via data migration, editável no admin.
+- 14 novos testes (total 41): transições inválidas bloqueadas, fluxo feliz completo, estados terminais, pendência/reenvio, notificação e timeline sem jargão técnico, wizard ponta a ponta, isolamento entre pacientes (404).
+
+**Decisões:**
+1. Rascunho da solicitação é a própria entidade com `status=RASCUNHO` (não JSON) — os anexos precisam de FK real.
+2. `Notificacao` + `notificar()` antecipados da Fase 6 (mínimo in-app), porque a seção 2.3 exige notificação em toda transição já na Fase 3. Fase 6 adiciona Celery/e-mail/SMS.
+3. Historico é criado dentro de `services._transicionar` (caminho único de escrita); o signal fica responsável só pela notificação — mais auditável que signal para ambos.
+4. Aviso educativo de distância mínima (regra 4.1) adiado: depende de fonte de distância entre municípios (a definir — tabela IBGE/rotas). Registrado como pendência.
+
+## Próxima fase: Fase 4 — Painel do Paciente

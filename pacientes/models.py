@@ -80,3 +80,24 @@ class Paciente(models.Model):
     def acompanhante_obrigatorio(self):
         """Regra 4.2 do manual: idoso 60+, PCD ou menor de 18 → direito garantido."""
         return self.eh_idoso or self.eh_pcd or self.eh_menor
+
+
+class Acompanhante(models.Model):
+    """Acompanhante vinculado a uma solicitação de TFD (seção 2.3)."""
+
+    nome_completo = models.CharField("Nome completo", max_length=200)
+    cpf = models.CharField("CPF", max_length=11, validators=[validar_cpf])
+    rg = models.CharField("RG", max_length=20, blank=True)
+    telefone = models.CharField("Telefone", max_length=20, blank=True)
+    parentesco = models.CharField("Parentesco", max_length=60)
+    vinculado_a = models.ForeignKey(
+        "solicitacoes.SolicitacaoTFD", on_delete=models.CASCADE,
+        related_name="acompanhantes",
+    )
+
+    class Meta:
+        verbose_name = "Acompanhante"
+        verbose_name_plural = "Acompanhantes"
+
+    def __str__(self):
+        return f"{self.nome_completo} ({self.parentesco})"

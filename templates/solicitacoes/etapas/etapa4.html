@@ -1,0 +1,13 @@
+{% extends "solicitacoes/etapas/_base_etapa.html" %}
+
+{% block etapa_titulo %}Acompanhante{% endblock %}
+
+{% block etapa_intro %}
+  <div style="display:flex;justify-content:center;margin-bottom:1rem">
+    {% include "components/icone_documento.html" with tipo="acompanhante" rotulo="Acompanhante" tamanho=64 %}
+  </div>
+  {% if acompanhante_obrigatorio %}
+    <p class="alerta alerta--atencao">Pela lei, você tem <strong>direito garantido</strong> a um acompanhante
+    (menores de 18 anos, pessoas com 60 anos ou mais e pessoas com deficiência). Não é opção — é um direito seu.</p>
+  {% endif %}
+{% endblock %}

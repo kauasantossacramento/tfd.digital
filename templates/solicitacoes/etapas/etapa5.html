@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block titulo %}Solicitação — Revisão — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:560px">
+      {% include "components/stepper.html" with etapa=etapa nomes_etapas=nomes_etapas rascunho_salvo=True %}
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Confira antes de enviar</h2>
+          <p>Toque em "Corrigir" para ajustar qualquer parte.</p>
+        </div>
+        <div class="cartao__corpo">
+          <div class="bloco-revisao">
+            <div class="bloco-revisao__cabecalho">
+              <h3>Tratamento</h3>
+              <a class="botao botao--contorno" href="{% url 'solicitacao_etapa' pk=solicitacao.pk etapa=1 %}?de=revisao">Corrigir</a>
+            </div>
+            <p><strong>Especialidade:</strong> {{ solicitacao.especialidade|default:"— (obrigatório)" }}</p>
+            <p><strong>Tipo:</strong> {{ solicitacao.tipo_tratamento|default:"—" }}</p>
+            <p><strong>Cidade de destino:</strong> {{ solicitacao.cidade_destino|default:"A Secretaria vai definir" }}</p>
+          </div>
+
+          <div class="bloco-revisao">
+            <div class="bloco-revisao__cabecalho">
+              <h3>Documentos</h3>
+              <a class="botao botao--contorno" href="{% url 'solicitacao_etapa' pk=solicitacao.pk etapa=2 %}?de=revisao">Corrigir</a>
+            </div>
+            <div style="display:flex;gap:1.5rem;margin-top:0.5rem">
+              {% include "components/icone_documento.html" with tipo="laudo-medico" rotulo="Laudo" estado=laudo|yesno:"validado,neutro" %}
+              {% include "components/icone_documento.html" with tipo="exame" rotulo="Exames" estado=exames|yesno:"validado,neutro" %}
+            </div>
+            {% if laudo %}
+              <p style="margin-top:0.5rem"><strong>Médico:</strong> {{ laudo.nome_medico_assistente }} (CRM {{ laudo.crm_medico }})</p>
+            {% else %}
+              <p class="campo__erro" style="margin-top:0.5rem">O laudo médico é obrigatório para enviar o pedido.</p>
+            {% endif %}
+          </div>
+
+          <div class="bloco-revisao">
+            <div class="bloco-revisao__cabecalho">
+              <h3>Acompanhante</h3>
+              <a class="botao botao--contorno" href="{% url 'solicitacao_etapa' pk=solicitacao.pk etapa=4 %}?de=revisao">Corrigir</a>
+            </div>
+            {% if solicitacao.necessita_acompanhante and acompanhante %}
+              <p>{{ acompanhante.nome_completo }} ({{ acompanhante.parentesco }})</p>
+            {% else %}
+              <p>Sem acompanhante.</p>
+            {% endif %}
+          </div>
+
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            <button type="submit" class="botao botao--primario botao--largo">Enviar Solicitação</button>
+          </form>
+          <p style="text-align:center;color:var(--cor-texto-suave);font-size:0.9rem">
+            Depois de enviar, você recebe um número de protocolo e acompanha tudo por aqui.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

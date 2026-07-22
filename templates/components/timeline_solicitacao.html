@@ -1,0 +1,22 @@
+{% comment %}
+Linha do tempo vertical da solicitação (seção 3.4).
+Parâmetro: solicitacao (usa solicitacao.historico).
+{% endcomment %}
+<ol class="timeline">
+  {% for evento in solicitacao.historico.all %}
+    <li class="timeline__evento">
+      <span class="timeline__ponto" aria-hidden="true"></span>
+      <div class="timeline__conteudo">
+        <time class="timeline__data">{{ evento.criado_em|date:"d/m/Y H:i" }}</time>
+        <p class="timeline__descricao">{{ evento.descricao }}</p>
+      </div>
+    </li>
+  {% empty %}
+    <li class="timeline__evento">
+      <span class="timeline__ponto" aria-hidden="true"></span>
+      <div class="timeline__conteudo">
+        <p class="timeline__descricao">Seu pedido ainda não foi enviado.</p>
+      </div>
+    </li>
+  {% endfor %}
+</ol>

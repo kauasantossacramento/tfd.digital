@@ -1,0 +1,14 @@
+{% comment %}
+Badge de status amigável (seção 3.4). Parâmetro: status (valor técnico).
+Nunca exibir o status técnico cru ao paciente.
+{% endcomment %}
+{% if status == "RASCUNHO" %}<span class="badge badge--neutro">Rascunho</span>
+{% elif status == "AGUARDANDO_ANALISE" %}<span class="badge badge--atencao">Na fila de análise</span>
+{% elif status == "EM_ANALISE" %}<span class="badge badge--atencao">Em análise</span>
+{% elif status == "DOCUMENTACAO_PENDENTE" %}<span class="badge badge--erro">Falta documento</span>
+{% elif status == "APROVADO" %}<span class="badge badge--sucesso">Aprovado</span>
+{% elif status == "AGENDADO" %}<span class="badge badge--sucesso">Viagem marcada</span>
+{% elif status == "CONCLUIDO" %}<span class="badge badge--neutro">Concluído</span>
+{% elif status == "NEGADO" %}<span class="badge badge--erro">Não aprovado</span>
+{% elif status == "CANCELADO" %}<span class="badge badge--neutro">Cancelado</span>
+{% endif %}

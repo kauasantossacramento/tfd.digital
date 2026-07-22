@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pedido {{ solicitacao.protocolo }} — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:640px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Pedido {{ solicitacao.protocolo }}</h2>
+          <p>{{ solicitacao.especialidade|default:"" }}</p>
+        </div>
+        <div class="cartao__corpo">
+          <p style="display:flex;align-items:center;gap:0.6rem">
+            {% include "components/badge_status.html" with status=solicitacao.status %}
+            <span>{{ solicitacao.status_amigavel }}</span>
+          </p>
+          {% if solicitacao.status == "DOCUMENTACAO_PENDENTE" %}
+            <div class="alerta alerta--erro" role="alert">
+              <strong>O que falta:</strong> {{ solicitacao.pendencia_descricao }}
+            </div>
+          {% elif solicitacao.status == "NEGADO" %}
+            <div class="alerta alerta--erro" role="alert">
+              <strong>Motivo:</strong> {{ solicitacao.motivo_negativa }}
+            </div>
+          {% endif %}
+          <h3>Linha do tempo</h3>
+          {% include "components/timeline_solicitacao.html" with solicitacao=solicitacao %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
