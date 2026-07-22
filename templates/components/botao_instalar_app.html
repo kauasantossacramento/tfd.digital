@@ -2,19 +2,25 @@
 Botão "Instalar aplicativo" (seção 3.12). Estados controlados por pwa.js:
   - escondido por padrão; aparece só quando o navegador sinaliza instalabilidade
     (beforeinstallprompt) ou quando é iOS não instalado;
-  - some por completo em modo standalone (app já instalado);
-  - selo "já instalado" quando aplicável.
+  - some por completo em modo standalone (app já instalado).
 Parâmetros: variante = "destaque" (hero da home) | "discreto" (header/painel)
 {% endcomment %}
 {% if variante == "destaque" %}
   <button type="button" hidden data-pwa-instalar class="botao botao--claro">
-    <span aria-hidden="true">📲</span> Instalar Aplicativo
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+      <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+    </svg>
+    Instalar Aplicativo
     <span class="pwa-indicador" aria-hidden="true"></span>
   </button>
 {% else %}
   <button type="button" hidden data-pwa-instalar class="botao botao--contorno" title="Adicionar o {{ config.nome_programa }} à tela do seu celular">
-    <span aria-hidden="true">📲</span> Instalar
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+      <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+    </svg>
+    Instalar
     <span class="pwa-indicador" aria-hidden="true"></span>
   </button>
 {% endif %}
-<span hidden data-pwa-instalado class="pwa-selo-instalado">✓ Você já tem o app instalado</span>

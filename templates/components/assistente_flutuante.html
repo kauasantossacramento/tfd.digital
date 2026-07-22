@@ -1,13 +1,57 @@
 {% comment %}
-Widget flutuante do assistente (seção 3.2/3.9). Na Fase 0 é um placeholder
-visual com balão de boas-vindas; o chat com IA chega na Fase 7.
+Widget flutuante do assistente de IA (seção 3.2/3.9 — MVP da Fase 7).
+Chat de texto simples; nunca opina sobre casos individuais (garantido no
+prompt de sistema do backend). Sempre oferece um caminho para falar com
+um atendente humano via WhatsApp — automaticamente quando a IA não sabe
+responder, ou a qualquer momento que o cidadão preferir.
 {% endcomment %}
-<div class="assistente-flutuante__balao" id="assistente-balao" role="status">
-  Posso te ajudar a entender seu pedido de TFD. Clique para conversar!
+<div x-data="assistenteChat" @keyup.escape.window="aberto = false" @abrir-assistente.window="aberto = true">
+  <div class="assistente-painel" x-show="aberto" x-transition x-cloak
+       role="dialog" aria-modal="true" aria-label="Assistente de ajuda">
+    <div class="assistente-painel__cabecalho">
+      <strong>Posso te ajudar?</strong>
+      <button type="button" class="assistente-painel__fechar" @click="aberto = false" aria-label="Fechar assistente">✕</button>
+    </div>
+
+    <div class="assistente-painel__mensagens" x-ref="listaMensagens">
+      <p class="assistente-mensagem assistente-mensagem--assistente">
+        Olá! Posso te explicar como usar o {{ config.nome_programa }} ou tirar dúvidas gerais sobre o TFD. O que você quer saber?
+      </p>
+      <template x-for="(mensagem, indice) in mensagens" :key="indice">
+        <p class="assistente-mensagem" :class="mensagem.autor === 'usuario' ? 'assistente-mensagem--usuario' : 'assistente-mensagem--assistente'" x-text="mensagem.texto"></p>
+      </template>
+      <p class="assistente-mensagem assistente-mensagem--assistente" x-show="carregando" x-cloak>Digitando...</p>
+    </div>
+
+    {% if whatsapp_secretaria_link %}
+      <div class="assistente-painel__atendente" x-show="precisaAtendente" x-transition x-cloak>
+        <p>Prefere falar com uma pessoa da Secretaria?</p>
+        <a class="botao botao--primario botao--largo" href="{{ whatsapp_secretaria_link }}?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20meu%20TFD." target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.1 8.1 0 0 1-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-2-1.2-.7-.7-1.2-1.5-1.4-1.7-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.6-1.4-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3z"/></svg>
+          Falar no WhatsApp
+        </a>
+      </div>
+    {% endif %}
+
+    <form class="assistente-painel__form" @submit.prevent="enviar">
+      <input type="text" x-model="pergunta" placeholder="Digite sua dúvida..." aria-label="Sua pergunta" autocomplete="off">
+      <button type="submit" class="botao botao--primario" :disabled="carregando" aria-label="Enviar pergunta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    {% if whatsapp_secretaria_link %}
+      <button type="button" class="botao--fantasma assistente-painel__link-atendente" @click="pedirAtendente()" x-show="!precisaAtendente">
+        Prefiro falar com um atendente
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="assistente-flutuante__balao" x-show="!aberto" role="status">
+    Posso te ajudar a entender seu pedido de TFD. Clique para conversar!
+  </div>
+  <button type="button" class="assistente-flutuante" aria-label="Abrir assistente de ajuda" @click="aberto = !aberto">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
 </div>
-<button type="button" class="assistente-flutuante" aria-label="Abrir assistente de ajuda"
-        onclick="document.getElementById('assistente-balao').textContent = 'O assistente estará disponível em breve. Por enquanto, ligue para a Secretaria: {{ config.telefone_secretaria|default:'telefone em breve' }}.'">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-  </svg>
-</button>

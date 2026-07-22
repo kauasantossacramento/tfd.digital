@@ -26,7 +26,7 @@
   {# Sprite de ícones inline — habilita <use href="#icon-..."> em toda tela #}
   {% sprite_icones %}
 
-  <header class="header">
+  <header class="header" x-data="{ menuAberto: false }" @keyup.escape.window="menuAberto = false">
     <div class="container header__conteudo">
       <a class="header__marca" href="{% url 'home' %}">
         {% if config.brasao %}
@@ -53,8 +53,26 @@
         {% else %}
           <a class="botao botao--primario" href="{% url 'entrar' %}">Entrar</a>
         {% endif %}
+        <button type="button" class="header__hamburguer" @click="menuAberto = !menuAberto"
+                :aria-expanded="menuAberto ? 'true' : 'false'" aria-controls="menu-mobile" aria-label="Abrir menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" x-show="!menuAberto"/>
+            <line x1="4" y1="12" x2="20" y2="12" x-show="!menuAberto"/>
+            <line x1="4" y1="17" x2="20" y2="17" x-show="!menuAberto"/>
+            <line x1="6" y1="6" x2="18" y2="18" x-show="menuAberto" x-cloak/>
+            <line x1="18" y1="6" x2="6" y2="18" x-show="menuAberto" x-cloak/>
+          </svg>
+        </button>
       </div>
     </div>
+    <nav id="menu-mobile" class="header__menu-mobile" x-show="menuAberto" x-transition x-cloak
+         @click.outside="menuAberto = false" aria-label="Menu principal (celular)">
+      <a href="{% url 'home' %}" @click="menuAberto = false">Início</a>
+      {% if user.is_authenticated and user.tipo_perfil == "PACIENTE" %}
+        <a href="{% url 'painel_paciente' %}" @click="menuAberto = false">Minhas Solicitações</a>
+      {% endif %}
+      <a href="{% url 'home' %}#ajuda" @click="menuAberto = false">Ajuda</a>
+    </nav>
   </header>
 
   <main id="conteudo">
@@ -88,6 +106,16 @@
   <script src="{% static 'js/vendor/alpine.min.js' %}" defer></script>
   <script src="{% static 'js/pwa.js' %}" defer></script>
   <script src="{% static 'js/reveal.js' %}" defer></script>
+  <script src="{% static 'js/assistente.js' %}" defer></script>
+  {% if firebase_configurado %}
+    <script>
+      window.TFD_FIREBASE_CONFIG = {{ firebase_web_config_json|safe }};
+      window.TFD_FIREBASE_VAPID_KEY = "{{ firebase_vapid_key }}";
+    </script>
+    <script src="{% static 'js/vendor/firebase-app-compat.js' %}" defer></script>
+    <script src="{% static 'js/vendor/firebase-messaging-compat.js' %}" defer></script>
+    <script src="{% static 'js/push.js' %}" defer></script>
+  {% endif %}
   {% block js_extra %}{% endblock %}
 </body>
 </html>

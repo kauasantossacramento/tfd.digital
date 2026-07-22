@@ -76,6 +76,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 # Injeta cores/logo/textos do município em todos os templates
                 "tenant_config.context_processors.configuracao_institucional",
+                "tenant_config.context_processors.firebase_web_config",
             ],
         },
     },
@@ -144,6 +145,38 @@ CELERY_TIMEZONE = TIME_ZONE
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-2.0-flash")
+
+# ---------------------------------------------------------------------------
+# Firebase — notificações push (lembretes de viagem, retorno da Secretaria).
+#
+# ONDE COLOCAR AS CHAVES (arquivo `.env` de cada instância/município):
+#   1. FIREBASE_CREDENTIALS_PATH — caminho para o JSON da conta de serviço,
+#      baixado em: Console do Firebase > Configurações do projeto >
+#      Contas de serviço > Gerar nova chave privada. Usado só no servidor
+#      (backend) para ENVIAR push via firebase-admin; nunca vai ao navegador.
+#   2. FIREBASE_WEB_API_KEY / FIREBASE_AUTH_DOMAIN / FIREBASE_PROJECT_ID /
+#      FIREBASE_MESSAGING_SENDER_ID / FIREBASE_APP_ID — em Console do
+#      Firebase > Configurações do projeto > Seus apps > app Web (</>) >
+#      "SDK setup and configuration". Estes SIM são expostos ao navegador
+#      (é assim que o Firebase Web funciona) — não são segredos de servidor.
+#   3. FIREBASE_VAPID_KEY — em Configurações do projeto > Cloud Messaging >
+#      "Web Push certificates" > gerar par de chaves. Necessária para o
+#      navegador solicitar o token de notificação (getToken).
+#
+# Sem FIREBASE_CREDENTIALS_PATH configurado, o envio de push é um no-op
+# silencioso (ver notificacoes/push.py) — o resto do sistema funciona normal.
+# Sem as chaves web configuradas, o botão "Ativar notificações" simplesmente
+# não aparece no painel (ver context processor `tenant_config`).
+# ---------------------------------------------------------------------------
+FIREBASE_CREDENTIALS_PATH = env("FIREBASE_CREDENTIALS_PATH", default="")
+FIREBASE_WEB_CONFIG = {
+    "apiKey": env("FIREBASE_WEB_API_KEY", default=""),
+    "authDomain": env("FIREBASE_AUTH_DOMAIN", default=""),
+    "projectId": env("FIREBASE_PROJECT_ID", default=""),
+    "messagingSenderId": env("FIREBASE_MESSAGING_SENDER_ID", default=""),
+    "appId": env("FIREBASE_APP_ID", default=""),
+}
+FIREBASE_VAPID_KEY = env("FIREBASE_VAPID_KEY", default="")
 
 # ---------------------------------------------------------------------------
 # Sessão — expiração por inatividade (LGPD, computadores compartilhados)

@@ -4,7 +4,7 @@ from django.shortcuts import redirect, render
 from django.views import View
 
 from . import wizard
-from .wizard import ETAPA_REVISAO, ETAPAS, NOMES_ETAPAS
+from .wizard import ETAPA_REVISAO, ETAPAS, ICONES_ETAPAS, NOMES_ETAPAS
 
 
 class RetomadaCadastroView(LoginRequiredMixin, View):
@@ -20,6 +20,8 @@ class RetomadaCadastroView(LoginRequiredMixin, View):
                 "paciente": paciente,
                 "etapa": paciente.rascunho_wizard_step,
                 "nome_etapa": NOMES_ETAPAS[paciente.rascunho_wizard_step - 1],
+                "nomes_etapas": NOMES_ETAPAS,
+                "icones_etapas": ICONES_ETAPAS,
             })
         return redirect("wizard_etapa", etapa=1)
 
@@ -78,6 +80,7 @@ class WizardEtapaView(LoginRequiredMixin, View):
             "etapa": etapa,
             "total_etapas": len(ETAPAS),
             "nomes_etapas": NOMES_ETAPAS,
+            "icones_etapas": ICONES_ETAPAS,
             "nome_etapa": NOMES_ETAPAS[etapa - 1],
             "dados": paciente.rascunho_wizard_dados,
             "voltar_para_revisao": self.request.GET.get("de") == "revisao",

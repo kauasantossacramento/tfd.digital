@@ -4,7 +4,13 @@ CPF (existe=True/False), e reaproveitado no fallback sem JS (view final
 re-renderiza esta mesma seção quando falta preencher algo).
 Parâmetros: form, existe (True | False)
 {% endcomment %}
-{% if existe %}
+{% if existe == "invalido" %}
+  <div class="entrada-suave onboarding-bloco">
+    <p class="alerta alerta--erro" role="alert">
+      Esse CPF não é válido. Confira os números e digite de novo para continuar.
+    </p>
+  </div>
+{% elif existe %}
   <div class="entrada-suave onboarding-bloco onboarding-bloco--entrar">
     <p class="alerta alerta--sucesso">✓ Encontramos sua conta! Digite sua senha para continuar.</p>
     <div class="campo{% if form.senha.errors %} campo--erro{% endif %}">
@@ -12,7 +18,9 @@ Parâmetros: form, existe (True | False)
       {{ form.senha }}
       {% for erro in form.senha.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
     </div>
-    <p class="onboarding-link-secundario"><a href="{% url 'recuperar_senha' %}">Esqueci minha senha</a></p>
+    <div class="acoes-secundarias">
+      <a class="botao--fantasma" href="{% url 'recuperar_senha' %}">Esqueci minha senha</a>
+    </div>
   </div>
 {% elif existe == False %}
   <div class="entrada-suave onboarding-bloco onboarding-bloco--criar">

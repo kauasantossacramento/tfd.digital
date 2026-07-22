@@ -4,8 +4,7 @@
  *  - escondido até o navegador sinalizar instalabilidade (beforeinstallprompt)
  *    ou até detectarmos iOS/Safari sem instalação;
  *  - clique abre SEMPRE o modal explicativo antes do prompt nativo;
- *  - em modo standalone (app instalado) nenhum botão aparece;
- *  - se instalado mas acessando pelo navegador, mostra selo discreto.
+ *  - em modo standalone (app instalado) nenhum botão aparece.
  */
 (function () {
   "use strict";
@@ -14,7 +13,6 @@
   var conviteRecusadoNestaSessao = false;
 
   var botoes = function () { return document.querySelectorAll("[data-pwa-instalar]"); };
-  var selos = function () { return document.querySelectorAll("[data-pwa-instalado]"); };
   var modal = document.getElementById("modal-instalar-app");
   var blocoIOS = document.getElementById("modal-instalar-ios");
 
@@ -27,16 +25,8 @@
     return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
   }
 
-  function jaFoiInstalado() {
-    return localStorage.getItem("tfd_pwa_instalado") === "1";
-  }
-
   function mostrarBotoes() {
     if (emModoStandalone() || conviteRecusadoNestaSessao) return;
-    if (jaFoiInstalado()) {
-      selos().forEach(function (s) { s.hidden = false; });
-      return;
-    }
     botoes().forEach(function (b) { b.hidden = false; });
   }
 
@@ -66,7 +56,6 @@
   });
 
   window.addEventListener("appinstalled", function () {
-    localStorage.setItem("tfd_pwa_instalado", "1");
     promptInstalacao = null;
     esconderBotoes();
     fecharModal();
@@ -113,7 +102,7 @@
   });
 
   // iOS nunca dispara beforeinstallprompt: oferecer o caminho manual
-  if (ehIOS() && !emModoStandalone() && !jaFoiInstalado()) {
+  if (ehIOS() && !emModoStandalone()) {
     mostrarBotoes();
   }
 

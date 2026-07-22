@@ -6,3 +6,5 @@ redis~=5.2
 Pillow~=11.1
 whitenoise~=6.8
 gunicorn~=23.0
+firebase-admin~=7.5
+google-genai~=1.20

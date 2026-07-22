@@ -13,8 +13,12 @@ urlpatterns = [
     path("", include("dashboard.urls")),
     path("", include("pacientes.urls")),
     path("", include("solicitacoes.urls")),
+    path("", include("notificacoes.urls")),
+    path("", include("ia_assistente.urls")),
     path("manifest.json", ManifestView.as_view(), name="pwa_manifest"),
     path("sw.js", ServiceWorkerView.as_view(), name="service_worker"),
+    path("firebase-messaging-sw.js", ServiceWorkerView.as_view(
+        template_name="firebase-messaging-sw.js"), name="firebase_sw"),
     path("offline/", OfflineView.as_view(), name="offline"),
 ]
 

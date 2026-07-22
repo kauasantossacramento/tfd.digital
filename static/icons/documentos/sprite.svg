@@ -92,6 +92,12 @@
     <circle cx="36" cy="35" r="3.5" fill="var(--cor-primaria, currentColor)" fill-opacity="0.35" stroke="currentColor" stroke-width="2.2"/>
   </symbol>
 
+  <!-- Endereço/contato (usado no stepper do cadastro — etapa "Contato") -->
+  <symbol id="icon-endereco" viewBox="0 0 48 48">
+    <path d="M24 5c-7.2 0-13 5.8-13 13 0 9.7 13 25 13 25s13-15.3 13-25c0-7.2-5.8-13-13-13z" fill="var(--cor-primaria, currentColor)" fill-opacity="0.14" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="24" cy="18" r="5.5" fill="var(--cor-primaria, currentColor)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+
   <!-- Selo de validação (sobreposto ao ícone no estado "validado") -->
   <symbol id="icon-selo-validado" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="10" fill="var(--cor-sucesso, #1E8E3E)"/>

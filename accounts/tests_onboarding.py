@@ -143,3 +143,9 @@ class VerificarCPFViewTests(TestCase):
         resposta = self.client.post("/comecar/verificar-cpf/", {"cpf": "123"})
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.content, b"")
+
+    def test_cpf_completo_mas_invalido_pede_redigitacao(self):
+        resposta = self.client.post("/comecar/verificar-cpf/", {"cpf": "111.111.111-11"})
+        self.assertContains(resposta, "não é válido")
+        self.assertContains(resposta, "digite de novo")
+        self.assertNotContains(resposta, "Confirme a senha")

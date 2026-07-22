@@ -1,8 +1,10 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
+from agenda.models import Viagem
 from core.mixins import RoleRequiredMixin
 from pacientes.forms import EtapaContatoForm
 from pacientes.wizard import obter_paciente
@@ -60,6 +62,14 @@ class PainelPacienteView(RoleRequiredMixin, TemplateView):
                     "documento": exame,
                 })
 
+        viagens_paciente = Viagem.objects.filter(solicitacao__paciente=paciente)
+        proxima_viagem = viagens_paciente.filter(
+            status_viagem=Viagem.StatusViagem.AGENDADA,
+            data_viagem__gte=timezone.localdate(),
+        ).order_by("data_viagem", "horario_saida").first()
+        viagens_realizadas = viagens_paciente.filter(
+            status_viagem=Viagem.StatusViagem.REALIZADA).count()
+
         contexto.update({
             "paciente": paciente,
             "solicitacoes": solicitacoes,
@@ -71,6 +81,10 @@ class PainelPacienteView(RoleRequiredMixin, TemplateView):
                     status_validacao=DocumentoAnexo.StatusValidacao.REJEITADO)
                 if destaque else []
             ),
+            "kpi_viagens_realizadas": viagens_realizadas,
+            "kpi_solicitacoes_total": solicitacoes.count(),
+            "proxima_viagem": proxima_viagem,
+            "tem_dispositivo_push": self.request.user.dispositivos_push.exists(),
         })
         return contexto
 

@@ -1,8 +1,11 @@
+import datetime
+
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from agenda.models import Viagem
 from pacientes.models import Paciente
 from solicitacoes import services
 from solicitacoes.models import DocumentoAnexo, SolicitacaoTFD
@@ -100,3 +103,35 @@ class PainelPacienteTests(TestCase):
         self.client.login(username="atendente", password=SENHA)
         resposta = self.client.get("/painel/")
         self.assertEqual(resposta.status_code, 403)
+
+    def test_kpi_sem_viagens_mostra_estado_vazio(self):
+        resposta = self.client.get("/painel/")
+        self.assertContains(resposta, "Nenhum TFD confirmado no momento")
+        self.assertContains(resposta, ">0<")  # 0 viagens realizadas
+
+    def test_kpi_proxima_viagem_futura_aparece(self):
+        amanha = timezone.localdate() + datetime.timedelta(days=1)
+        Viagem.objects.create(
+            solicitacao=self.solicitacao, data_viagem=amanha,
+            horario_saida="07:30", local_embarque="Praça Central",
+            status_viagem=Viagem.StatusViagem.AGENDADA,
+        )
+        resposta = self.client.get("/painel/")
+        self.assertContains(resposta, "Praça Central")
+        self.assertNotContains(resposta, "Nenhum TFD confirmado")
+
+    def test_kpi_conta_apenas_viagens_realizadas(self):
+        ontem = timezone.localdate() - datetime.timedelta(days=1)
+        outra_solicitacao = SolicitacaoTFD.objects.create(paciente=self.paciente)
+        Viagem.objects.create(
+            solicitacao=outra_solicitacao, data_viagem=ontem,
+            horario_saida="08:00", local_embarque="Terminal",
+            status_viagem=Viagem.StatusViagem.REALIZADA,
+        )
+        Viagem.objects.create(
+            solicitacao=self.solicitacao, data_viagem=ontem,
+            horario_saida="08:00", local_embarque="Terminal",
+            status_viagem=Viagem.StatusViagem.CANCELADA,
+        )
+        resposta = self.client.get("/painel/")
+        self.assertContains(resposta, ">1<")  # só a REALIZADA conta

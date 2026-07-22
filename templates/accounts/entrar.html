@@ -26,12 +26,10 @@
             </div>
             <button type="submit" class="botao botao--primario botao--largo">Entrar</button>
           </form>
-          <p style="text-align:center;margin-bottom:0.25rem">
-            <a href="{% url 'recuperar_senha' %}">Esqueci minha senha</a>
-          </p>
-          <p style="text-align:center;margin-bottom:0">
-            Ainda não tem conta? <a href="{% url 'cadastro' %}">Criar minha conta</a>
-          </p>
+          <div class="acoes-secundarias">
+            <a class="botao--fantasma" href="{% url 'recuperar_senha' %}">Esqueci minha senha</a>
+            <a class="botao--fantasma" href="{% url 'comecar' %}">Criar minha conta</a>
+          </div>
         </div>
       </div>
     </div>

@@ -16,6 +16,7 @@ from .forms import (
 from .models import DocumentoAnexo, LaudoMedico, SolicitacaoTFD
 
 NOMES_ETAPAS = ["Tratamento", "Laudo médico", "Exames", "Acompanhante", "Revisão"]
+ICONES_ETAPAS = ["protocolo", "laudo-medico", "exame", "acompanhante", "protocolo"]
 TOTAL_ETAPAS = 5
 
 
@@ -132,6 +133,7 @@ class SolicitacaoEtapaView(LoginRequiredMixin, View):
             "etapa": etapa,
             "total_etapas": TOTAL_ETAPAS,
             "nomes_etapas": NOMES_ETAPAS,
+            "icones_etapas": ICONES_ETAPAS,
             "nome_etapa": NOMES_ETAPAS[etapa - 1],
             "laudo": LaudoMedico.objects.filter(solicitacao=solicitacao).first(),
             "exames": solicitacao.documentos.filter(tipo_documento="EXAME"),

@@ -17,6 +17,43 @@
         </div>
       </div>
 
+      {% if firebase_configurado %}
+        <div class="acoes-secundarias" style="justify-content:flex-start;margin:-0.75rem 0 1rem">
+          {% if tem_dispositivo_push %}
+            <span class="botao--fantasma" style="cursor:default;color:var(--cor-sucesso)">✓ Notificações ativadas neste navegador</span>
+          {% else %}
+            <button type="button" class="botao--fantasma" data-ativar-notificacoes>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              Ativar notificações de avisos e lembretes
+            </button>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="kpi-linha reveal">
+        <div class="kpi-tile">
+          <div class="kpi-tile__valor">{{ kpi_viagens_realizadas }}</div>
+          <div class="kpi-tile__rotulo">Viagem{{ kpi_viagens_realizadas|pluralize }} realizada{{ kpi_viagens_realizadas|pluralize }}</div>
+        </div>
+        <div class="kpi-tile kpi-tile--viagem">
+          <svg width="32" height="32" aria-hidden="true"><use href="#icon-viagem"></use></svg>
+          {% if proxima_viagem %}
+            <div>
+              <p class="kpi-tile--viagem__data">{{ proxima_viagem.data_viagem|date:"d/m" }} às {{ proxima_viagem.horario_saida|time:"H:i" }}</p>
+              <p class="kpi-tile--viagem__detalhe">Próximo TFD confirmado · {{ proxima_viagem.local_embarque }}</p>
+            </div>
+          {% else %}
+            <div>
+              <p class="kpi-tile--viagem__data">—</p>
+              <p class="kpi-tile--viagem__vazio">Nenhum TFD confirmado no momento</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
       {% if documentos_rejeitados %}
         <div class="cartao painel-alerta-pendencia reveal" style="margin-bottom:1.25rem">
           <div class="cartao__corpo">
@@ -94,8 +131,30 @@
         </div>
       </div>
 
-      <div class="painel-rodape-acoes">
-        <a class="botao botao--contorno" href="{% url 'meus_dados' %}">Meus Dados (endereço e telefone)</a>
+      <div class="widgets-linha reveal">
+        <a class="widget-acao" href="{% url 'meus_dados' %}">
+          <span class="widget-acao__icone">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"/>
+            </svg>
+          </span>
+          <span>
+            <strong>Meus Dados</strong>
+            <span class="widget-acao__legenda">Endereço e telefone</span>
+          </span>
+        </a>
+        <button type="button" class="widget-acao" @click="$dispatch('abrir-assistente')" x-data>
+          <span class="widget-acao__icone">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+          <span>
+            <strong>Tirar dúvidas</strong>
+            <span class="widget-acao__legenda">Converse com o assistente</span>
+          </span>
+        </button>
       </div>
     </div>
   </section>

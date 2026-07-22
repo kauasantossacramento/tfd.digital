@@ -24,6 +24,7 @@ ETAPAS = {
 }
 
 NOMES_ETAPAS = ["Identificação", "Contato", "Cartão SUS", "Documentos", "Revisão"]
+ICONES_ETAPAS = ["identidade", "endereco", "cartao-sus", "identidade", "protocolo"]
 
 
 def obter_paciente(usuario) -> Paciente:

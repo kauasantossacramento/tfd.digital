@@ -25,3 +25,12 @@ def _carregar_sprite():
 @register.simple_tag
 def sprite_icones():
     return mark_safe(_carregar_sprite())
+
+
+@register.filter
+def indice(lista, posicao):
+    """Acessa `lista[posicao]` em templates (ex.: parear ícones e nomes de etapas)."""
+    try:
+        return lista[posicao]
+    except (IndexError, TypeError, KeyError):
+        return ""

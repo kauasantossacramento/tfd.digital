@@ -91,11 +91,16 @@ class VerificarCPFView(View):
     """
 
     def post(self, request):
-        cpf = re.sub(r"\D", "", request.POST.get("cpf", ""))
+        cpf_digitado = request.POST.get("cpf", "")
+        cpf = re.sub(r"\D", "", cpf_digitado)
         try:
             validar_cpf(cpf)
         except ValidationError:
-            return HttpResponse("")
+            # CPF incompleto (ainda digitando) não é erro — só fica em silêncio.
+            # CPF completo (11 dígitos) mas inválido precisa de aviso claro.
+            if len(cpf) < 11:
+                return HttpResponse("")
+            return render(request, "accounts/_onboarding_campos.html", {"existe": "invalido"})
         existe = Usuario.objects.filter(cpf=cpf).exists()
         return render(request, "accounts/_onboarding_campos.html", {
             "form": OnboardingForm(), "existe": existe,

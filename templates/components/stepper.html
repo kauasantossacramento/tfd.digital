@@ -1,6 +1,7 @@
-{% comment %}
-Barra de progresso do wizard (seção 3.4).
-Parâmetros: etapa (atual, 1-based), total_etapas, nomes_etapas (lista), rascunho_salvo (bool)
+{% load tfd_icons %}{% comment %}
+Barra de progresso do wizard (seção 3.4), com ícone SVG por etapa.
+Parâmetros: etapa (atual, 1-based), total_etapas, nomes_etapas (lista),
+            icones_etapas (lista de slugs, mesma ordem/tamanho), rascunho_salvo (bool)
 {% endcomment %}
 <nav class="stepper" aria-label="Progresso do cadastro">
   <ol class="stepper__lista" style="--total-etapas: {{ nomes_etapas|length }}">
@@ -8,7 +9,15 @@ Parâmetros: etapa (atual, 1-based), total_etapas, nomes_etapas (lista), rascunh
       <li class="stepper__passo
                  {% if forloop.counter < etapa %}stepper__passo--feito{% elif forloop.counter == etapa %}stepper__passo--atual{% endif %}"
           {% if forloop.counter == etapa %}aria-current="step"{% endif %}>
-        <span class="stepper__bolinha">{% if forloop.counter < etapa %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="stepper__bolinha">
+          {% if forloop.counter < etapa %}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 13l4 4 10-10"/>
+            </svg>
+          {% else %}
+            <svg width="20" height="20" aria-hidden="true"><use href="#icon-{{ icones_etapas|indice:forloop.counter0 }}"></use></svg>
+          {% endif %}
+        </span>
         <span class="stepper__nome">{{ nome }}</span>
       </li>
     {% endfor %}

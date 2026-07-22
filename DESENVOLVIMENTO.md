@@ -132,4 +132,41 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 2. HTMX/Alpine self-hosted (não CDN) para não introduzir uma dependência de rede externa num sistema pensado para conexões ruins de municípios pequenos.
 3. `/cadastro/` (formulário antigo) e `/entrar/` continuam existindo — não foram removidos, apenas deixaram de ser o caminho principal a partir da home. Isso preserva compatibilidade com qualquer link direto já compartilhado e mantém o login interno da Secretaria funcionando como antes.
 
+## Interlúdio 2 — Correções de UX, KPIs, push (Firebase) e assistente de IA (22/07/2026)
+
+**Motivação:** rodada de ajustes e pedidos do cliente sobre o redesign anterior — correções pontuais (CPF, botão de instalar), responsividade, KPIs no painel e dois recursos adiantados de fases futuras (push via Firebase da Fase 6, assistente de IA da Fase 7), porque o cliente queria os widgets funcionando agora.
+
+**Correções:**
+- Fluxo "Começar": CPF completo mas inválido agora devolve um aviso claro pedindo para redigitar (`existe="invalido"` no fragmento HTMX), em vez de ficar em silêncio — CPF incompleto (ainda digitando) continua silencioso, sem incomodar.
+- Botão de instalar o PWA: removido o selo "Você já tem o app instalado" — dependia de uma flag em `localStorage` que nunca era limpa (permanecia `true` para sempre após uma instalação, mesmo depois de desinstalar), então podia aparecer errado; o cliente pediu para tirar mesmo, então a lógica e o markup do selo foram removidos por completo. Emoji 📲 trocado por ícone SVG (seta para "baixar/instalar") em `currentColor`.
+- Responsividade: header ganhou menu hambúrguer (Alpine.js) abaixo de 768px — antes os links de navegação simplesmente desapareciam no celular sem alternativa nenhuma.
+- Links secundários (esqueci minha senha, criar conta, entrar como servidor) viraram botões minimalistas (`.botao--fantasma`) em vez de texto sublinhado solto.
+
+**Progresso/UI dos wizards:**
+- Stepper (`components/stepper.html`) agora mostra um ícone SVG por etapa (do sprite de documentos + um novo `icon-endereco`) em vez de só o número — usa um filtro de template novo (`indice`, em `core/templatetags/tfd_icons.py`) para parear `nomes_etapas`/`icones_etapas` por posição. O indicador de rascunho salvo já existia (seção 3.4) e passou a aparecer também na tela de retomada.
+
+**KPIs no painel (adiantado da Fase 6):**
+- Model `Viagem` (`agenda/models.py`) criado agora — só a modelagem mínima para os KPIs funcionarem; a tela de agendamento da Secretaria continua sendo entregue de fato na Fase 6.
+- Painel do paciente ganhou uma linha de KPIs minimalista: viagens realizadas (contagem) e próximo TFD confirmado (data/horário/local da próxima `Viagem` agendada, com estado vazio quando não há nenhuma).
+
+**Notificações push via Firebase (adiantado da Fase 6):**
+- Dependência nova: `firebase-admin` (backend, envia push).
+- Model `DispositivoPush` (`notificacoes/models.py`) guarda o token FCM de cada dispositivo do usuário.
+- `notificacoes/push.py::enviar_push_para_usuario` — no-op silencioso se `FIREBASE_CREDENTIALS_PATH` não estiver configurado (mesmo padrão do `GEMINI_API_KEY`/token do e-SUS já usados no projeto); nunca deixa uma falha de push quebrar uma transição de status. Chamado automaticamente de dentro de `notificacoes.services.notificar()` — ou seja, toda transição que já disparava notificação in-app (aprovação, negativa, pendência, agendamento — regra 4.4) agora *também* dispara push, sem precisar mudar quem chama.
+- **Onde colocar as chaves:** documentado em `.env.example` e como comentário em `config/settings/base.py` — `FIREBASE_CREDENTIALS_PATH` (JSON da conta de serviço, só backend) e `FIREBASE_WEB_API_KEY`/`FIREBASE_AUTH_DOMAIN`/`FIREBASE_PROJECT_ID`/`FIREBASE_MESSAGING_SENDER_ID`/`FIREBASE_APP_ID`/`FIREBASE_VAPID_KEY` (config do app Web, não-secreta, injetada no `<head>` só quando presente).
+- Frontend: SDK compat do Firebase auto-hospedado (`static/js/vendor/firebase-*-compat.js`), `static/js/push.js` (pede permissão só sob clique explícito em "Ativar notificações", nunca automático) e `templates/firebase-messaging-sw.js` (Service Worker exigido pelo Firebase para push em segundo plano, separado do `sw.js` do PWA).
+- **Pendência explícita:** os lembretes agendados (D-1 antes da viagem, "confirme sua solicitação") dependem de uma tarefa periódica (Celery Beat), que só é montada na Fase 6 de verdade — o que existe agora é o envio reativo a cada mudança de status, não os lembretes por data.
+
+**Assistente de IA (adiantado da Fase 7 — MVP da camada "chat contextual/texto" da seção 3.9):**
+- App `ia_assistente` ganhou `prompts.py` (prompt de sistema rígido: só orienta sobre uso do sistema/processo de TFD, nunca opina sobre o mérito de um caso, e emite um marcador `[ATENDENTE]` quando não sabe responder ou o cidadão pede uma pessoa), `services.py` (chama a API Gemini) e `views.py` (`AssistenteChatView`, aberta a anônimos — o manual exige o assistente em 100% das telas).
+- Dependência nova: **`google-genai`** — não `google-generativeai` (esse pacote foi descontinuado pela Google em 2025; o SDK atual é outro, `from google import genai`).
+- Widget flutuante (`assistente_flutuante.html`) reescrito como um painel de chat de verdade (Alpine.js: `x-data="assistenteChat"`, definido em `static/js/assistente.js`), substituindo o placeholder de mensagem fixa.
+- Botão de WhatsApp aparece automaticamente quando a IA não sabe responder, e também por escolha do cidadão a qualquer momento ("Prefiro falar com um atendente") — link `wa.me` montado a partir de `config.telefone_secretaria` via `tenant_config.context_processors._link_whatsapp`.
+- Widget "Meus Dados" e "Tirar dúvidas" adicionados ao painel como cards de ação (`.widget-acao`); o de dúvidas dispara o assistente via evento customizado do Alpine (`$dispatch('abrir-assistente')`) sem acoplar os dois componentes diretamente.
+- **Pendência explícita:** as camadas de leitura por voz (TTS literal) e instrução contextual falada por etapa (seção 3.9, camadas 2 e 3) continuam para a conclusão formal da Fase 7 — o que existe agora é só a camada de chat em texto.
+
+**Achado à parte (não relacionado a este trabalho):** existe um arquivo `.env` na raiz do projeto (gitignorado) com uma única linha que parece um token/credencial, não criado por mim nesta sessão. Sinalizado ao usuário; não foi alterado.
+
+- 13 novos testes (total 87): CPF inválido pede redigitação, KPIs (vazio/com viagem futura/conta só REALIZADA), registro de dispositivo push (inclui reatribuição de token entre usuários), no-op do push sem credenciais, assistente sem IA configurada aciona atendente, "pedir atendente" direto, anônimo consegue usar o assistente, link do WhatsApp formatado corretamente.
+
 ## Próxima fase: Fase 6 — Agendamento e Notificações
