@@ -9,6 +9,8 @@ from tenant_config.views import ManifestView
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", HomeView.as_view(), name="home"),
+    path("", include("accounts.urls")),
+    path("", include("dashboard.urls")),
     path("manifest.json", ManifestView.as_view(), name="pwa_manifest"),
     path("sw.js", ServiceWorkerView.as_view(), name="service_worker"),
     path("offline/", OfflineView.as_view(), name="offline"),

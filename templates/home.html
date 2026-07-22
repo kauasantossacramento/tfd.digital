@@ -7,7 +7,7 @@
       <p>{{ config.texto_ajuda_home }}</p>
       <div class="hero__acoes">
         <a class="botao botao--claro" href="#solicitar">Solicitar TFD</a>
-        <a class="botao botao--contorno" style="color:#fff;border-color:#fff" href="/entrar/">Entrar no Sistema</a>
+        <a class="botao botao--contorno" style="color:#fff;border-color:#fff" href="{% url 'entrar' %}">Entrar no Sistema</a>
         {% include "components/botao_instalar_app.html" with variante="destaque" %}
       </div>
     </div>

@@ -401,6 +401,53 @@ a { color: var(--cor-secundaria); }
   .modal-pwa__acoes { flex-direction: row; justify-content: flex-end; }
 }
 
+/* --------------------------------------------------------------------------
+   Formulários (login, cadastro, wizard) — campos grandes, foco visível
+   -------------------------------------------------------------------------- */
+.formulario .campo { margin-bottom: 1.1rem; }
+.formulario label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.formulario input[type="text"],
+.formulario input[type="password"],
+.formulario input[type="email"],
+.formulario input[type="tel"],
+.formulario input[type="date"],
+.formulario select,
+.formulario textarea {
+  width: 100%;
+  min-height: var(--area-toque-minima);
+  padding: 0.6rem 0.9rem;
+  border: 2px solid #C7CCD1;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--cor-branco);
+}
+.formulario input:focus,
+.formulario select:focus,
+.formulario textarea:focus {
+  outline: none;
+  border-color: var(--cor-secundaria);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-secundaria) 25%, transparent);
+}
+.formulario small { color: var(--cor-texto-suave); display: block; margin-top: 0.25rem; }
+.campo--erro input { border-color: var(--cor-erro); }
+.campo__erro { color: var(--cor-erro); font-size: 0.9rem; display: block; margin-top: 0.25rem; }
+.botao--largo { width: 100%; margin-bottom: 1rem; }
+
+.alerta {
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+.alerta--erro { background: color-mix(in srgb, var(--cor-erro) 12%, white); color: var(--cor-erro); }
+.alerta--sucesso { background: color-mix(in srgb, var(--cor-sucesso) 12%, white); color: var(--cor-sucesso); }
+.alerta--atencao { background: color-mix(in srgb, var(--cor-atencao) 15%, white); color: #7A5700; }
+
 /* Acessibilidade: respeitar preferência por menos movimento */
 @media (prefers-reduced-motion: reduce) {
   .pwa-indicador { animation: none; }

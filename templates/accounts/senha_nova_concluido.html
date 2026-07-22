@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:460px">
+      <div class="cartao">
+        <div class="cartao__cabecalho"><h2>Senha alterada!</h2></div>
+        <div class="cartao__corpo">
+          <p>Sua senha nova foi salva. Agora é só entrar no sistema.</p>
+          <a class="botao botao--primario botao--largo" href="{% url 'entrar' %}">Entrar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:460px">
+      <div class="cartao">
+        <div class="cartao__cabecalho"><h2>Criar senha nova</h2></div>
+        <div class="cartao__corpo">
+          {% if validlink %}
+            <form method="post" class="formulario">
+              {% csrf_token %}
+              {% for campo in form %}
+                <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+                  <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                  {{ campo }}
+                  {% for erro in campo.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+                </div>
+              {% endfor %}
+              <button type="submit" class="botao botao--primario botao--largo">Salvar senha nova</button>
+            </form>
+          {% else %}
+            <p>Este link já foi usado ou está vencido. Peça um novo link.</p>
+            <a class="botao botao--primario" href="{% url 'recuperar_senha' %}">Pedir novo link</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

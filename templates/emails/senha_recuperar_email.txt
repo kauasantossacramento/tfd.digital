@@ -1,0 +1,11 @@
+Olá!
+
+Você (ou alguém com o seu e-mail) pediu para criar uma senha nova.
+
+Para criar sua senha nova, abra este endereço no navegador:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+Se não foi você, pode ignorar esta mensagem — sua senha continua a mesma.
+
+Atenciosamente,
+Equipe do sistema de TFD

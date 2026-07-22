@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block titulo %}Termos de Uso — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:640px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Termos de Uso e Privacidade</h2>
+          <p>Antes de continuar, precisamos do seu aceite. É uma exigência da lei (LGPD).</p>
+        </div>
+        <div class="cartao__corpo">
+          <div class="termos-texto" style="max-height:300px;overflow-y:auto;border:1px solid #e0e0e0;border-radius:8px;padding:1rem;margin-bottom:1rem">
+            <h3>Como usamos seus dados</h3>
+            <p>O {{ config.nome_programa }} é um serviço da Prefeitura de {{ config.nome_municipio }} para gerenciar o Tratamento Fora de Domicílio (TFD).</p>
+            <ul>
+              <li>Seus dados pessoais e de saúde são usados <strong>somente</strong> para analisar e organizar seu pedido de TFD;</li>
+              <li>Somente profissionais autorizados da Secretaria de Saúde têm acesso, e todo acesso fica registrado;</li>
+              <li>Seus dados são guardados com segurança e criptografia;</li>
+              <li>Você pode pedir a exclusão dos seus dados a qualquer momento na Secretaria de Saúde{% if config.telefone_secretaria %} (telefone {{ config.telefone_secretaria }}){% endif %}.</li>
+            </ul>
+            <p>Base legal: Lei nº 13.709/2018 (LGPD), art. 7º e art. 11 — dados sensíveis de saúde tratados para tutela da saúde.</p>
+          </div>
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            <label style="display:flex;gap:0.6rem;align-items:flex-start;margin-bottom:1rem;cursor:pointer">
+              <input type="checkbox" name="aceito" value="sim" required style="width:22px;height:22px;margin-top:2px">
+              <span>Li e <strong>aceito</strong> os Termos de Uso e a Política de Privacidade.</span>
+            </label>
+            <button type="submit" class="botao botao--primario botao--largo">Aceitar e continuar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

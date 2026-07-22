@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:460px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Acesso ao {{ config.nome_programa }}</h2>
+          <p>Entre com seu CPF e sua senha para acompanhar seu TFD.</p>
+        </div>
+        <div class="cartao__corpo">
+          {% if form.non_field_errors %}
+            <div class="alerta alerta--erro" role="alert">{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            <div class="campo">
+              <label for="{{ form.username.id_for_label }}">CPF</label>
+              {{ form.username }}
+            </div>
+            <div class="campo">
+              <label for="{{ form.password.id_for_label }}">Senha</label>
+              {{ form.password }}
+            </div>
+            <button type="submit" class="botao botao--primario botao--largo">Entrar</button>
+          </form>
+          <p style="text-align:center;margin-bottom:0.25rem">
+            <a href="{% url 'recuperar_senha' %}">Esqueci minha senha</a>
+          </p>
+          <p style="text-align:center;margin-bottom:0">
+            Ainda não tem conta? <a href="{% url 'cadastro' %}">Criar minha conta</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

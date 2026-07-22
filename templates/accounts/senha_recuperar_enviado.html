@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:460px">
+      <div class="cartao">
+        <div class="cartao__cabecalho"><h2>Confira seu e-mail</h2></div>
+        <div class="cartao__corpo">
+          <p>Se o e-mail informado estiver cadastrado, você vai receber uma mensagem com o link para criar uma senha nova.</p>
+          <p>Não chegou? Veja a caixa de spam ou tente de novo em alguns minutos.</p>
+          <a class="botao botao--contorno" href="{% url 'entrar' %}">Voltar para o login</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -28,4 +28,20 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 - Widget do assistente é placeholder visual; chat/voz na Fase 7.
 - Links "Entrar", "Minhas Solicitações" apontam para rotas que nascem na Fase 1/4.
 
-## Próxima fase: Fase 1 — Autenticação e Perfis
+## Fase 1 — Autenticação e Perfis (concluída em 22/07/2026)
+
+**Entregue:**
+- Login por CPF (aceita com/sem máscara; normalizado para 11 dígitos), tela no padrão do cartão "Acesso ao Sistema".
+- Cadastro de conta simplificado (nome, CPF validado, telefone, e-mail opcional, senha) criando perfil `PACIENTE` — o cadastro completo do paciente é o wizard da Fase 2.
+- Recuperação de senha (fluxo completo do Django com templates próprios em linguagem simples; e-mail via console em dev).
+- Aceite LGPD obrigatório: `AceiteLGPDMiddleware` bloqueia qualquer navegação de usuário autenticado sem `aceite_termos_lgpd_em`; aceite registra data/hora; POST sem checkbox não aceita.
+- Rate limiting de login em `core/ratelimit.py`: 5 falhas por IP+CPF → bloqueio progressivo (2 min dobrando até 1h), zerado em login válido.
+- `RoleRequiredMixin` em uso: `/secretaria/` (stub da fila) retorna 403 para `PACIENTE`, 200 para perfis internos, redirect ao login para anônimo.
+- 11 novos testes (total 19) cobrindo os critérios de aceite da fase.
+
+**Decisões:**
+1. Rate limiting via cache próprio (sem `django-axes`) — menos uma dependência; janela 15 min, limite 5, backoff exponencial.
+2. Superusuário é isento do middleware LGPD (senão o primeiro acesso ao `/admin/` de uma instância recém-instalada ficaria travado).
+3. Username interno = CPF (11 dígitos) para pacientes; perfis internos podem usar username tradicional.
+
+## Próxima fase: Fase 2 — Cadastro do Paciente (Wizard)

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block titulo %}Criar conta — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:520px">
+      <div class="cartao">
+        <div class="cartao__cabecalho">
+          <h2>Criar minha conta</h2>
+          <p>É rápido: só o básico para você entrar. O restante do cadastro é feito depois, no seu ritmo.</p>
+        </div>
+        <div class="cartao__corpo">
+          <form method="post" class="formulario">
+            {% csrf_token %}
+            {% for campo in form %}
+              <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                {{ campo }}
+                {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+                {% for erro in campo.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+              </div>
+            {% endfor %}
+            <button type="submit" class="botao botao--primario botao--largo">Criar conta</button>
+          </form>
+          <p style="text-align:center;margin-bottom:0">
+            Já tem conta? <a href="{% url 'entrar' %}">Entrar</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
