@@ -103,16 +103,19 @@ a { color: var(--cor-secundaria); }
 .header__marca {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: clamp(0.4rem, 2vw, 1.1rem);
+  min-width: 0;
+  flex-shrink: 1;
   text-decoration: none;
   color: var(--cor-texto);
 }
-.header__brasao { height: 40px; width: auto; }
+.header__brasao { height: clamp(26px, 7vw, 40px); width: auto; flex-shrink: 0; }
 .header__divisor {
   font-size: 1.4rem;
   font-weight: 300;
   color: #D8DCE0;
   line-height: 1;
+  flex-shrink: 0;
 }
 .header__marca-sistema {
   display: flex;
@@ -120,8 +123,9 @@ a { color: var(--cor-secundaria); }
   gap: 0.1rem;
 }
 .header__logo-sistema {
-  height: 34px;
+  height: clamp(20px, 6vw, 34px);
   width: auto;
+  flex-shrink: 0;
 }
 .header__nome-municipio {
   font-size: 0.85rem;
@@ -145,7 +149,8 @@ a { color: var(--cor-secundaria); }
   font-weight: 600;
 }
 .header__nav a:hover { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
-.header__acoes { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+.header__acoes { margin-left: auto; display: flex; align-items: center; gap: clamp(0.25rem, 1.5vw, 0.5rem); flex-shrink: 0; }
+.header__acoes .botao { padding-inline: clamp(0.75rem, 3vw, 1.5rem); }
 
 .header__hamburguer {
   display: inline-flex;
