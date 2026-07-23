@@ -50,6 +50,7 @@ class EtapaContatoForm(forms.Form):
     titulo = "Onde você mora"
     cep = forms.CharField(
         label="CEP",
+        initial="45400-000",
         widget=forms.TextInput(attrs={"inputmode": "numeric", "data-cep": "1",
                                       "placeholder": "00000-000"}),
         help_text="Digite o CEP e o endereço será preenchido sozinho.",
