@@ -91,7 +91,8 @@ class Command(BaseCommand):
         config.nome_municipio = "Valença (Homologação)"
         config.telefone_secretaria = "(75) 3641-2233"
         config.endereco_secretaria = "Praça Municipal, 100 — Centro"
-        config.titulo_capa = "Seu tratamento fora da cidade, sem complicação nenhuma."
+        from tenant_config.models import TITULO_CAPA_PADRAO
+        config.titulo_capa = TITULO_CAPA_PADRAO  # mantém a animação de palavra rotativa na home
         config.save()
 
     def _criar_servidores(self):

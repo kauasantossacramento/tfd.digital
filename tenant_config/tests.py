@@ -44,13 +44,27 @@ class ConfiguracaoInstitucionalTests(TestCase):
         self.assertContains(resposta, "ks-tec-logo.png")  # assinatura no rodapé
         self.assertContains(resposta, "62.501.281/0001-13")
 
-    def test_titulo_da_capa_tem_animacao_de_digitacao(self):
-        """Feedback do cliente: título da capa deveria soar mais próximo
-        do cidadão e ter uma animação de texto — o hook do JS
-        (data-titulo-animado) precisa estar no H1 renderizado."""
+    def test_titulo_da_capa_padrao_anima_uma_palavra_da_frase(self):
+        """Feedback do cliente: a animação deve alternar apenas uma palavra
+        dentro da frase (não a frase inteira) — só quando o título ainda
+        é o padrão de fábrica, nunca sobre texto customizado pelo município."""
+        from tenant_config.models import TITULO_CAPA_PADRAO
+
+        config = ConfiguracaoInstitucional.obter()
+        config.titulo_capa = TITULO_CAPA_PADRAO
+        config.save()
         resposta = self.client.get("/")
-        self.assertContains(resposta, "data-titulo-animado")
+        self.assertContains(resposta, "hero__palavra-rotativa")
+        self.assertContains(resposta, "data-palavras=")
         self.assertContains(resposta, "js/capa_animacao.js")
+
+    def test_titulo_da_capa_customizado_nao_recebe_animacao(self):
+        config = ConfiguracaoInstitucional.obter()
+        config.titulo_capa = "Título todo customizado pelo município."
+        config.save()
+        resposta = self.client.get("/")
+        self.assertContains(resposta, "Título todo customizado pelo município.")
+        self.assertNotContains(resposta, "hero__palavra-rotativa")
 
     def test_sw_servido_na_raiz_como_javascript(self):
         resposta = self.client.get("/sw.js")

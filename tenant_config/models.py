@@ -3,6 +3,16 @@ from django.db import models
 
 CACHE_KEY_CONFIG = "configuracao_institucional"
 
+# Título padrão da capa — quando o município mantém exatamente este texto
+# (não customizou), a home anima uma palavra dele (ver home.html e
+# core/views.py::HomeView). Título customizado pelo município sempre
+# aparece como texto simples, sem a animação — ela é um tempero do
+# padrão, não um comportamento imposto sobre o texto de ninguém.
+TITULO_CAPA_PADRAO = (
+    "Sua solicitação de Tratamento Fora do Domicílio, de forma "
+    "acessível — sem precisar ir até a Secretaria."
+)
+
 
 class ConfiguracaoInstitucional(models.Model):
     """
@@ -29,7 +39,7 @@ class ConfiguracaoInstitucional(models.Model):
     )
     titulo_capa = models.CharField(
         "Título da capa (home)", max_length=200,
-        default="Seu tratamento fora da cidade, sem complicação nenhuma.",
+        default=TITULO_CAPA_PADRAO,
         help_text="Título grande exibido no topo da home. Editável pela Secretaria (Gestor) e pela KS TEC.",
     )
     cor_primaria = models.CharField("Cor primária (hex)", max_length=7, default="#0B5E3D")

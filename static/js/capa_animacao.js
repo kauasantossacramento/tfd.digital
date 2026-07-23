@@ -1,28 +1,34 @@
-/* TFD.Digital — animação de digitação no título da capa (home).
- * Progressivo: sem JS, o texto normal do servidor já aparece; com JS,
- * digita a partir do vazio. Respeita prefers-reduced-motion.
+/* TFD.Digital — animação de palavra rotativa no título da capa (home).
+ * Uma palavra dentro da frase alterna entre sinônimos (acessível, simples,
+ * rápida, humana...), com transição suave. Progressivo: sem JS, a
+ * primeira palavra da lista já aparece normalmente (vem do HTML).
+ * Respeita prefers-reduced-motion (só troca sem a transição de fade).
  */
 document.addEventListener("DOMContentLoaded", function () {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var elemento = document.querySelector(".hero__palavra-rotativa");
+  if (!elemento) return;
 
-  var titulo = document.querySelector("[data-titulo-animado]");
-  if (!titulo) return;
+  var palavras = (elemento.getAttribute("data-palavras") || "")
+    .split(",")
+    .map(function (p) { return p.trim(); })
+    .filter(Boolean);
+  if (palavras.length < 2) return;
 
-  var textoCompleto = titulo.textContent.trim();
-  if (!textoCompleto) return;
-
-  titulo.textContent = "";
-  titulo.classList.add("hero__titulo--digitando");
-
+  var reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var indice = 0;
-  function digitar() {
-    indice++;
-    titulo.textContent = textoCompleto.slice(0, indice);
-    if (indice < textoCompleto.length) {
-      setTimeout(digitar, 28);
-    } else {
-      titulo.classList.remove("hero__titulo--digitando");
+
+  function trocar() {
+    indice = (indice + 1) % palavras.length;
+    if (reduzirMovimento) {
+      elemento.textContent = palavras[indice];
+      return;
     }
+    elemento.classList.add("hero__palavra-rotativa--saindo");
+    setTimeout(function () {
+      elemento.textContent = palavras[indice];
+      elemento.classList.remove("hero__palavra-rotativa--saindo");
+    }, 240);
   }
-  setTimeout(digitar, 150);
+
+  setInterval(trocar, 2400);
 });
