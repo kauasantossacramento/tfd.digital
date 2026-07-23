@@ -120,9 +120,8 @@ a { color: var(--cor-secundaria); }
   gap: 0.1rem;
 }
 .header__logo-sistema {
-  height: 28px;
+  height: 34px;
   width: auto;
-  color: var(--cor-primaria);
 }
 .header__nome-municipio {
   font-size: 0.85rem;
