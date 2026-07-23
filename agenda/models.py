@@ -55,6 +55,71 @@ class Veiculo(models.Model):
         return f"{self.placa} — {self.modelo}" if self.modelo else self.placa
 
 
+class Itinerario(models.Model):
+    """Rota nomeada e reaproveitável (seção "Secretaria: itinerários").
+
+    Serve só como modelo/atalho ao criar uma viagem — os campos de partida
+    e paradas de cada viagem continuam editáveis por viagem ("preenchidos
+    no ato"), só vêm pré-preenchidos daqui quando um itinerário é escolhido.
+    """
+
+    nome = models.CharField("Nome do itinerário", max_length=150)
+    ponto_partida_padrao = models.CharField("Ponto de partida padrão", max_length=255, blank=True)
+    paradas_padrao = models.TextField("Paradas padrão (uma por linha)", blank=True)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Itinerário"
+        verbose_name_plural = "Itinerários"
+        ordering = ("nome",)
+
+    def __str__(self):
+        return self.nome
+
+
+class SerieViagemRecorrente(models.Model):
+    """Uma viagem que se repete num dia da semana fixo — gera as
+    `ViagemProgramada` (ocorrências) automaticamente (ver `agenda.services`).
+
+    Editar a série muda só as ocorrências futuras ainda não geradas;
+    "Aplicar a todas as futuras" (ação explícita) propaga para as já
+    geradas que não tenham sido personalizadas individualmente.
+    """
+
+    class DiaSemana(models.IntegerChoices):
+        SEGUNDA = 0, "Segunda-feira"
+        TERCA = 1, "Terça-feira"
+        QUARTA = 2, "Quarta-feira"
+        QUINTA = 3, "Quinta-feira"
+        SEXTA = 4, "Sexta-feira"
+        SABADO = 5, "Sábado"
+        DOMINGO = 6, "Domingo"
+
+    nome = models.CharField("Nome da série", max_length=150)
+    itinerario = models.ForeignKey(
+        Itinerario, on_delete=models.SET_NULL, null=True, blank=True, related_name="series")
+    veiculo = models.ForeignKey(Veiculo, on_delete=models.PROTECT, related_name="series_recorrentes")
+    motorista = models.ForeignKey(Motorista, on_delete=models.PROTECT, related_name="series_recorrentes")
+    dia_semana = models.IntegerField("Dia da semana", choices=DiaSemana.choices)
+    horario_saida = models.TimeField("Horário de saída")
+    local_embarque = models.CharField("Local de embarque", max_length=255)
+    previsao_retorno = models.TimeField("Previsão de retorno", null=True, blank=True)
+    data_inicio = models.DateField("Início da recorrência")
+    data_fim = models.DateField("Fim da recorrência (opcional)", null=True, blank=True)
+    ativo = models.BooleanField(default=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Série de Viagem Recorrente"
+        verbose_name_plural = "Séries de Viagem Recorrente"
+        ordering = ("nome",)
+
+    def __str__(self):
+        return f"{self.nome} ({self.get_dia_semana_display()})"
+
+
 class ViagemProgramada(models.Model):
     """Uma viagem de verdade: um veículo + um motorista saindo numa
     data/horário, levando vários pacientes (seus assentos ficam em
@@ -72,6 +137,20 @@ class ViagemProgramada(models.Model):
     horario_saida = models.TimeField("Horário de saída")
     local_embarque = models.CharField("Local de embarque", max_length=255)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.AGENDADA)
+
+    itinerario = models.ForeignKey(
+        Itinerario, on_delete=models.SET_NULL, null=True, blank=True, related_name="viagens")
+    paradas = models.TextField("Paradas (uma por linha)", blank=True)
+    previsao_retorno = models.TimeField("Previsão de retorno", null=True, blank=True)
+
+    serie = models.ForeignKey(
+        SerieViagemRecorrente, on_delete=models.SET_NULL, null=True, blank=True, related_name="ocorrencias")
+    personalizada = models.BooleanField(
+        default=False,
+        help_text="Marca automaticamente quando esta ocorrência é editada individualmente — "
+                  "impede que uma propagação da série sobrescreva a mudança.",
+    )
+
     criado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
@@ -95,6 +174,33 @@ class ViagemProgramada(models.Model):
     @property
     def lotada(self):
         return self.vagas_disponiveis <= 0
+
+    @property
+    def lista_paradas(self):
+        return [linha.strip() for linha in self.paradas.splitlines() if linha.strip()]
+
+
+class RecorrenciaTransporte(models.Model):
+    """Um paciente que precisa viajar toda semana pela mesma série — é
+    adicionado automaticamente a cada nova ocorrência gerada dessa série
+    (respeitando vagas; ver `agenda.services.gerar_ocorrencias_recorrentes`)."""
+
+    paciente = models.ForeignKey(
+        "pacientes.Paciente", on_delete=models.CASCADE, related_name="recorrencias_transporte")
+    serie = models.ForeignKey(
+        SerieViagemRecorrente, on_delete=models.CASCADE, related_name="pacientes_recorrentes")
+    ativo = models.BooleanField(default=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Recorrência de Transporte"
+        verbose_name_plural = "Recorrências de Transporte"
+        unique_together = ("paciente", "serie")
+
+    def __str__(self):
+        return f"{self.paciente.nome_completo} — {self.serie.nome}"
 
 
 class PassageiroViagem(models.Model):

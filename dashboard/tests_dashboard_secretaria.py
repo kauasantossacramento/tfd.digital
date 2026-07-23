@@ -1,0 +1,132 @@
+import datetime
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.utils import timezone
+
+from agenda.models import Motorista, Veiculo, ViagemProgramada
+from pacientes.models import Paciente
+from solicitacoes import services
+from solicitacoes.models import SolicitacaoTFD
+from tenant_config.models import ConfiguracaoInstitucional
+
+Usuario = get_user_model()
+SENHA = "Forte!Segura123"
+
+
+def criar_perfil(username, perfil, superuser=False):
+    metodo = Usuario.objects.create_superuser if superuser else Usuario.objects.create_user
+    return metodo(
+        username=username, password=SENHA, tipo_perfil=perfil,
+        aceite_termos_lgpd_em=timezone.now(),
+    )
+
+
+def criar_paciente(cpf, completo=True):
+    usuario = Usuario.objects.create_user(
+        username=cpf, cpf=cpf, password=SENHA, aceite_termos_lgpd_em=timezone.now())
+    return Paciente.objects.create(
+        usuario=usuario, nome_completo=f"Paciente {cpf[-3:]}", cpf=cpf,
+        cadastro_completo=completo,
+    )
+
+
+class SecretariaDashboardTests(TestCase):
+    def setUp(self):
+        self.atendente = criar_perfil("atendente_dash", "ATENDENTE")
+        self.gestor = criar_perfil("gestor_dash", "GESTOR")
+
+    def test_login_redireciona_para_dashboard(self):
+        resposta = self.client.post("/entrar/", {"username": "atendente_dash", "password": SENHA})
+        self.assertRedirects(resposta, "/secretaria/")
+
+    def test_dashboard_mostra_kpis(self):
+        criar_paciente("52998224725")
+        self.client.login(username="atendente_dash", password=SENHA)
+        resposta = self.client.get("/secretaria/")
+        self.assertContains(resposta, "Solicitaç")
+        self.assertContains(resposta, "cadastrado")
+
+    def test_gestor_ve_botao_editar_capa_atendente_nao(self):
+        self.client.login(username="gestor_dash", password=SENHA)
+        resposta = self.client.get("/secretaria/")
+        self.assertContains(resposta, "Editar capa da home")
+
+        self.client.login(username="atendente_dash", password=SENHA)
+        resposta = self.client.get("/secretaria/")
+        self.assertNotContains(resposta, "Editar capa da home")
+
+    def test_editar_capa_via_modal_redireciona_ao_dashboard(self):
+        self.client.login(username="gestor_dash", password=SENHA)
+        resposta = self.client.post("/painel-dev/", {
+            "titulo_capa": "Novo título via modal", "texto_ajuda_home": "Ajuda",
+            "next": "/secretaria/",
+        })
+        self.assertRedirects(resposta, "/secretaria/")
+        config = ConfiguracaoInstitucional.obter()
+        self.assertEqual(config.titulo_capa, "Novo título via modal")
+
+    def test_fila_continua_acessivel_na_nova_url(self):
+        self.client.login(username="atendente_dash", password=SENHA)
+        resposta = self.client.get("/secretaria/fila/")
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_paciente_nao_acessa_dashboard(self):
+        criar_perfil("paciente_dash", "PACIENTE")
+        self.client.login(username="paciente_dash", password=SENHA)
+        self.assertEqual(self.client.get("/secretaria/").status_code, 403)
+
+
+class PendentesAnaliseTests(TestCase):
+    def setUp(self):
+        self.atendente = criar_perfil("atendente_pend", "ATENDENTE")
+        self.paciente = criar_paciente("52998224725")
+        self.solicitacao = SolicitacaoTFD.objects.create(paciente=self.paciente)
+        services.enviar(self.solicitacao)
+        self.client.login(username="atendente_pend", password=SENHA)
+
+    def test_lista_apenas_pendentes(self):
+        aprovada_paciente = criar_paciente("11144477735")
+        aprovada = SolicitacaoTFD.objects.create(paciente=aprovada_paciente)
+        services.enviar(aprovada)
+        services.iniciar_analise(aprovada, self.atendente)
+        services.aprovar(aprovada, self.atendente)
+
+        resposta = self.client.get("/secretaria/pendentes/")
+        self.assertContains(resposta, self.solicitacao.protocolo)
+        self.assertNotContains(resposta, aprovada.protocolo)
+
+    def test_dados_do_modal_incluem_protocolo_e_paciente(self):
+        resposta = self.client.get("/secretaria/pendentes/")
+        self.assertContains(resposta, self.paciente.nome_completo)
+        self.assertContains(resposta, self.solicitacao.protocolo)
+
+
+class CriarViagemInlineTests(TestCase):
+    def setUp(self):
+        self.atendente = criar_perfil("atendente_wiz", "ATENDENTE")
+        self.client.login(username="atendente_wiz", password=SENHA)
+
+    def test_cria_viagem_com_veiculo_e_motorista_novos_na_mesma_submissao(self):
+        amanha = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
+        resposta = self.client.post("/secretaria/viagens/nova/", {
+            "veiculo": "novo", "novo_veiculo_placa": "wiz1a23", "novo_veiculo_modelo": "Van", "novo_veiculo_capacidade": "6",
+            "motorista": "novo", "novo_motorista_nome": "Motorista Inline", "novo_motorista_telefone": "75988887777",
+            "data": amanha, "horario_saida": "07:00", "local_embarque": "Praça Central",
+        })
+        viagem = ViagemProgramada.objects.get()
+        self.assertRedirects(resposta, f"/secretaria/viagens/{viagem.pk}/")
+        self.assertEqual(viagem.veiculo.placa, "WIZ1A23")
+        self.assertEqual(viagem.motorista.nome, "Motorista Inline")
+        self.assertTrue(Veiculo.objects.filter(placa="WIZ1A23").exists())
+        self.assertTrue(Motorista.objects.filter(nome="Motorista Inline").exists())
+
+    def test_veiculo_novo_sem_placa_bloqueia(self):
+        amanha = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
+        resposta = self.client.post("/secretaria/viagens/nova/", {
+            "veiculo": "novo", "novo_veiculo_placa": "",
+            "motorista": "novo", "novo_motorista_nome": "Motorista X",
+            "data": amanha, "horario_saida": "07:00", "local_embarque": "Centro",
+        }, follow=True)
+        self.assertContains(resposta, "Informe a placa")
+        self.assertFalse(ViagemProgramada.objects.exists())

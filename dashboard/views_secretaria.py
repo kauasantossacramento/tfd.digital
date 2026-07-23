@@ -1,5 +1,6 @@
 import calendar
 import datetime
+import json
 import re
 
 from django.contrib import messages
@@ -12,13 +13,23 @@ from django.views import View
 from django.views.generic import ListView
 
 from agenda import services as agenda_services
-from agenda.models import Motorista, PassageiroViagem, Veiculo, ViagemProgramada
+from agenda.models import (
+    Itinerario,
+    Motorista,
+    PassageiroViagem,
+    RecorrenciaTransporte,
+    SerieViagemRecorrente,
+    Veiculo,
+    ViagemProgramada,
+)
 from agenda.relatorio import gerar_manifesto_pdf
 from auditoria.models import LogAcesso
 from core.mixins import RoleRequiredMixin
 from core.validators import validar_cpf
+from pacientes.models import Paciente
 from solicitacoes import services
 from solicitacoes.models import DocumentoAnexo, Especialidade, SolicitacaoTFD
+from tenant_config.forms import ConfiguracaoInstitucionalForm
 from tenant_config.models import ConfiguracaoInstitucional
 
 PERFIS_SECRETARIA = ("ATENDENTE", "AUDITOR", "GESTOR", "ADMIN_DEV")
@@ -31,6 +42,81 @@ STATUS_FILA = (
     SolicitacaoTFD.Status.APROVADO,
     SolicitacaoTFD.Status.AGENDADO,
 )
+
+STATUS_PENDENTES = (
+    SolicitacaoTFD.Status.AGUARDANDO_ANALISE,
+    SolicitacaoTFD.Status.EM_ANALISE,
+    SolicitacaoTFD.Status.DOCUMENTACAO_PENDENTE,
+)
+
+
+class SecretariaDashboardView(RoleRequiredMixin, View):
+    """Painel central da Secretaria (KPIs + widgets de navegação) — ponto
+    de entrada após o login de ATENDENTE/AUDITOR/GESTOR."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_dashboard.html"
+
+    def get(self, request):
+        hoje = timezone.localdate()
+        inicio_mes = hoje.replace(day=1)
+
+        kpi_pendentes = SolicitacaoTFD.objects.filter(status__in=STATUS_PENDENTES).count()
+        kpi_solicitacoes_mes = SolicitacaoTFD.objects.filter(
+            data_criacao__date__gte=inicio_mes).count()
+        kpi_cadastros = Paciente.objects.filter(cadastro_completo=True).count()
+        kpi_viagens_mes = ViagemProgramada.objects.filter(
+            data__year=hoje.year, data__month=hoje.month).count()
+
+        pode_editar_capa = request.user.tipo_perfil == "GESTOR" or request.user.is_superuser
+        form_capa = ConfiguracaoInstitucionalForm(
+            instance=ConfiguracaoInstitucional.obter(), somente_capa=True,
+        ) if pode_editar_capa else None
+
+        return render(request, self.template_name, {
+            "kpi_pendentes": kpi_pendentes,
+            "kpi_solicitacoes_mes": kpi_solicitacoes_mes,
+            "kpi_cadastros": kpi_cadastros,
+            "kpi_viagens_mes": kpi_viagens_mes,
+            "pode_editar_capa": pode_editar_capa,
+            "form_capa": form_capa,
+        })
+
+
+class PendentesAnaliseView(RoleRequiredMixin, View):
+    """Lista compacta das solicitações pendentes, com um modal de
+    triagem rápida por linha (acessível a partir do KPI do dashboard).
+    O modal é só para visão rápida — aprovar/negar continuam exigindo a
+    tela de análise completa, com todos os controles."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_pendentes.html"
+
+    def get(self, request):
+        solicitacoes = (
+            SolicitacaoTFD.objects.filter(status__in=STATUS_PENDENTES)
+            .select_related("paciente", "especialidade")
+            .order_by("data_criacao")
+        )
+        agora = timezone.now()
+        pendentes = [
+            {
+                "pk": solicitacao.pk,
+                "protocolo": solicitacao.protocolo,
+                "paciente": solicitacao.paciente.nome_completo,
+                "telefone": solicitacao.paciente.telefone_contato or "—",
+                "especialidade": str(solicitacao.especialidade) if solicitacao.especialidade else "—",
+                "status": solicitacao.status_amigavel,
+                "dias_em_fila": (agora - solicitacao.data_criacao).days,
+                "tem_laudo": hasattr(solicitacao, "laudo"),
+                "url_analise": f"/secretaria/solicitacao/{solicitacao.pk}/",
+            }
+            for solicitacao in solicitacoes
+        ]
+        return render(request, self.template_name, {
+            "pendentes": pendentes,
+            "pendentes_json": json.dumps(pendentes),
+        })
 
 
 class FilaTrabalhoView(RoleRequiredMixin, ListView):
@@ -306,15 +392,45 @@ class CriarViagemProgramadaView(RoleRequiredMixin, View):
     template_name = "dashboard/secretaria_criar_viagem.html"
 
     def get(self, request):
+        itinerarios = Itinerario.objects.filter(ativo=True)
+        itinerarios_dados = {
+            it.pk: {"partida": it.ponto_partida_padrao, "paradas": it.paradas_padrao}
+            for it in itinerarios
+        }
         return render(request, self.template_name, {
             "veiculos": Veiculo.objects.filter(ativo=True),
             "motoristas": Motorista.objects.filter(ativo=True),
+            "itinerarios": itinerarios,
+            "itinerarios_json": json.dumps(itinerarios_dados),
             "data_sugerida": request.GET.get("data", ""),
         })
 
     def post(self, request):
-        veiculo = get_object_or_404(Veiculo, pk=request.POST.get("veiculo"))
-        motorista = get_object_or_404(Motorista, pk=request.POST.get("motorista"))
+        if request.POST.get("veiculo") == "novo":
+            placa = (request.POST.get("novo_veiculo_placa") or "").strip().upper()
+            if not placa:
+                messages.error(request, "Informe a placa do novo veículo.")
+                return redirect("secretaria_criar_viagem")
+            veiculo = Veiculo.objects.create(
+                placa=placa,
+                modelo=(request.POST.get("novo_veiculo_modelo") or "").strip(),
+                capacidade=int(request.POST.get("novo_veiculo_capacidade") or 4),
+            )
+        else:
+            veiculo = get_object_or_404(Veiculo, pk=request.POST.get("veiculo"))
+
+        if request.POST.get("motorista") == "novo":
+            nome_motorista = (request.POST.get("novo_motorista_nome") or "").strip()
+            if not nome_motorista:
+                messages.error(request, "Informe o nome do novo motorista.")
+                return redirect("secretaria_criar_viagem")
+            motorista = Motorista.objects.create(
+                nome=nome_motorista,
+                telefone=(request.POST.get("novo_motorista_telefone") or "").strip(),
+            )
+        else:
+            motorista = get_object_or_404(Motorista, pk=request.POST.get("motorista"))
+
         data_viagem = _parse_data(request.POST.get("data"))
         if not data_viagem:
             messages.error(request, "Informe uma data válida.")
@@ -326,10 +442,20 @@ class CriarViagemProgramadaView(RoleRequiredMixin, View):
             messages.error(request, "Informe um horário válido.")
             return redirect("secretaria_criar_viagem")
 
+        previsao_retorno = None
+        if request.POST.get("previsao_retorno"):
+            try:
+                previsao_retorno = datetime.time.fromisoformat(request.POST["previsao_retorno"])
+            except ValueError:
+                pass
+
         viagem = ViagemProgramada.objects.create(
             veiculo=veiculo, motorista=motorista, data=data_viagem,
             horario_saida=horario_saida,
             local_embarque=(request.POST.get("local_embarque") or "").strip(),
+            itinerario_id=request.POST.get("itinerario") or None,
+            paradas=(request.POST.get("paradas") or "").strip(),
+            previsao_retorno=previsao_retorno,
             criado_por=request.user,
         )
         messages.success(request, "Viagem criada! Agora adicione os passageiros.")
@@ -342,7 +468,7 @@ class DetalheViagemProgramadaView(RoleRequiredMixin, View):
 
     def get(self, request, pk):
         viagem = get_object_or_404(
-            ViagemProgramada.objects.select_related("veiculo", "motorista"), pk=pk)
+            ViagemProgramada.objects.select_related("veiculo", "motorista", "itinerario", "serie"), pk=pk)
         solicitacoes_disponiveis = SolicitacaoTFD.objects.filter(
             status=SolicitacaoTFD.Status.APROVADO, passageiro_viagem__isnull=True,
         ).select_related("paciente")
@@ -350,7 +476,46 @@ class DetalheViagemProgramadaView(RoleRequiredMixin, View):
             "viagem": viagem,
             "passageiros": viagem.passageiros.all(),
             "solicitacoes_disponiveis": solicitacoes_disponiveis,
+            "veiculos": Veiculo.objects.filter(ativo=True),
+            "motoristas": Motorista.objects.filter(ativo=True),
+            "itinerarios": Itinerario.objects.filter(ativo=True),
         })
+
+
+class EditarViagemProgramadaView(RoleRequiredMixin, View):
+    """Edita uma ocorrência (dados + itinerário). Se ela pertence a uma
+    série, marca `personalizada` — protege de uma propagação futura."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+
+    def post(self, request, pk):
+        viagem = get_object_or_404(ViagemProgramada, pk=pk)
+        try:
+            horario_saida = datetime.time.fromisoformat(request.POST.get("horario_saida") or "07:00")
+        except ValueError:
+            messages.error(request, "Informe um horário válido.")
+            return redirect("secretaria_detalhe_viagem", pk=pk)
+
+        previsao_retorno = None
+        if request.POST.get("previsao_retorno"):
+            try:
+                previsao_retorno = datetime.time.fromisoformat(request.POST["previsao_retorno"])
+            except ValueError:
+                pass
+
+        itinerario_id = request.POST.get("itinerario")
+        dados = {
+            "veiculo": get_object_or_404(Veiculo, pk=request.POST.get("veiculo")),
+            "motorista": get_object_or_404(Motorista, pk=request.POST.get("motorista")),
+            "horario_saida": horario_saida,
+            "local_embarque": (request.POST.get("local_embarque") or "").strip(),
+            "itinerario": Itinerario.objects.filter(pk=itinerario_id).first() if itinerario_id else None,
+            "paradas": (request.POST.get("paradas") or "").strip(),
+            "previsao_retorno": previsao_retorno,
+        }
+        agenda_services.editar_viagem(viagem, dados)
+        messages.success(request, "Viagem atualizada. Os passageiros já cadastrados foram avisados.")
+        return redirect("secretaria_detalhe_viagem", pk=pk)
 
 
 class AdicionarPassageiroView(RoleRequiredMixin, View):
@@ -444,3 +609,169 @@ class HistoricoViagensView(RoleRequiredMixin, ListView):
             "filtro_paciente": self.request.GET.get("paciente", ""),
         })
         return contexto
+
+
+class ItinerariosView(RoleRequiredMixin, View):
+    """Cadastro de itinerários nomeados e reaproveitáveis."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_itinerarios.html"
+
+    def get(self, request):
+        return render(request, self.template_name, {"itinerarios": Itinerario.objects.all()})
+
+    def post(self, request):
+        nome = (request.POST.get("nome") or "").strip()
+        if not nome:
+            messages.error(request, "Dê um nome ao itinerário.")
+            return redirect("secretaria_itinerarios")
+        Itinerario.objects.create(
+            nome=nome,
+            ponto_partida_padrao=(request.POST.get("ponto_partida_padrao") or "").strip(),
+            paradas_padrao=(request.POST.get("paradas_padrao") or "").strip(),
+        )
+        messages.success(request, f"Itinerário \"{nome}\" cadastrado.")
+        return redirect("secretaria_itinerarios")
+
+
+class SeriesRecorrentesView(RoleRequiredMixin, View):
+    """Lista + criação de séries de viagem recorrente."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_series.html"
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            "series": SerieViagemRecorrente.objects.select_related("veiculo", "motorista"),
+            "veiculos": Veiculo.objects.filter(ativo=True),
+            "motoristas": Motorista.objects.filter(ativo=True),
+            "itinerarios": Itinerario.objects.filter(ativo=True),
+            "dias_semana": SerieViagemRecorrente.DiaSemana.choices,
+        })
+
+    def post(self, request):
+        nome = (request.POST.get("nome") or "").strip()
+        if not nome:
+            messages.error(request, "Dê um nome à série.")
+            return redirect("secretaria_series")
+        try:
+            horario_saida = datetime.time.fromisoformat(request.POST.get("horario_saida") or "07:00")
+        except ValueError:
+            messages.error(request, "Informe um horário de saída válido.")
+            return redirect("secretaria_series")
+        previsao_retorno = None
+        if request.POST.get("previsao_retorno"):
+            try:
+                previsao_retorno = datetime.time.fromisoformat(request.POST["previsao_retorno"])
+            except ValueError:
+                pass
+        data_inicio = _parse_data(request.POST.get("data_inicio")) or timezone.localdate()
+        data_fim = _parse_data(request.POST.get("data_fim"))
+        itinerario_id = request.POST.get("itinerario")
+
+        serie = SerieViagemRecorrente.objects.create(
+            nome=nome,
+            itinerario_id=itinerario_id or None,
+            veiculo=get_object_or_404(Veiculo, pk=request.POST.get("veiculo")),
+            motorista=get_object_or_404(Motorista, pk=request.POST.get("motorista")),
+            dia_semana=request.POST.get("dia_semana"),
+            horario_saida=horario_saida,
+            local_embarque=(request.POST.get("local_embarque") or "").strip(),
+            previsao_retorno=previsao_retorno,
+            data_inicio=data_inicio,
+            data_fim=data_fim,
+            criado_por=request.user,
+        )
+        agenda_services.gerar_ocorrencias_recorrentes()
+        messages.success(request, f"Série \"{nome}\" criada e primeiras viagens geradas.")
+        return redirect("secretaria_detalhe_serie", pk=serie.pk)
+
+
+class DetalheSerieRecorrenteView(RoleRequiredMixin, View):
+    """Detalhe da série: dados, pacientes recorrentes e ação de propagar
+    as mudanças para as ocorrências futuras não personalizadas."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_detalhe_serie.html"
+
+    def get(self, request, pk):
+        serie = get_object_or_404(SerieViagemRecorrente, pk=pk)
+        return render(request, self.template_name, {
+            "serie": serie,
+            "recorrencias": serie.pacientes_recorrentes.select_related("paciente"),
+            "proximas_ocorrencias": serie.ocorrencias.filter(
+                data__gte=timezone.localdate()).order_by("data")[:12],
+            "veiculos": Veiculo.objects.filter(ativo=True),
+            "motoristas": Motorista.objects.filter(ativo=True),
+            "itinerarios": Itinerario.objects.filter(ativo=True),
+        })
+
+    def post(self, request, pk):
+        """Atualiza os dados-padrão da série (não mexe em ocorrências já geradas)."""
+        serie = get_object_or_404(SerieViagemRecorrente, pk=pk)
+        serie.veiculo = get_object_or_404(Veiculo, pk=request.POST.get("veiculo"))
+        serie.motorista = get_object_or_404(Motorista, pk=request.POST.get("motorista"))
+        try:
+            serie.horario_saida = datetime.time.fromisoformat(request.POST.get("horario_saida") or "07:00")
+        except ValueError:
+            messages.error(request, "Horário inválido.")
+            return redirect("secretaria_detalhe_serie", pk=pk)
+        serie.local_embarque = (request.POST.get("local_embarque") or "").strip()
+        itinerario_id = request.POST.get("itinerario")
+        serie.itinerario_id = itinerario_id or None
+        serie.ativo = bool(request.POST.get("ativo"))
+        serie.save()
+        messages.success(
+            request,
+            "Série atualizada. As mudanças valem para as próximas viagens ainda não geradas — "
+            "use \"Aplicar às futuras\" para atualizar também as já criadas.",
+        )
+        return redirect("secretaria_detalhe_serie", pk=pk)
+
+
+class AplicarSerieFuturasView(RoleRequiredMixin, View):
+    perfis_permitidos = PERFIS_SECRETARIA
+
+    def post(self, request, pk):
+        serie = get_object_or_404(SerieViagemRecorrente, pk=pk)
+        total = agenda_services.aplicar_serie_as_futuras(serie)
+        messages.success(
+            request,
+            f"{total} viagem(ns) futura(s) atualizada(s). Viagens já personalizadas individualmente não foram alteradas.",
+        )
+        return redirect("secretaria_detalhe_serie", pk=pk)
+
+
+class AdicionarRecorrenciaView(RoleRequiredMixin, View):
+    """Vincula um paciente (por CPF) à série — passa a ser adicionado
+    automaticamente em toda ocorrência futura gerada dessa série."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+
+    def post(self, request, pk):
+        from pacientes.models import Paciente
+
+        serie = get_object_or_404(SerieViagemRecorrente, pk=pk)
+        cpf = re.sub(r"\D", "", request.POST.get("cpf") or "")
+        paciente = Paciente.objects.filter(cpf=cpf).first()
+        if not paciente:
+            messages.error(request, "Nenhum paciente cadastrado com esse CPF.")
+            return redirect("secretaria_detalhe_serie", pk=pk)
+        _, criado = RecorrenciaTransporte.objects.get_or_create(
+            paciente=paciente, serie=serie, defaults={"criado_por": request.user},
+        )
+        if criado:
+            messages.success(request, f"{paciente.nome_completo} agora viaja recorrentemente nesta série.")
+        else:
+            messages.info(request, f"{paciente.nome_completo} já estava na recorrência desta série.")
+        return redirect("secretaria_detalhe_serie", pk=pk)
+
+
+class RemoverRecorrenciaView(RoleRequiredMixin, View):
+    perfis_permitidos = PERFIS_SECRETARIA
+
+    def post(self, request, pk, recorrencia_id):
+        recorrencia = get_object_or_404(RecorrenciaTransporte, pk=recorrencia_id, serie_id=pk)
+        recorrencia.delete()
+        messages.success(request, "Recorrência removida.")
+        return redirect("secretaria_detalhe_serie", pk=pk)

@@ -43,7 +43,13 @@
           {% if proxima_viagem %}
             <div>
               <p class="kpi-tile--viagem__data">{{ proxima_viagem.data|date:"d/m" }} às {{ proxima_viagem.horario_saida|time:"H:i" }}</p>
-              <p class="kpi-tile--viagem__detalhe">Próximo TFD confirmado · {{ proxima_viagem.local_embarque }}</p>
+              <p class="kpi-tile--viagem__detalhe">Próximo TFD confirmado · Saída: {{ proxima_viagem.local_embarque }}</p>
+              {% if proxima_viagem.lista_paradas %}
+                <p class="kpi-tile--viagem__detalhe">Paradas: {{ proxima_viagem.lista_paradas|join:" → " }}</p>
+              {% endif %}
+              {% if proxima_viagem.previsao_retorno %}
+                <p class="kpi-tile--viagem__detalhe">Previsão de retorno: {{ proxima_viagem.previsao_retorno|time:"H:i" }}</p>
+              {% endif %}
             </div>
           {% else %}
             <div>

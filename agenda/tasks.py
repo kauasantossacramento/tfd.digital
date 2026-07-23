@@ -7,9 +7,14 @@ Docker, use o comando de management equivalente para testar manualmente:
 """
 from celery import shared_task
 
-from .services import concluir_viagens_vencidas
+from .services import concluir_viagens_vencidas, gerar_ocorrencias_recorrentes
 
 
 @shared_task
 def concluir_viagens_vencidas_task():
     return concluir_viagens_vencidas()
+
+
+@shared_task
+def gerar_ocorrencias_recorrentes_task():
+    return gerar_ocorrencias_recorrentes()

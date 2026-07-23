@@ -43,12 +43,12 @@ class BackofficeTests(TestCase):
     # --- Fila -----------------------------------------------------------
     def test_fila_lista_solicitacoes_nao_rascunho(self):
         self.client.login(username="atendente", password=SENHA)
-        resposta = self.client.get("/secretaria/")
+        resposta = self.client.get("/secretaria/fila/")
         self.assertContains(resposta, self.solicitacao.protocolo)
 
     def test_filtro_por_status(self):
         self.client.login(username="atendente", password=SENHA)
-        resposta = self.client.get("/secretaria/?status=APROVADO")
+        resposta = self.client.get("/secretaria/fila/?status=APROVADO")
         self.assertNotContains(resposta, self.solicitacao.protocolo)
 
     # --- Triagem e restrição de perfil -----------------------------------

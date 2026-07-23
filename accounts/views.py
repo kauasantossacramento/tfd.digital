@@ -28,7 +28,7 @@ def _destino_pos_login(usuario):
         # incompleto → retoma o wizard de onde parou (seção 3.5).
         return "cadastro_paciente"
     if usuario.tipo_perfil in ("ATENDENTE", "AUDITOR", "GESTOR"):
-        return "secretaria_fila"
+        return "secretaria_dashboard"
     return "home"
 
 

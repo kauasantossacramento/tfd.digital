@@ -70,6 +70,10 @@ class PainelInstitucionalView(LoginRequiredMixin, View):
         config = ConfiguracaoInstitucional.obter()
         form = ConfiguracaoInstitucionalForm(
             request.POST, request.FILES, instance=config, somente_capa=somente_capa)
+        # Suporta ser chamado a partir de um modal em outra tela (ex.: o
+        # widget "Editar capa" do dashboard da Secretaria) — volta para lá
+        # em vez do Painel do Desenvolvedor, que é exclusivo do Admin DEV.
+        destino = request.POST.get("next") or "painel_institucional"
         if form.is_valid():
             form.save()
             LogAcesso.objects.create(
@@ -77,5 +81,10 @@ class PainelInstitucionalView(LoginRequiredMixin, View):
                 detalhe=f"Campos alterados: {', '.join(form.changed_data)}",
             )
             messages.success(request, "Alterações salvas.")
-            return redirect("painel_institucional")
+            return redirect(destino)
+        if request.POST.get("next"):
+            # veio de um modal em outra tela — sem essa página para
+            # re-renderizar o form com erro, só avisa e volta.
+            messages.error(request, "Não foi possível salvar — confira os campos e tente de novo.")
+            return redirect(destino)
         return render(request, self.template_name, {"form": form, "somente_capa": somente_capa})

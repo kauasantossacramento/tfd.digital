@@ -332,6 +332,80 @@ contador solto).
   "Realizada" e conclui a solicitação vinculada, viagem futura não é
   afetada.
 
+## Interlúdio 5 — Itinerário, viagens/passageiros recorrentes e dashboard da Secretaria (23/07/2026)
+
+Dois planos escritos antes de executar: `plano-itinerario-recorrencia.md`
+(itinerário + recorrência) e `plano-dashboard-secretaria-ux.md` (dashboard,
+wizard, correções de UX pedidas depois).
+
+**Itinerário:** model `Itinerario` (nome, ponto de partida padrão, paradas
+padrão) — reaproveitável, não obrigatório. `ViagemProgramada` ganhou
+`itinerario` (FK), `paradas` (texto, editável por viagem — "preenchido no
+ato") e `previsao_retorno`. Manifesto em PDF e o bloco "próxima viagem" do
+painel do paciente passaram a mostrar partida, paradas e previsão de
+retorno — "compartilhado com os cidadãos" via notificação automática
+sempre que uma viagem é criada com passageiro ou tem seus dados editados.
+
+**Viagens e pacientes recorrentes:** `SerieViagemRecorrente` (dia da
+semana, veículo, motorista, horário, itinerário, início/fim opcional) gera
+`ViagemProgramada` automaticamente (`agenda.services.gerar_ocorrencias_recorrentes`,
+comando de management + tarefa Celery Beat, mesmo padrão de
+`concluir_viagens_vencidas`) numa janela de 8 semanas — idempotente, nunca
+duplica. `RecorrenciaTransporte` liga um paciente a uma série; toda nova
+ocorrência gerada já o adiciona como passageiro automaticamente (respeitando
+vagas). **Edição não engessada:** editar uma ocorrência específica marca
+`personalizada=True` (protege aquele dia); editar a série só afeta
+ocorrências futuras *ainda não geradas*; a ação explícita "Aplicar a todas
+as futuras" propaga veículo/motorista/horário/itinerário para as já
+geradas que não foram personalizadas individualmente.
+
+**Dashboard da Secretaria (correção de arquitetura):** `/secretaria/`
+deixou de ser a fila de trabalho (que virou `/secretaria/fila/`) e passou
+a ser um painel central com KPIs (solicitações pendentes, solicitações do
+mês, cadastros no sistema, viagens do mês) e widgets para cada área de
+gestão. `_destino_pos_login` de ATENDENTE/AUDITOR/GESTOR passou a apontar
+para cá.
+
+**Editar capa virou modal, não mais link para o Painel Dev:** o cliente
+apontou que linkar `/painel-dev/` (exclusivo do Admin DEV) a partir da
+tela da Secretaria não fazia sentido lógico. Corrigido: o widget "Editar
+capa da home" no dashboard da Secretaria abre um **modal** com o mesmo
+formulário reduzido do Gestor — `PainelInstitucionalView.post` ganhou
+suporte a um campo `next` para redirecionar de volta ao dashboard da
+Secretaria em vez de `/painel-dev/`, sem duplicar lógica de validação/permissão.
+
+**Correção de CSS:** as telas de cadastro de veículo/motorista usavam
+flex inline sem regra de empilhamento em telas estreitas (virava uma
+bagunça de 2 colunas parciais no mobile). Trocado por uma classe dedicada
+(`.formulario-linha`, com breakpoint explícito de empilhamento).
+
+**Wizard de criação de viagem:** reconstruído com Alpine.js — um único
+formulário, painéis client-side (sem round-trip por etapa, já que são
+poucos campos): veículo → motorista → itinerário → data/horário → revisão.
+Se não houver veículo/motorista cadastrado, o próprio passo já abre no
+modo "cadastrar novo" e a criação acontece na mesma submissão que cria a
+viagem. Itinerário e paradas deixaram de ser perguntados como coisas
+separadas — escolher um itinerário salvo preenche partida/paradas na hora
+(dados já carregados na página via Alpine, sem nova requisição), e isso
+continua editável.
+
+**Solicitações pendentes com modal de triagem:** nova tela
+`/secretaria/pendentes/`, acessível pelo KPI do dashboard — lista compacta
+com um modal Alpine (dados pré-carregados na página, sem requisição por
+linha) mostrando o essencial para decidir se vale abrir a análise
+completa. O modal não substitui as ações de aprovar/negar — só ajuda a
+triar mais rápido.
+
+- 10 novos testes (total 134): redirecionamento pós-login para o
+  dashboard, KPIs corretos, permissão do widget de editar capa por
+  perfil, modal de capa com `next` funcionando, fila acessível na nova
+  URL, RBAC do dashboard, pendentes filtra corretamente, criação de
+  viagem com veículo e motorista novos na mesma submissão, bloqueio sem
+  placa informada. Também corrigidos dois testes antigos
+  (`dashboard/tests_secretaria.py`) que ainda apontavam para `/secretaria/`
+  esperando a fila — atualizados para `/secretaria/fila/` após a mudança
+  de rota do dashboard.
+
 ## Próxima fase: Fase 6 — Agendamento e Notificações (restante)
 
 O que falta da Fase 6 original depois deste Interlúdio: templates de

@@ -43,6 +43,16 @@ def gerar_manifesto_pdf(viagem_programada, config_institucional):
         + f"<b>Local de embarque:</b> {viagem_programada.local_embarque}"
     )
     elementos.append(Paragraph(info_veiculo, estilos["Normal"]))
+    elementos.append(Spacer(1, 0.5 * cm))
+
+    linhas_itinerario = [f"<b>Itinerário{f' — {viagem_programada.itinerario.nome}' if viagem_programada.itinerario else ''}:</b>"]
+    linhas_itinerario.append(f"Partida: {viagem_programada.local_embarque} às {viagem_programada.horario_saida:%H:%M}")
+    paradas = viagem_programada.lista_paradas
+    if paradas:
+        linhas_itinerario.append("Paradas: " + " → ".join(paradas))
+    if viagem_programada.previsao_retorno:
+        linhas_itinerario.append(f"Previsão de retorno: {viagem_programada.previsao_retorno:%H:%M}")
+    elementos.append(Paragraph("<br/>".join(linhas_itinerario), estilos["Normal"]))
     elementos.append(Spacer(1, 0.7 * cm))
 
     cabecalho = ["Passageiro", "CPF", "Telefone", "Protocolo", "Origem"]

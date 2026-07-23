@@ -265,6 +265,14 @@ a { color: var(--cor-secundaria); }
 .cartao__cabecalho h2 { margin: 0; font-size: 1.3rem; }
 .cartao__cabecalho p { margin: 0.25rem 0 0; opacity: 0.9; font-size: 0.95rem; }
 .cartao__corpo { padding: 1.5rem; }
+.cartao__cabecalho--acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.cartao__cabecalho--acoes .botao { flex-shrink: 0; }
 
 /* --------------------------------------------------------------------------
    Cards de ação ("O que você deseja fazer")
@@ -816,6 +824,22 @@ a { color: var(--cor-secundaria); }
 }
 .botao--fantasma:hover { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 .botao--fantasma:focus-visible { outline: 3px solid var(--cor-secundaria); outline-offset: 2px; }
+.formulario-linha {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.formulario-linha .campo { margin-bottom: 0; flex: 1; min-width: 160px; }
+.formulario-linha .campo--curto { flex: 0 0 110px; min-width: 90px; }
+.formulario-linha .botao { flex-shrink: 0; }
+@media (max-width: 560px) {
+  .formulario-linha { flex-direction: column; align-items: stretch; }
+  .formulario-linha .campo,
+  .formulario-linha .campo--curto,
+  .formulario-linha .botao { flex: 1 1 auto; width: 100%; }
+}
+
 .acoes-secundarias {
   display: flex;
   flex-wrap: wrap;
@@ -1105,6 +1129,13 @@ a { color: var(--cor-secundaria); }
   transition: box-shadow var(--duracao-media) var(--curva-suave);
 }
 .kpi-tile:hover { box-shadow: var(--sombra-2); }
+.kpi-tile--link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow var(--duracao-media) var(--curva-suave), transform var(--duracao-media) var(--curva-suave);
+}
+.kpi-tile--link:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
 .kpi-tile__valor { font-size: 1.9rem; font-weight: 800; color: var(--cor-primaria); line-height: 1; }
 .kpi-tile__rotulo { color: var(--cor-texto-suave); font-size: 0.85rem; margin-top: 0.4rem; }
 

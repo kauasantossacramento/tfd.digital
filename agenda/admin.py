@@ -1,6 +1,15 @@
 from django.contrib import admin
 
-from .models import Motorista, PassageiroViagem, UnidadeReferencia, Veiculo, ViagemProgramada
+from .models import (
+    Itinerario,
+    Motorista,
+    PassageiroViagem,
+    RecorrenciaTransporte,
+    SerieViagemRecorrente,
+    UnidadeReferencia,
+    Veiculo,
+    ViagemProgramada,
+)
 
 
 @admin.register(UnidadeReferencia)
@@ -23,6 +32,26 @@ class VeiculoAdmin(admin.ModelAdmin):
     search_fields = ("placa", "modelo")
 
 
+@admin.register(Itinerario)
+class ItinerarioAdmin(admin.ModelAdmin):
+    list_display = ("nome", "ponto_partida_padrao", "ativo")
+    list_filter = ("ativo",)
+    search_fields = ("nome",)
+
+
+class RecorrenciaInline(admin.TabularInline):
+    model = RecorrenciaTransporte
+    extra = 0
+    fields = ("paciente", "ativo")
+
+
+@admin.register(SerieViagemRecorrente)
+class SerieViagemRecorrenteAdmin(admin.ModelAdmin):
+    list_display = ("nome", "dia_semana", "veiculo", "motorista", "data_inicio", "data_fim", "ativo")
+    list_filter = ("ativo", "dia_semana", "veiculo")
+    inlines = (RecorrenciaInline,)
+
+
 class PassageiroInline(admin.TabularInline):
     model = PassageiroViagem
     extra = 0
@@ -32,6 +61,6 @@ class PassageiroInline(admin.TabularInline):
 
 @admin.register(ViagemProgramada)
 class ViagemProgramadaAdmin(admin.ModelAdmin):
-    list_display = ("data", "horario_saida", "veiculo", "motorista", "status", "vagas_ocupadas", "vagas_disponiveis")
-    list_filter = ("status", "veiculo", "motorista")
+    list_display = ("data", "horario_saida", "veiculo", "motorista", "status", "serie", "vagas_ocupadas", "vagas_disponiveis")
+    list_filter = ("status", "veiculo", "motorista", "serie")
     inlines = (PassageiroInline,)

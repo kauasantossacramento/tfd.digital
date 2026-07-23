@@ -150,6 +150,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "agenda.tasks.concluir_viagens_vencidas_task",
         "schedule": crontab(hour=3, minute=0),
     },
+    "gerar-ocorrencias-recorrentes-diariamente": {
+        "task": "agenda.tasks.gerar_ocorrencias_recorrentes_task",
+        "schedule": crontab(hour=3, minute=15),
+    },
 }
 
 # ---------------------------------------------------------------------------
