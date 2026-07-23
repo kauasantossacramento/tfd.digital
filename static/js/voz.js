@@ -62,7 +62,7 @@
     window.speechSynthesis.cancel();
     var fala = new SpeechSynthesisUtterance(texto);
     fala.lang = "pt-BR";
-    fala.rate = 1.15;
+    fala.rate = 1.35;
     // sem uma voz pt-BR explícita, alguns navegadores caem para uma voz em
     // outro idioma "lendo" o texto foneticamente errado (acentos somem,
     // leitura fica embaralhada) — escolher a voz certa corrige isso.
