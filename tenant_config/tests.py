@@ -48,6 +48,24 @@ class ConfiguracaoInstitucionalTests(TestCase):
         self.assertEqual(resposta["Content-Type"], "application/javascript")
         self.assertContains(resposta, "VERSAO_CACHE")
 
+    def test_assistente_js_carrega_antes_do_alpine(self):
+        """Regressão: o botão do chat não abria porque assistente.js
+        registrava Alpine.data() dentro de um listener de 'alpine:init',
+        mas carregava DEPOIS do script do Alpine — que dispara esse
+        evento de forma síncrona assim que termina de executar (via
+        queueMicrotask), antes do próximo <script defer> da lista rodar.
+        O listener nunca chegava a ser anexado a tempo. Scripts defer
+        executam na ordem do documento, então assistente.js precisa vir
+        antes de alpine.min.js."""
+        resposta = self.client.get("/")
+        conteudo = resposta.content.decode()
+        posicao_assistente = conteudo.index("js/assistente.js")
+        posicao_alpine = conteudo.index("js/vendor/alpine.min.js")
+        self.assertLess(
+            posicao_assistente, posicao_alpine,
+            "assistente.js precisa aparecer antes de alpine.min.js no HTML.",
+        )
+
 
 def criar_usuario(username, perfil="PACIENTE", superuser=False):
     metodo = Usuario.objects.create_superuser if superuser else Usuario.objects.create_user
