@@ -1,6 +1,7 @@
 import datetime
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase
 from django.utils import timezone
 
@@ -10,6 +11,7 @@ from . import services
 from .models import (
     Itinerario,
     Motorista,
+    PassageiroViagem,
     RecorrenciaTransporte,
     SerieViagemRecorrente,
     Veiculo,
@@ -139,3 +141,56 @@ class SerieViagemRecorrenteTests(TestCase):
         for ocorrencia in ocorrencias:
             self.assertLessEqual(ocorrencia.data, hoje + datetime.timedelta(days=10))
         self.assertLessEqual(ocorrencias.count(), 2)
+
+
+class LembreteViagemD1Tests(TestCase):
+    def setUp(self):
+        self.veiculo = Veiculo.objects.create(placa="LEM1A23", capacidade=4)
+        self.motorista = Motorista.objects.create(nome="Motorista Lembrete")
+        self.paciente = criar_paciente("52998224725")
+        self.paciente.usuario.email = "paciente@example.com"
+        self.paciente.usuario.save()
+
+    def _criar_viagem(self, data, status=ViagemProgramada.Status.AGENDADA):
+        return ViagemProgramada.objects.create(
+            veiculo=self.veiculo, motorista=self.motorista, data=data,
+            horario_saida=datetime.time(7, 0), local_embarque="Praça Central", status=status,
+        )
+
+    def test_notifica_apenas_passageiros_da_viagem_de_amanha(self):
+        amanha = timezone.localdate() + datetime.timedelta(days=1)
+        depois_de_amanha = amanha + datetime.timedelta(days=1)
+        viagem_amanha = self._criar_viagem(amanha)
+        viagem_depois = self._criar_viagem(depois_de_amanha)
+        PassageiroViagem.objects.create(viagem_programada=viagem_amanha, paciente=self.paciente)
+        PassageiroViagem.objects.create(viagem_programada=viagem_depois, paciente=self.paciente)
+
+        total = services.enviar_lembretes_viagens_amanha()
+
+        self.assertEqual(total, 1)
+        self.assertEqual(len(mail.outbox), 1)
+        viagem_amanha.refresh_from_db()
+        viagem_depois.refresh_from_db()
+        self.assertTrue(viagem_amanha.lembrete_enviado)
+        self.assertFalse(viagem_depois.lembrete_enviado)
+
+    def test_e_idempotente_nao_duplica_lembrete(self):
+        amanha = timezone.localdate() + datetime.timedelta(days=1)
+        viagem = self._criar_viagem(amanha)
+        PassageiroViagem.objects.create(viagem_programada=viagem, paciente=self.paciente)
+
+        services.enviar_lembretes_viagens_amanha()
+        total_segunda_chamada = services.enviar_lembretes_viagens_amanha()
+
+        self.assertEqual(total_segunda_chamada, 0)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_ignora_viagem_cancelada(self):
+        amanha = timezone.localdate() + datetime.timedelta(days=1)
+        viagem = self._criar_viagem(amanha, status=ViagemProgramada.Status.CANCELADA)
+        PassageiroViagem.objects.create(viagem_programada=viagem, paciente=self.paciente)
+
+        total = services.enviar_lembretes_viagens_amanha()
+
+        self.assertEqual(total, 0)
+        self.assertEqual(len(mail.outbox), 0)

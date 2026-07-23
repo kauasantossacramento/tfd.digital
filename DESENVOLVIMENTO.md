@@ -406,10 +406,94 @@ triar mais rápido.
   esperando a fila — atualizados para `/secretaria/fila/` após a mudança
   de rota do dashboard.
 
-## Próxima fase: Fase 6 — Agendamento e Notificações (restante)
+## Correção — validação do wizard de Nova Viagem (23/07/2026)
 
-O que falta da Fase 6 original depois deste Interlúdio: templates de
-notificação por e-mail/SMS/WhatsApp assíncronos via Celery (hoje só
-in-app + push), e o lembrete de viagem D-1 propriamente dito (a
-infraestrutura de Celery Beat já existe e pode ganhar uma segunda entrada
-no `CELERY_BEAT_SCHEDULE`).
+Reportado pelo cliente: o wizard de criação de viagem deixava avançar de
+etapa sem preencher os campos obrigatórios, e quando o servidor rejeitava
+o formulário (placa em branco, motorista em branco, data inválida...) a
+resposta era um redirect para a tela em branco — perdendo tudo que já
+tinha sido preenchido, sem indicar em qual etapa estava o problema.
+
+**Causa raiz do lado do cliente:** os passos usam `x-show` (Alpine) para
+alternar visibilidade — isso só aplica `display:none`, nunca remove o
+campo do DOM. Só que a especificação HTML5 marca um campo `display:none`
+(ou dentro de um ancestral `display:none`) como "barrado da validação de
+formulário" — ou seja, o atributo `required` de um campo em uma etapa que
+não está visível no momento do submit é simplesmente ignorado pelo
+navegador. Resultado: dava para clicar "Próximo" direto até a Revisão sem
+preencher nada e o navegador não bloqueava.
+
+**Correção:** os botões "Próximo" passaram a chamar um método Alpine
+(`avancar(destino)`) que valida a etapa atual antes de mudar `passo`,
+mostrando uma mensagem de erro inline — não depende mais da validação
+nativa do HTML para campos que ficam escondidos.
+
+Do lado do servidor, `CriarViagemProgramadaView.post` foi reescrita para
+validar **tudo primeiro, sem efeito colateral** (nada é criado até passar
+em todas as checagens) e, se algo falhar, **re-renderiza o mesmo
+formulário** com os dados já digitados preservados e a etapa certa aberta
+— em vez do redirect antigo que voltava sempre para a etapa 1 vazia.
+Também corrigidos dois crashes silenciosos que essa reescrita revelou:
+placa duplicada (`IntegrityError` não tratado) e capacidade não-numérica
+(`ValueError` não tratado) — ambos agora viram mensagem de erro amigável.
+
+- 3 novos testes (total 137): placa duplicada não derruba a tela,
+  capacidade inválida não derruba a tela, erro numa etapa posterior
+  preserva os dados já preenchidos das etapas anteriores.
+
+## Fase 6 — Agendamento e Notificações (restante) (23/07/2026)
+
+Plano: `plano-fase6-notificacoes.md`. O agendamento em si (models
+`Veiculo`/`Motorista`/`ViagemProgramada`, tela de agendamento, cartão de
+"próxima viagem" no painel do paciente) já tinha sido entregue nos
+Interlúdios 4 e 5. Faltava só o canal assíncrono de e-mail e o lembrete
+D-1 — a copy de cada evento (aprovação, negativa, pendência, agendamento,
+itinerário) já existe em linguagem simples desde a Fase 3/Interlúdio 5
+(`solicitacoes/services.py` e `agenda/services.py::_descricao_itinerario`),
+não foi duplicada em um módulo de "templates" novo.
+
+**E-mail assíncrono:** `notificacoes/email.py` (mesmo padrão *lazy/no-op*
+de `push.py` — nunca derruba o fluxo principal, no-op se o usuário não
+tiver e-mail) e `notificacoes/tasks.py`
+(`enviar_notificacao_assincrona_task`). `notificar()` agora grava a
+`Notificacao` in-app na hora e só **enfileira** o despacho de push + e-mail
+— quem chama `notificar()` nunca fica esperando uma chamada de rede para
+o Firebase ou para o servidor de e-mail responderem (critério de aceite
+da Fase 6). `EMAIL_HOST`/`EMAIL_PORT`/`DEFAULT_FROM_EMAIL` etc. já
+existiam em `config/settings/prod.py` desde o início do projeto — só
+faltava o módulo que de fato chama `send_mail`.
+
+**Lembrete de viagem D-1:** `agenda/services.py::enviar_lembretes_viagens_amanha()`
+— roda diariamente (Celery Beat às 18h, `agenda.tasks.enviar_lembretes_viagens_amanha_task`,
+mesmo padrão de `concluir_viagens_vencidas`/`gerar_ocorrencias_recorrentes`),
+notifica todo passageiro com conta vinculada sobre a viagem do dia
+seguinte. Idempotente via novo campo `ViagemProgramada.lembrete_enviado` —
+seguro rodar mais de uma vez no mesmo dia sem duplicar aviso. Comando de
+management equivalente para teste manual sem Celery Beat:
+`enviar_lembretes_viagens_amanha`.
+
+**Fora de escopo (decisão registrada):** SMS/WhatsApp reais não foram
+implementados — não há provedor definido pelo município (Twilio, Zenvia
+etc. envolvem custo e contrato próprios, uma decisão de negócio, não
+técnica). O canal já existe no enum `Notificacao.Canal` e a arquitetura
+(`tasks.py` assíncrono) já comporta plugar um `sms.py` no mesmo padrão de
+`email.py`/`push.py` assim que houver um provedor escolhido.
+
+- 6 novos testes (total 143): e-mail não quebra sem endereço cadastrado,
+  e-mail enviado quando há endereço, `notificar()` popula `mail.outbox`
+  via tarefa Celery (eager em dev/test), lembrete D-1 notifica só a
+  viagem de amanhã (não a de depois), lembrete é idempotente (não duplica
+  numa segunda chamada no mesmo dia), viagem cancelada não recebe
+  lembrete.
+
+## Próxima fase: Fase 7 — Assistente de IA e Acessibilidade por Voz
+
+O widget de chat (`assistente_flutuante.html`) e o endpoint Gemini já
+foram entregues num Interlúdio anterior. O que falta da Fase 7 original:
+botão "Ouvir esta página" (Web Speech API, leitura literal), roteiros de
+instrução contextual por etapa (`ia_assistente/prompts.py` — wizard de
+cadastro, wizard de solicitação, tela de `DOCUMENTACAO_PENDENTE`) indo
+além da leitura literal, e o toggle
+`ConfiguracaoInstitucional.habilitar_assistente_voz` com as duas
+granularidades (TTS literal sempre ativo vs. instrução contextual
+dinâmica).

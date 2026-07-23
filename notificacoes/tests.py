@@ -1,10 +1,11 @@
 import json
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from . import push
+from . import email, push
 from .models import DispositivoPush, Notificacao
 
 Usuario = get_user_model()
@@ -74,3 +75,35 @@ class PushServiceTests(TestCase):
         notificacao = notificar(usuario, "Oi", "Mensagem de teste")
         self.assertIsInstance(notificacao, Notificacao)
         self.assertEqual(Notificacao.objects.filter(destinatario=usuario).count(), 1)
+
+
+class EmailServiceTests(TestCase):
+    def test_usuario_sem_email_e_no_op_e_nao_quebra(self):
+        usuario = criar_usuario("user_sem_email")
+        usuario.email = ""
+        usuario.save()
+        email.enviar_email_para_usuario(usuario, "Título", "Mensagem")
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_usuario_com_email_recebe_mensagem(self):
+        usuario = criar_usuario("user_com_email")
+        usuario.email = "paciente@example.com"
+        usuario.save()
+        email.enviar_email_para_usuario(usuario, "Título do aviso", "Corpo da mensagem")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["paciente@example.com"])
+        self.assertEqual(mail.outbox[0].subject, "Título do aviso")
+
+
+class NotificarDespachoAssincronoTests(TestCase):
+    def test_notificar_envia_email_via_task_assincrona(self):
+        """CELERY_TASK_ALWAYS_EAGER=True em dev/test: .delay() já roda a
+        tarefa na hora, então o e-mail deve estar em mail.outbox logo após
+        notificar() retornar — sem precisar de worker Celery de verdade."""
+        usuario = criar_usuario("user_task")
+        usuario.email = "usuario@example.com"
+        usuario.save()
+        from .services import notificar
+        notificar(usuario, "Aviso importante", "Corpo do aviso")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["usuario@example.com"])

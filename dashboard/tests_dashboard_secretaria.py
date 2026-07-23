@@ -130,3 +130,38 @@ class CriarViagemInlineTests(TestCase):
         }, follow=True)
         self.assertContains(resposta, "Informe a placa")
         self.assertFalse(ViagemProgramada.objects.exists())
+
+    def test_placa_duplicada_nao_crasha_e_mostra_erro(self):
+        Veiculo.objects.create(placa="DUP1A23", capacidade=4)
+        amanha = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
+        resposta = self.client.post("/secretaria/viagens/nova/", {
+            "veiculo": "novo", "novo_veiculo_placa": "dup1a23",
+            "motorista": "novo", "novo_motorista_nome": "Motorista X",
+            "data": amanha, "horario_saida": "07:00", "local_embarque": "Centro",
+        })
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Já existe um veículo cadastrado")
+        self.assertEqual(ViagemProgramada.objects.count(), 0)
+
+    def test_capacidade_invalida_nao_crasha_e_mostra_erro(self):
+        amanha = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
+        resposta = self.client.post("/secretaria/viagens/nova/", {
+            "veiculo": "novo", "novo_veiculo_placa": "cap9x99", "novo_veiculo_capacidade": "abc",
+            "motorista": "novo", "novo_motorista_nome": "Motorista X",
+            "data": amanha, "horario_saida": "07:00", "local_embarque": "Centro",
+        })
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "capacidade válida")
+        self.assertFalse(ViagemProgramada.objects.exists())
+
+    def test_erro_em_etapa_posterior_preserva_dados_ja_preenchidos(self):
+        resposta = self.client.post("/secretaria/viagens/nova/", {
+            "veiculo": "novo", "novo_veiculo_placa": "pre1a23", "novo_veiculo_modelo": "Van",
+            "motorista": "novo", "novo_motorista_nome": "",
+            "data": "", "horario_saida": "07:00", "local_embarque": "Centro",
+        })
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Informe o nome do novo motorista")
+        self.assertContains(resposta, "novoVeiculoPlaca: 'PRE1A23'")
+        self.assertContains(resposta, 'value="Van"')
+        self.assertFalse(ViagemProgramada.objects.exists())

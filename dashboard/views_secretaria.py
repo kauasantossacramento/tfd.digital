@@ -392,69 +392,124 @@ class CriarViagemProgramadaView(RoleRequiredMixin, View):
     template_name = "dashboard/secretaria_criar_viagem.html"
 
     def get(self, request):
+        return render(request, self.template_name, self._contexto(request))
+
+    def _contexto(self, request, valores=None, passo_inicial=1):
         itinerarios = Itinerario.objects.filter(ativo=True)
         itinerarios_dados = {
             it.pk: {"partida": it.ponto_partida_padrao, "paradas": it.paradas_padrao}
             for it in itinerarios
         }
-        return render(request, self.template_name, {
+        return {
             "veiculos": Veiculo.objects.filter(ativo=True),
             "motoristas": Motorista.objects.filter(ativo=True),
             "itinerarios": itinerarios,
             "itinerarios_json": json.dumps(itinerarios_dados),
             "data_sugerida": request.GET.get("data", ""),
-        })
+            "valores": valores or {},
+            "passo_inicial": passo_inicial,
+        }
 
     def post(self, request):
-        if request.POST.get("veiculo") == "novo":
-            placa = (request.POST.get("novo_veiculo_placa") or "").strip().upper()
+        posto = request.POST
+        erros = []
+        passo_erro = None
+
+        def marcar_erro(mensagem, passo):
+            nonlocal passo_erro
+            erros.append(mensagem)
+            if passo_erro is None:
+                passo_erro = passo
+
+        veiculo = None
+        placa = ""
+        modelo_veiculo = ""
+        capacidade_veiculo = 4
+        if posto.get("veiculo") == "novo":
+            placa = (posto.get("novo_veiculo_placa") or "").strip().upper()
+            modelo_veiculo = (posto.get("novo_veiculo_modelo") or "").strip()
             if not placa:
-                messages.error(request, "Informe a placa do novo veículo.")
-                return redirect("secretaria_criar_viagem")
-            veiculo = Veiculo.objects.create(
-                placa=placa,
-                modelo=(request.POST.get("novo_veiculo_modelo") or "").strip(),
-                capacidade=int(request.POST.get("novo_veiculo_capacidade") or 4),
-            )
+                marcar_erro("Informe a placa do novo veículo.", 1)
+            elif Veiculo.objects.filter(placa=placa).exists():
+                marcar_erro(f"Já existe um veículo cadastrado com a placa {placa}.", 1)
+            try:
+                capacidade_veiculo = int(posto.get("novo_veiculo_capacidade") or 4)
+                if capacidade_veiculo < 1:
+                    raise ValueError
+            except ValueError:
+                marcar_erro("Informe uma capacidade válida para o veículo (número maior que zero).", 1)
         else:
-            veiculo = get_object_or_404(Veiculo, pk=request.POST.get("veiculo"))
+            veiculo = Veiculo.objects.filter(pk=posto.get("veiculo")).first()
+            if not veiculo:
+                marcar_erro("Selecione um veículo válido.", 1)
 
-        if request.POST.get("motorista") == "novo":
-            nome_motorista = (request.POST.get("novo_motorista_nome") or "").strip()
+        motorista = None
+        nome_motorista = ""
+        if posto.get("motorista") == "novo":
+            nome_motorista = (posto.get("novo_motorista_nome") or "").strip()
             if not nome_motorista:
-                messages.error(request, "Informe o nome do novo motorista.")
-                return redirect("secretaria_criar_viagem")
-            motorista = Motorista.objects.create(
-                nome=nome_motorista,
-                telefone=(request.POST.get("novo_motorista_telefone") or "").strip(),
-            )
+                marcar_erro("Informe o nome do novo motorista.", 2)
         else:
-            motorista = get_object_or_404(Motorista, pk=request.POST.get("motorista"))
+            motorista = Motorista.objects.filter(pk=posto.get("motorista")).first()
+            if not motorista:
+                marcar_erro("Selecione um motorista válido.", 2)
 
-        data_viagem = _parse_data(request.POST.get("data"))
+        local_embarque = (posto.get("local_embarque") or "").strip()
+        if not local_embarque:
+            marcar_erro("Informe o ponto de partida da viagem.", 3)
+
+        data_viagem = _parse_data(posto.get("data"))
         if not data_viagem:
-            messages.error(request, "Informe uma data válida.")
-            return redirect("secretaria_criar_viagem")
+            marcar_erro("Informe uma data válida.", 4)
 
+        horario_saida = None
         try:
-            horario_saida = datetime.time.fromisoformat(request.POST.get("horario_saida") or "07:00")
+            horario_saida = datetime.time.fromisoformat(posto.get("horario_saida") or "")
         except ValueError:
-            messages.error(request, "Informe um horário válido.")
-            return redirect("secretaria_criar_viagem")
+            marcar_erro("Informe um horário de saída válido.", 4)
 
         previsao_retorno = None
-        if request.POST.get("previsao_retorno"):
+        if posto.get("previsao_retorno"):
             try:
-                previsao_retorno = datetime.time.fromisoformat(request.POST["previsao_retorno"])
+                previsao_retorno = datetime.time.fromisoformat(posto["previsao_retorno"])
             except ValueError:
-                pass
+                marcar_erro("Informe uma previsão de retorno válida.", 4)
+
+        if erros:
+            for mensagem in erros:
+                messages.error(request, mensagem)
+            valores = {
+                "veiculo": posto.get("veiculo") or "",
+                "novo_veiculo_placa": placa,
+                "novo_veiculo_modelo": modelo_veiculo,
+                "novo_veiculo_capacidade": posto.get("novo_veiculo_capacidade") or "4",
+                "motorista": posto.get("motorista") or "",
+                "novo_motorista_nome": nome_motorista,
+                "novo_motorista_telefone": posto.get("novo_motorista_telefone") or "",
+                "itinerario": posto.get("itinerario") or "",
+                "local_embarque": local_embarque,
+                "paradas": posto.get("paradas") or "",
+                "data": posto.get("data") or "",
+                "horario_saida": posto.get("horario_saida") or "",
+                "previsao_retorno": posto.get("previsao_retorno") or "",
+            }
+            return render(
+                request, self.template_name,
+                self._contexto(request, valores=valores, passo_inicial=passo_erro or 1),
+            )
+
+        if veiculo is None:
+            veiculo = Veiculo.objects.create(placa=placa, modelo=modelo_veiculo, capacidade=capacidade_veiculo)
+        if motorista is None:
+            motorista = Motorista.objects.create(
+                nome=nome_motorista, telefone=(posto.get("novo_motorista_telefone") or "").strip())
 
         viagem = ViagemProgramada.objects.create(
             veiculo=veiculo, motorista=motorista, data=data_viagem,
             horario_saida=horario_saida,
-            local_embarque=(request.POST.get("local_embarque") or "").strip(),
-            itinerario_id=request.POST.get("itinerario") or None,
-            paradas=(request.POST.get("paradas") or "").strip(),
+            local_embarque=local_embarque,
+            itinerario_id=posto.get("itinerario") or None,
+            paradas=(posto.get("paradas") or "").strip(),
             previsao_retorno=previsao_retorno,
             criado_por=request.user,
         )

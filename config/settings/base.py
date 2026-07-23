@@ -133,6 +133,12 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # ---------------------------------------------------------------------------
+# E-mail (Fase 6). SMTP de verdade só em prod.py; aqui fica só o remetente
+# padrão, para dev/test não caírem no genérico "webmaster@localhost" do Django.
+# ---------------------------------------------------------------------------
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="nao-responda@tfd.digital")
+
+# ---------------------------------------------------------------------------
 # Celery / Redis
 # ---------------------------------------------------------------------------
 REDIS_URL = env("REDIS_URL")
@@ -153,6 +159,10 @@ CELERY_BEAT_SCHEDULE = {
     "gerar-ocorrencias-recorrentes-diariamente": {
         "task": "agenda.tasks.gerar_ocorrencias_recorrentes_task",
         "schedule": crontab(hour=3, minute=15),
+    },
+    "lembrete-viagens-amanha-diariamente": {
+        "task": "agenda.tasks.enviar_lembretes_viagens_amanha_task",
+        "schedule": crontab(hour=18, minute=0),
     },
 }
 

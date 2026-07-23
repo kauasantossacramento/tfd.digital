@@ -150,6 +150,11 @@ class ViagemProgramada(models.Model):
         help_text="Marca automaticamente quando esta ocorrência é editada individualmente — "
                   "impede que uma propagação da série sobrescreva a mudança.",
     )
+    lembrete_enviado = models.BooleanField(
+        default=False,
+        help_text="Marca quando o lembrete D-1 já foi enviado — evita notificar duas vezes "
+                  "se a tarefa diária rodar mais de uma vez no mesmo dia.",
+    )
 
     criado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)

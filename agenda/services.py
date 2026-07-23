@@ -196,6 +196,25 @@ def gerar_ocorrencias_recorrentes(semanas_a_frente=8):
     return total_criadas
 
 
+def enviar_lembretes_viagens_amanha():
+    """Lembrete D-1 (Fase 6): na véspera, avisa todo passageiro com conta
+    vinculada sobre a viagem do dia seguinte. Idempotente via
+    `lembrete_enviado` — seguro rodar mais de uma vez no mesmo dia (mesmo
+    padrão de `gerar_ocorrencias_recorrentes`)."""
+    amanha = timezone.localdate() + datetime.timedelta(days=1)
+    total = 0
+    viagens = ViagemProgramada.objects.filter(
+        data=amanha, status=ViagemProgramada.Status.AGENDADA, lembrete_enviado=False,
+    )
+    for viagem in viagens:
+        notificar_passageiros_viagem(
+            viagem, "Lembrete: sua viagem de TFD é amanhã. " + _descricao_itinerario(viagem))
+        viagem.lembrete_enviado = True
+        viagem.save(update_fields=["lembrete_enviado"])
+        total += 1
+    return total
+
+
 def concluir_viagens_vencidas():
     """Toda viagem programada cuja data já passou vira "Realizada", e as
     solicitações vinculadas que estavam "Agendado" são concluídas —
