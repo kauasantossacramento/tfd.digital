@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block titulo %}Integração e-SUS — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container">
+      <div class="painel-cabecalho">
+        <div>
+          <h1>Saúde da Integração e-SUS</h1>
+          <span class="painel-cabecalho__saudacao">Histórico de envios de solicitações aprovadas ao e-SUS APS.</span>
+        </div>
+      </div>
+
+      <div class="kpi-linha reveal">
+        <div class="kpi-tile">
+          <div class="kpi-tile__valor">{{ contagens.SUCESSO }}</div>
+          <div class="kpi-tile__rotulo">Enviados com sucesso</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-tile__valor">{{ contagens.PENDENTE }}</div>
+          <div class="kpi-tile__rotulo">Pendentes de envio</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-tile__valor">{{ contagens.FALHA }}</div>
+          <div class="kpi-tile__rotulo">Aguardando nova tentativa</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-tile__valor">{{ contagens.ESGOTADO }}</div>
+          <div class="kpi-tile__rotulo">Esgotaram as tentativas</div>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao__cabecalho"><h2>Histórico de tentativas</h2></div>
+        <div class="cartao__corpo">
+          <div class="tabela-fila-scroll">
+            <table class="tabela-fila">
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Status</th>
+                  <th>Tentativas</th>
+                  <th>Último erro</th>
+                  <th>Atualizado em</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs %}
+                  <tr>
+                    <td>{{ log.solicitacao.protocolo }}</td>
+                    <td>
+                      <span class="badge {% if log.status == 'SUCESSO' %}badge--sucesso{% elif log.status == 'PENDENTE' %}badge--neutro{% elif log.status == 'FALHA' %}badge--atencao{% else %}badge--erro{% endif %}">
+                        {{ log.get_status_display }}
+                      </span>
+                    </td>
+                    <td>{{ log.tentativas }}</td>
+                    <td>{{ log.ultimo_erro|default:"—"|truncatechars:80 }}</td>
+                    <td>{{ log.atualizado_em|date:"d/m/Y H:i" }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="5">Nenhum envio registrado ainda.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

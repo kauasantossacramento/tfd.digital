@@ -115,6 +115,18 @@ class PainelInstitucionalTests(TestCase):
         self.assertEqual(config.nome_municipio, "Nova Cidade")
         self.assertEqual(config.titulo_capa, "Título Novo")
 
+    def test_painel_dev_linka_saude_esus_gestor_nao_ve(self):
+        """Fase 10: link para o painel de saúde do e-SUS só para Admin DEV."""
+        criar_usuario("admindev_esus_link", perfil="ADMIN_DEV")
+        self.client.login(username="admindev_esus_link", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertContains(resposta, "/painel-dev/esus/")
+
+        criar_usuario("gestor_esus_link", perfil="GESTOR")
+        self.client.login(username="gestor_esus_link", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertNotContains(resposta, "/painel-dev/esus/")
+
     def test_painel_dev_inclui_preview_em_tempo_real(self):
         """Fase 8: trocar cor/logo mostra o efeito antes de salvar."""
         criar_usuario("admindev_preview", perfil="ADMIN_DEV")

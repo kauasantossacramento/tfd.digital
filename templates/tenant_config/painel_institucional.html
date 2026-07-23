@@ -31,6 +31,20 @@
           </form>
         </div>
       </div>
+
+      {% if not somente_capa %}
+        <div class="cartao" style="margin-top:1.25rem">
+          <div class="cartao__corpo" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <div>
+              <strong>Integração e-SUS APS</strong>
+              <p style="color:var(--cor-texto-suave);margin:0.25rem 0 0">
+                Acompanhe o histórico de envios de solicitações aprovadas.
+              </p>
+            </div>
+            <a class="botao botao--contorno" href="{% url 'painel_saude_esus' %}">Ver painel de saúde</a>
+          </div>
+        </div>
+      {% endif %}
     </div>
   </section>
 {% endblock %}

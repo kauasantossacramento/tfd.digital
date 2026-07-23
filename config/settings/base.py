@@ -180,6 +180,14 @@ GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-2.0-flash")
 
 # ---------------------------------------------------------------------------
+# Integração e-SUS APS (Fase 10). Sem ESUS_API_URL configurado, o envio
+# simplesmente não acontece (mesmo padrão no-op de GEMINI_API_KEY/Firebase)
+# — nenhum município é obrigado a ter essa integração ligada.
+# ---------------------------------------------------------------------------
+ESUS_API_URL = env("ESUS_API_URL", default="")
+ESUS_API_TOKEN = env("ESUS_API_TOKEN", default="")
+
+# ---------------------------------------------------------------------------
 # Firebase — notificações push (lembretes de viagem, retorno da Secretaria).
 #
 # ONDE COLOCAR AS CHAVES (arquivo `.env` de cada instância/município):

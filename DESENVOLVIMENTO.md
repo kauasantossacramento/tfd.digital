@@ -669,16 +669,55 @@ Django protege sem quebrar o JSON.
   2 testes de regressão do XSS armazenado (nome com aspas não quebra o
   wizard de viagem nem a tela de pendentes).
 
-## Próxima fase: Fase 10 — Integração e-SUS APS
+## Fase 10 — Integração e-SUS APS (23/07/2026)
 
-**Limitação real de escopo:** o manual referencia um "documento de
-arquitetura anexo" e o "manual LEDI APS" para o formato exato do payload
-— nenhum dos dois está disponível neste repositório/sessão, e a API
-real do e-SUS exige credenciais/endpoint por município que também não
-existem ainda. A implementação vai seguir o mesmo padrão já usado para
-Firebase/Gemini: a arquitetura pedida (cliente isolado, tarefa Celery
-com backoff exponencial, `LogIntegracao`, painel de saúde) é construída
-por completo e testável, mas o serializer de payload usa uma estrutura
-de campos genérica/placeholder — documentado explicitamente onde o
-mapeamento real do LEDI APS precisa entrar assim que o documento de
-referência estiver disponível.
+**Limitação real de escopo, mantida do plano:** o "documento de
+arquitetura anexo" e o "manual LEDI APS" citados pelo manual não estavam
+disponíveis nesta sessão, nem credenciais/endpoint real de nenhum
+município. Construída a arquitetura pedida por completo e testável,
+com o payload em formato ilustrativo/placeholder — documentado dentro de
+`integracao_esus/serializers.py` exatamente onde o mapeamento fino do
+LEDI APS real precisa entrar assim que o documento de referência chegar.
+
+App `integracao_esus` (já existia como esqueleto vazio desde a Fase 0,
+registrado em `INSTALLED_APPS` mas sem nenhum model) ganhou:
+
+- **`services/esus_api_client.py`** (isolado, mesmo padrão *lazy/no-op*
+  de Firebase/Gemini): sem `ESUS_API_URL`/`ESUS_API_TOKEN` configurados,
+  o envio nem tenta acontecer (`EsusNaoConfigurado`); erro de
+  rede/timeout vira `EsusIndisponivel`, distinto de propósito para a
+  tarefa Celery decidir se vale tentar de novo.
+- **`LogIntegracao`** (uma linha por solicitação, atualizada a cada
+  tentativa — nunca cria linha nova por retry): guarda payload enviado,
+  resposta recebida, contagem de tentativas e o último erro.
+- **`tasks.py`**: retry manual com backoff exponencial (1min, 2min,
+  4min... até 10min, com jitter), até 5 tentativas; ao esgotar, marca
+  `ESGOTADO` em vez de ficar preso em `FALHA` para sempre (uma
+  armadilha real do `autoretry_for` puro do Celery, evitada de
+  propósito).
+- **Gatilho automático**: um `receiver` do mesmo signal
+  `transicao_realizada` que já dispara notificação ao paciente
+  (`solicitacoes/signals.py`) — quando o status vira `APROVADO`, o envio
+  ao e-SUS é enfileirado sozinho, sem a Secretaria precisar acionar nada.
+- **Painel de saúde da integração** (`/painel-dev/esus/`, exclusivo
+  Admin DEV): KPIs de quantos envios estão pendentes/com sucesso/com
+  falha/esgotados, e a tabela de histórico. Linkado a partir do Painel
+  do Desenvolvedor.
+
+- 12 novos testes (total 188): payload traz protocolo e CNS do paciente,
+  cliente sem configuração não tenta enviar, erro de rede vira exceção
+  distinta, sucesso decodifica a resposta, `processar_envio` marca
+  sucesso/falha/esgotado corretamente, aprovar uma solicitação cria o
+  `LogIntegracao` sozinho (via signal), reenviar não duplica o log,
+  RBAC do painel de saúde (só Admin DEV), link do painel só aparece
+  para Admin DEV.
+
+## Próxima fase: Fase 11 — DevOps: Docker, CI/CD e Observabilidade
+
+Entregáveis: `docker-compose.yml` de produção (app, PostgreSQL, Redis,
+Celery worker, Celery beat, Nginx — o de desenvolvimento já existe desde
+a Fase 0, precisa de uma versão de produção separada), pipeline GitHub
+Actions (lint → testes → build da imagem → push), playbook Ansible para
+atualizar múltiplos servidores municipais de uma vez, integração
+Sentry/Grafana, e versionamento do `sw.js` no pipeline para o PWA
+instalado receber a versão nova automaticamente após deploy.
