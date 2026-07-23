@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFD.Digital — Gestão de Tratamento Fora de Domicílio | KS TEC</title>
+<meta name="description" content="TFD.Digital: o sistema white-label da KS TEC para Secretarias Municipais de Saúde administrarem o Tratamento Fora de Domicílio (TFD) de ponta a ponta.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="cabecalho">
+  <div class="container cabecalho__linha">
+    <a class="cabecalho__marca" href="#topo">
+      <img src="assets/ks-tec-logo.png" alt="KS TEC Soluções de Tecnologia">
+      <span class="cabecalho__divisor" aria-hidden="true"></span>
+      <span class="cabecalho__produto">TFD.Digital</span>
+    </a>
+    <nav class="cabecalho__nav" aria-label="Menu principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#beneficios">Para a gestão</a>
+      <a href="#fundamentacao">Fundamentação legal</a>
+      <a href="#contratacao">Contratação</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="cabecalho__acoes">
+      <a class="botao botao--contorno botao--pequeno cabecalho__acao-desktop" href="#contato">Falar com a KS TEC</a>
+      <!-- TODO (KS TEC): inserir o link real do ambiente de demonstração no href abaixo -->
+      <a class="botao botao--primario botao--pequeno" href="#" data-demo-link>Ver demonstração</a>
+      <button type="button" class="cabecalho__toggle-nav" id="botao-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <nav id="menu-movel" class="menu-movel" aria-label="Menu principal (celular)">
+    <a href="#recursos">Recursos</a>
+    <a href="#beneficios">Para a gestão</a>
+    <a href="#fundamentacao">Fundamentação legal</a>
+    <a href="#contratacao">Contratação</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<main id="topo">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="container hero__grade">
+      <div class="reveal">
+        <span class="rotulo">Software para Secretarias Municipais de Saúde</span>
+        <h1 class="hero__titulo">Menos telefone e papel. <em>Mais controle</em> sobre cada viagem de TFD.</h1>
+        <p class="hero__sub">O TFD.Digital leva todo o processo de Tratamento Fora de Domicílio — do
+          pedido do cidadão ao agendamento da viagem — para um único sistema, com a identidade visual
+          da sua prefeitura e um servidor exclusivo do seu município.</p>
+        <div class="hero__acoes">
+          <!-- TODO (KS TEC): inserir o link real do ambiente de demonstração no href abaixo -->
+          <a class="botao botao--primario" href="#" data-demo-link>Ver demonstração ao vivo</a>
+          <a class="botao botao--contorno" href="#recursos">Conhecer os recursos</a>
+        </div>
+        <div class="hero__selos">
+          <span class="hero__selo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Conforme a LGPD</span>
+          <span class="hero__selo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Acessível (WCAG AA)</span>
+          <span class="hero__selo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Um servidor por município</span>
+        </div>
+      </div>
+
+      <div class="hero__visual reveal" style="transition-delay:120ms">
+        <canvas id="tela-rede" aria-hidden="true"></canvas>
+        <span class="hero__badge-topo">Painel da Secretaria</span>
+        <div class="hero__cartao">
+          <div class="hero__cartao-linha">
+            <span class="hero__cartao-rotulo">Viagens programadas este mês</span>
+            <span class="hero__cartao-valor numero">24</span>
+          </div>
+          <div class="hero__cartao-linha">
+            <span class="hero__cartao-rotulo">Solicitações pendentes de análise</span>
+            <span class="hero__cartao-valor numero">7</span>
+          </div>
+          <div class="hero__cartao-linha">
+            <span class="hero__cartao-rotulo">Cidadãos cadastrados</span>
+            <span class="hero__cartao-valor numero">312</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROBLEMA / SOLUÇÃO ================= -->
+  <section class="secao">
+    <div class="container">
+      <div class="secao__cabecalho reveal">
+        <h2 class="secao__titulo">O TFD sem sistema custa tempo — do servidor e do cidadão</h2>
+        <p style="margin:0 auto">Pastas de papel, planilha de vagas por veículo, ligações para
+          confirmar viagem. O TFD.Digital substitui esse processo por um fluxo digital, do início ao fim.</p>
+      </div>
+      <div class="comparativo reveal">
+        <div class="comparativo__cartao comparativo__cartao--antes">
+          <span class="comparativo__rotulo">Sem o sistema</span>
+          <ul class="comparativo__lista">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Cidadão liga ou vai à Secretaria só para saber o status do pedido</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Controle de vagas por veículo em planilha, sujeito a erro manual</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Laudos e exames em papel, fáceis de extraviar</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Sem trilha de auditoria de quem decidiu o quê, e quando</li>
+          </ul>
+        </div>
+        <div class="comparativo__cartao comparativo__cartao--depois">
+          <span class="comparativo__rotulo">Com o TFD.Digital</span>
+          <ul class="comparativo__lista">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F8A4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Cidadão acompanha o status em tempo real, pelo celular</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F8A4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vagas calculadas automaticamente pela capacidade do veículo</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F8A4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Laudos e exames enviados por foto, direto pelo celular</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F8A4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Cada aprovação, negativa e edição fica registrada e auditável</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECURSOS ================= -->
+  <section class="secao secao--painel" id="recursos">
+    <div class="container">
+      <div class="secao__cabecalho reveal">
+        <span class="rotulo">Características</span>
+        <h2 class="secao__titulo">Um sistema completo, não um formulário online</h2>
+        <p style="margin:0 auto">Tudo o que a Secretaria e o cidadão precisam, num só lugar.</p>
+      </div>
+      <div class="grade-recursos">
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+          <h3>Cadastro e solicitação por etapas</h3>
+          <p>Wizard mobile-first em linguagem simples, pensado para um público com pouca familiaridade digital.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="15" height="11" rx="2"/><path d="M18 10h2l2 4v4h-4M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span>
+          <h3>Agendamento inteligente de frota</h3>
+          <p>Vagas calculadas pela capacidade do veículo, motoristas atribuídos por viagem e viagens recorrentes para tratamentos semanais.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5.5 2L5 16 3 4l9 4 9-4-2 12 1.5 6-5.5-2-3 2z"/></svg></span>
+          <h3>Itinerário e manifesto em PDF</h3>
+          <p>Ponto de partida, paradas e previsão de retorno, com manifesto de passageiros pronto para imprimir.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <h3>Assistente de IA com leitura por voz</h3>
+          <p>Chat que responde dúvidas de uso, com microfone e leitura em voz alta — nunca opina sobre o mérito de um caso.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="10" y1="19" x2="14" y2="19"/></svg></span>
+          <h3>Aplicativo instalável (PWA)</h3>
+          <p>O cidadão instala no celular como um app comum, sem loja de aplicativos e sem custo de desenvolvimento nativo.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.2 2.2M17.6 17.6l2.2 2.2M2 12h3M19 12h3M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg></span>
+          <h3>Identidade visual da sua prefeitura</h3>
+          <p>Cores, brasão, logo e textos ajustados pelo painel, sem precisar de deploy ou de código.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg></span>
+          <h3>Dados sensíveis cifrados</h3>
+          <p>CPF, CNS e RG cifrados em repouso; sessão expira por inatividade; cada acesso a laudo é auditado.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+          <h3>Relatórios gerenciais</h3>
+          <p>Viagens e solicitações por período, em PDF, prontos para reunião de gestão ou prestação de contas.</p>
+        </article>
+        <article class="recurso reveal">
+          <span class="recurso__icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+          <h3>Integração com o e-SUS APS</h3>
+          <p>Arquitetura pronta para envio automático de registros ao e-SUS, com histórico de tentativas e reenvio automático.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BENEFÍCIOS PARA A GESTÃO ================= -->
+  <section class="secao secao--escura" id="beneficios">
+    <div class="container">
+      <div class="secao__cabecalho reveal">
+        <span class="rotulo" style="background:rgba(15,138,75,0.18)">Para a gestão e o gestor</span>
+        <h2 class="secao__titulo">O que muda na cadeira do gestor</h2>
+        <p style="margin:0 auto">O TFD.Digital não é só uma ferramenta para o cidadão — é visão
+          gerencial para quem responde pela Secretaria.</p>
+      </div>
+
+      <div class="grade-beneficios reveal">
+        <div class="estatistica"><span class="estatistica__valor numero">100%</span><span class="estatistica__rotulo">das decisões auditadas (quem, o quê, quando)</span></div>
+        <div class="estatistica"><span class="estatistica__valor numero">24/7</span><span class="estatistica__rotulo">acesso do cidadão ao status do pedido</span></div>
+        <div class="estatistica"><span class="estatistica__valor numero">1</span><span class="estatistica__rotulo">servidor exclusivo do seu município (nunca dado compartilhado)</span></div>
+        <div class="estatistica"><span class="estatistica__valor numero">0</span><span class="estatistica__rotulo">planilha paralela de controle de vagas</span></div>
+      </div>
+
+      <div class="lista-beneficios reveal">
+        <div class="beneficio">
+          <span class="beneficio__marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></span>
+          <div><h4>Visão gerencial em tempo real</h4><p>KPIs de solicitações, cadastros e viagens do mês num único painel, sem precisar pedir relatório para ninguém.</p></div>
+        </div>
+        <div class="beneficio">
+          <span class="beneficio__marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <div><h4>Menos risco jurídico</h4><p>Toda decisão de aprovação/negativa fica registrada com autor e motivo — reduz exposição em auditorias e no Ministério Público.</p></div>
+        </div>
+        <div class="beneficio">
+          <span class="beneficio__marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7 4"/></svg></span>
+          <div><h4>Menos tempo perdido em retrabalho</h4><p>Sem planilha paralela, sem controle duplicado de vagas por veículo — o sistema calcula sozinho.</p></div>
+        </div>
+        <div class="beneficio">
+          <span class="beneficio__marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+          <div><h4>Atendimento mais rápido ao cidadão</h4><p>Menos telefonema e ida presencial só para saber status — a equipe foca em quem realmente precisa de ajuda.</p></div>
+        </div>
+        <div class="beneficio">
+          <span class="beneficio__marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg></span>
+          <div><h4>Dados protegidos por padrão</h4><p>CPF, CNS e RG cifrados; nenhum outro município tem acesso — servidor exclusivo por prefeitura.</p></div>
+        </div>
+        <div class="beneficio">
+          <span class="beneficio__marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+          <div><h4>Decisão baseada em relatório</h4><p>Exporte viagens e solicitações do período em PDF, prontos para reunião ou prestação de contas.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FUNDAMENTAÇÃO LEGAL ================= -->
+  <section class="secao" id="fundamentacao">
+    <div class="container">
+      <div class="secao__cabecalho reveal">
+        <span class="rotulo">Fundamentação legal</span>
+        <h2 class="secao__titulo">Por que investir em TFD digital não é só tecnologia</h2>
+        <p style="margin:0 auto">O TFD.Digital foi desenhado em cima de obrigações que o município
+          já tem — e ajuda a cumpri-las com menos risco.</p>
+      </div>
+      <div class="grade-legal reveal">
+        <div class="cartao-legal">
+          <span class="cartao-legal__ref">CF/88, Art. 196 · Lei 8.080/1990</span>
+          <h3>Garantia de acesso à saúde</h3>
+          <p>O TFD é uma obrigação do SUS quando o município não tem a especialidade ou o
+            procedimento necessário — o sistema organiza esse fluxo de ponta a ponta, com
+            rastreabilidade de cada etapa.</p>
+        </div>
+        <div class="cartao-legal">
+          <span class="cartao-legal__ref">Lei 13.709/2018 — LGPD</span>
+          <h3>Proteção de dados por padrão</h3>
+          <p>Consentimento explícito, criptografia de CPF/CNS/RG, auditoria de acesso a dado
+            sensível de saúde e rotina de exportação/anonimização já vêm prontas — não é um
+            módulo à parte para contratar depois.</p>
+        </div>
+        <div class="cartao-legal">
+          <span class="cartao-legal__ref">Lei 13.146/2015 · WCAG 2.1 AA</span>
+          <h3>Acessibilidade e transparência</h3>
+          <p>Contraste adequado, navegação por teclado e leitura por voz — pensado para o
+            público real do TFD: majoritariamente idoso, muitas vezes com pouca prática digital.</p>
+        </div>
+      </div>
+      <div class="aviso-legal reveal">
+        <strong>Aviso:</strong> as referências acima situam o contexto legal do TFD e da proteção
+        de dados; não constituem parecer jurídico. A caracterização final de qualquer contratação
+        deve ser sempre validada pela assessoria jurídica e pelo setor de licitações do município.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTRATAÇÃO ================= -->
+  <section class="secao secao--painel" id="contratacao">
+    <div class="container">
+      <div class="secao__cabecalho reveal">
+        <span class="rotulo">Formas de contratação</span>
+        <h2 class="secao__titulo">Caminhos possíveis, dentro da Lei 14.133/2021</h2>
+        <p style="margin:0 auto">A Nova Lei de Licitações prevê hipóteses em que a contratação
+          direta é o caminho adequado — sua assessoria jurídica avalia qual se aplica ao seu caso.</p>
+      </div>
+      <div class="grade-contratacao reveal">
+        <div class="via-contratacao via-contratacao--destaque">
+          <span class="via-contratacao__eyebrow">Art. 75 — Dispensa de licitação</span>
+          <h3>Contratação direta por valor ou natureza do objeto</h3>
+          <p>Aplicável quando o valor estimado da contratação se enquadra nos limites da lei, ou
+            quando a natureza do objeto (ex.: solução já em uso e testada, com necessidade de
+            continuidade) justifica a dispensa do processo licitatório completo.</p>
+          <ol>
+            <li>Justificativa técnica do objeto e do valor;</li>
+            <li>Cotação/pesquisa de preços conforme exigido em lei;</li>
+            <li>Parecer jurídico e autorização da autoridade competente.</li>
+          </ol>
+        </div>
+        <div class="via-contratacao">
+          <span class="via-contratacao__eyebrow">Art. 74 — Inexigibilidade de licitação</span>
+          <h3>Quando não há viabilidade de competição</h3>
+          <p>Aplicável quando o objeto tem características técnicas específicas — como um sistema
+            desenvolvido e mantido exclusivamente pela KS TEC — que tornam inviável a competição
+            entre fornecedores para aquele objeto específico.</p>
+          <ol>
+            <li>Comprovação de exclusividade/singularidade técnica do objeto;</li>
+            <li>Justificativa de preço compatível com o mercado;</li>
+            <li>Parecer jurídico e autorização da autoridade competente.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA FINAL ================= -->
+  <section class="cta-final" id="contato">
+    <div class="container">
+      <div class="cta-final__caixa reveal">
+        <h2>Vamos mostrar o TFD.Digital rodando de verdade</h2>
+        <p>Sem compromisso: uma demonstração guiada, com dados fictícios, para sua equipe ver o
+          fluxo completo — do pedido do cidadão ao agendamento da viagem.</p>
+        <div class="cta-final__acoes">
+          <!-- TODO (KS TEC): inserir o link real do ambiente de demonstração no href abaixo -->
+          <a class="botao botao--primario" href="#" data-demo-link>Ver demonstração ao vivo</a>
+          <a class="botao botao--contorno" style="border-color:rgba(255,255,255,0.35);color:#fff" href="https://kstec.online" target="_blank" rel="noopener">Visitar site da KS TEC</a>
+        </div>
+        <p class="demo-pendente">Link da demonstração a ser inserido pela equipe comercial da KS TEC.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="container rodape__linha">
+    <div class="rodape__marca">
+      <img src="assets/ks-tec-logo.png" alt="KS TEC Soluções de Tecnologia">
+      <div>
+        <div class="rodape__texto">TFD.Digital é um produto da KS TEC Soluções de Tecnologia Ltda.</div>
+        <div class="rodape__legal">CNPJ 62.501.281/0001-13 · <span class="numero">© 2026</span> Todos os direitos reservados.</div>
+      </div>
+    </div>
+    <a class="botao botao--contorno botao--pequeno" href="https://kstec.online" target="_blank" rel="noopener">kstec.online</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Marca binários explicitamente para o Git nunca tentar conversão de
+# fim de linha (LF/CRLF) neles — evita corrupção silenciosa em imagens,
+# PDFs e fontes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

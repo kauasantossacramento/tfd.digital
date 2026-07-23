@@ -859,3 +859,29 @@ LEDI APS real, credenciais de produção, uma secretaria/cidadãos reais
 para o piloto) foram implementados como arquitetura completa e testável
 com um ponto de configuração claro para quando esses recursos
 existirem — nunca deixados como pendência silenciosa.
+
+## Material comercial (23/07/2026) — fora do escopo do sistema
+
+Pedido explícito do cliente, à parte das 13 fases: uma página de
+apresentação comercial e um PDF institucional para a KS TEC vender o
+TFD.Digital a outras prefeituras — sem conexão com nenhum município
+real, só para fins comerciais. Vive em `comercial/`, deliberadamente
+**fora do projeto Django**: nenhum arquivo ali importa `django`, lê
+`settings` ou depende do banco — só HTML/CSS/JS estático e um script
+Python isolado que usa `reportlab` (já dependência do projeto).
+
+- **`comercial/index.html` + `style.css` + `script.js`**: landing page
+  standalone (paleta azul/verde/amarelo, tipografia serifada
+  institucional + sans humanista, reveal ao rolar, rede animada em
+  canvas no hero) cobrindo características, benefícios para a gestão,
+  fundamentação legal (obrigação do TFD no SUS, LGPD, acessibilidade) e
+  formas de contratação (dispensa de licitação e inexigibilidade, Lei
+  14.133/2021) — com aviso explícito de que a caracterização final cabe
+  à assessoria jurídica do município. O botão "Ver demonstração" fica
+  propositalmente com link em branco (`data-demo-link`, comentário
+  `TODO (KS TEC)`), para a equipe comercial preencher depois.
+- **`comercial/gerar_pdf_institucional.py`**: gera um PDF A4 de 3
+  páginas com o mesmo conteúdo e paleta, logo da KS TEC no cabeçalho e
+  rodapé de cada página.
+- Publicada também como Artifact para pré-visualização imediata da
+  página comercial.
