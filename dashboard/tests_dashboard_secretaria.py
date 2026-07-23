@@ -101,6 +101,21 @@ class PendentesAnaliseTests(TestCase):
         self.assertContains(resposta, self.paciente.nome_completo)
         self.assertContains(resposta, self.solicitacao.protocolo)
 
+    def test_nome_com_aspas_nao_quebra_o_atributo_x_data(self):
+        """Fase 9: nome_completo vem do cadastro do próprio cidadão — sem
+        escapar, um nome com aspas quebraria o atributo x-data e injetaria
+        HTML/JS na tela da Secretaria (stored XSS)."""
+        payload_paciente = criar_paciente("11122233396")
+        payload_paciente.nome_completo = 'Maria" onmouseover="alert(1)'
+        payload_paciente.save()
+        solicitacao_payload = SolicitacaoTFD.objects.create(paciente=payload_paciente)
+        services.enviar(solicitacao_payload)
+
+        resposta = self.client.get("/secretaria/pendentes/")
+        conteudo = resposta.content.decode()
+        self.assertNotIn('Maria" onmouseover="alert(1)', conteudo)
+        self.assertIn("&quot;", conteudo)
+
 
 class CriarViagemInlineTests(TestCase):
     def setUp(self):

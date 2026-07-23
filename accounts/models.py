@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from core.encrypted_fields import EncryptedCPFField, hash_cpf
+
 
 class Usuario(AbstractUser):
     """
@@ -18,7 +20,13 @@ class Usuario(AbstractUser):
         MOTORISTA = "MOTORISTA", "Motorista"
         ADMIN_DEV = "ADMIN_DEV", "Administrador DEV (KS TEC)"
 
-    cpf = models.CharField("CPF", max_length=14, unique=True, null=True, blank=True)
+    # CPF fica cifrado em repouso (Fase 9) — o banco nunca guarda o número
+    # em texto plano. Como a criptografia não é determinística, buscas por
+    # igualdade (verificação de conta existente etc.) usam `cpf_hash`
+    # (HMAC-SHA256, nunca reversível) em vez do campo `cpf` diretamente —
+    # ver `core/encrypted_fields.py::hash_cpf`.
+    cpf = EncryptedCPFField("CPF", null=True, blank=True)
+    cpf_hash = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
     telefone = models.CharField("Telefone", max_length=20, blank=True)
     tipo_perfil = models.CharField(
         "Tipo de perfil", max_length=20,
@@ -33,3 +41,7 @@ class Usuario(AbstractUser):
 
     def __str__(self):
         return self.get_full_name() or self.username
+
+    def save(self, *args, **kwargs):
+        self.cpf_hash = hash_cpf(self.cpf) if self.cpf else None
+        super().save(*args, **kwargs)

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views_paciente import MeusDadosView, PainelPacienteView, ReenviarDocumentoView
+from .views_paciente import ExportarMeusDadosView, MeusDadosView, PainelPacienteView, ReenviarDocumentoView
 from .views_secretaria import (
     AcaoSolicitacaoView,
     AdicionarPassageiroView,
@@ -32,6 +32,7 @@ from .views_secretaria import (
 urlpatterns = [
     path("painel/", PainelPacienteView.as_view(), name="painel_paciente"),
     path("painel/meus-dados/", MeusDadosView.as_view(), name="meus_dados"),
+    path("painel/meus-dados/exportar.json", ExportarMeusDadosView.as_view(), name="exportar_meus_dados"),
     path("documento/<int:pk>/reenviar/", ReenviarDocumentoView.as_view(), name="reenviar_documento"),
 
     path("secretaria/", SecretariaDashboardView.as_view(), name="secretaria_dashboard"),

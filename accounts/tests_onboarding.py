@@ -3,6 +3,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 
+from core.encrypted_fields import hash_cpf
 from pacientes.models import Paciente
 
 Usuario = get_user_model()
@@ -30,7 +31,7 @@ class ComecarViewTests(TestCase):
             "data_nascimento": "1990-04-12",
             "nome_mae": "Joana Silva",
         })
-        usuario = Usuario.objects.get(cpf=CPF_NOVO)
+        usuario = Usuario.objects.get(username=CPF_NOVO)
         self.assertEqual(usuario.tipo_perfil, "PACIENTE")
         self.assertEqual(usuario.first_name, "Maria")
         self.assertEqual(usuario.last_name, "Silva")
@@ -55,7 +56,7 @@ class ComecarViewTests(TestCase):
             "nome_mae": "Joana Silva",
         })
         self.assertContains(resposta, "não são iguais")
-        self.assertFalse(Usuario.objects.filter(cpf=CPF_NOVO).exists())
+        self.assertFalse(Usuario.objects.filter(cpf_hash=hash_cpf(CPF_NOVO)).exists())
 
     def test_cpf_novo_sem_data_nascimento_bloqueia(self):
         resposta = self.client.post("/comecar/", {
@@ -64,7 +65,7 @@ class ComecarViewTests(TestCase):
             "nome_mae": "Joana Silva",
         })
         self.assertContains(resposta, "data de nascimento")
-        self.assertFalse(Usuario.objects.filter(cpf=CPF_NOVO).exists())
+        self.assertFalse(Usuario.objects.filter(cpf_hash=hash_cpf(CPF_NOVO)).exists())
 
     def test_cpf_novo_senha_fraca_bloqueia(self):
         resposta = self.client.post("/comecar/", {
@@ -73,7 +74,7 @@ class ComecarViewTests(TestCase):
             "data_nascimento": "1990-04-12",
             "nome_mae": "Joana Silva",
         })
-        self.assertFalse(Usuario.objects.filter(cpf=CPF_NOVO).exists())
+        self.assertFalse(Usuario.objects.filter(cpf_hash=hash_cpf(CPF_NOVO)).exists())
         self.assertEqual(resposta.status_code, 200)
 
     # --- Conta existente: autentica na mesma tela, sem página de login --

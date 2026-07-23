@@ -178,10 +178,16 @@ class AnaliseSolicitacaoView(RoleRequiredMixin, View):
                 usuario=request.user, solicitacao=solicitacao,
                 recurso="LAUDO_MEDICO", detalhe=f"Análise do pedido {solicitacao.protocolo}",
             )
+        documentos = solicitacao.documentos.all()
+        if documentos.filter(tipo_documento=DocumentoAnexo.Tipo.EXAME).exists():
+            LogAcesso.objects.create(
+                usuario=request.user, solicitacao=solicitacao,
+                recurso="EXAME", detalhe=f"Análise do pedido {solicitacao.protocolo}",
+            )
         return render(request, self.template_name, {
             "solicitacao": solicitacao,
             "laudo": laudo,
-            "documentos": solicitacao.documentos.all(),
+            "documentos": documentos,
             "acompanhante": solicitacao.acompanhantes.first(),
             "pode_decidir": request.user.tipo_perfil in PERFIS_DECISAO,
             "pode_triar": solicitacao.status == SolicitacaoTFD.Status.AGUARDANDO_ANALISE,
@@ -837,11 +843,12 @@ class AdicionarRecorrenciaView(RoleRequiredMixin, View):
     perfis_permitidos = PERFIS_SECRETARIA
 
     def post(self, request, pk):
+        from core.encrypted_fields import hash_cpf
         from pacientes.models import Paciente
 
         serie = get_object_or_404(SerieViagemRecorrente, pk=pk)
         cpf = re.sub(r"\D", "", request.POST.get("cpf") or "")
-        paciente = Paciente.objects.filter(cpf=cpf).first()
+        paciente = Paciente.objects.filter(cpf_hash=hash_cpf(cpf)).first()
         if not paciente:
             messages.error(request, "Nenhum paciente cadastrado com esse CPF.")
             return redirect("secretaria_detalhe_serie", pk=pk)

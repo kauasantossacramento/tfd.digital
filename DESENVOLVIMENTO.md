@@ -607,10 +607,78 @@ até o formulário ser de fato submetido.
 - 2 novos testes (total 162): script de preview presente na página,
   edição gera `LogAcesso` com os campos alterados no detalhe.
 
-## Próxima fase: Fase 9 — Segurança, LGPD e Auditoria
+## Fase 9 — Segurança, LGPD e Auditoria (23/07/2026)
 
-Entregáveis: criptografia de campos sensíveis (CPF, CNS, RG), `LogAcesso`
-cobrindo leitura de laudo/exames por perfis internos (parcialmente já
-existe desde a Fase 5 — verificar cobertura completa), rotina de
-exportação/anonimização de dados de um paciente (LGPD), expiração de
-sessão por inatividade configurável.
+**Criptografia em repouso** (`core/encrypted_fields.py`, Fernet/AES +
+HMAC): CPF, CNS e RG nunca ficam em texto plano no banco — confirmado
+lendo a coluna crua via SQL, não pelo ORM (`core/tests.py::CriptografiaEmRepousoTests`).
+Como Fernet não é determinístico, CPF (usado em busca por igualdade —
+login, vínculo de passageiro) ganhou um campo-espelho `cpf_hash`
+(HMAC-SHA256, nunca reversível) em `Usuario` e `Paciente`; os 5 pontos do
+código que faziam `.filter(cpf=...)` foram atualizados para
+`.filter(cpf_hash=hash_cpf(...))`. CNS/RG (nunca buscados por igualdade)
+e o CPF do `Acompanhante` usam criptografia direta, sem hash. Migração
+de dados (`accounts/migrations/0003_backfill_cpf_hash.py`,
+`pacientes/migrations/0005_backfill_cpf_hash.py`) recriptografa registros
+já existentes. `PassageiroViagem.cpf_manual` (CPF digitado antes da
+pessoa ter conta) fica de fora por ora — registrado como pendência no
+checklist de segurança.
+
+**LogAcesso agora cobre exames, não só laudo** (regra 4.5) — a mesma
+tela de análise que já auditava a leitura do laudo médico passou a
+auditar também a leitura de exames anexados.
+
+**Exportação e anonimização LGPD** (`pacientes/services_lgpd.py`):
+`exportar_dados_paciente` monta um retrato completo dos dados pessoais
+(cadastro + solicitações + histórico), baixável pelo próprio cidadão em
+"Meus dados" (JSON) — self-service, sem depender de pedido à Secretaria.
+`anonimizar_paciente` embaralha nome/CPF/CNS/RG/contato e desativa a
+conta, preservando as solicitações/viagens em si (guarda de registro em
+saúde e estatística de gestão) sem identificar a pessoa — irreversível,
+por isso só existe via comando de management
+(`anonimizar_paciente <username>`), nunca como botão self-service, e
+fica auditada em `LogAcesso` (`ANONIMIZACAO_LGPD`).
+
+**Expiração de sessão por inatividade**: já existia desde o início do
+projeto (`SESSION_COOKIE_AGE` configurável via ambiente +
+`SESSION_SAVE_EVERY_REQUEST=True`, que renova a cada requisição em vez
+de contar desde o login) — só faltava documentar no `.env.example` e
+cobrir com teste.
+
+**Checklist OWASP Top 10** (`seguranca-checklist-owasp.md`, novo):
+revisão manual categoria por categoria. Encontrada e corrigida uma
+**vulnerabilidade real de XSS armazenado**: `itinerarios_json` (wizard
+de nova viagem) e `pendentes_json` (tela de pendentes) eram injetados
+com `|safe` dentro de um atributo `x-data="..."` — como `json.dumps()`
+usa aspas duplas literais, um nome de paciente ou de itinerário contendo
+aspas fechava o atributo antes da hora e permitia injetar HTML/JS
+executável na tela da Secretaria. Como o nome do paciente é preenchido
+pelo próprio cidadão no cadastro, isso era uma escalação real de
+paciente (não confiável) para atacar a sessão de um atendente/gestor
+(confiável). Corrigido removendo o `|safe` — o auto-escape padrão do
+Django protege sem quebrar o JSON.
+
+- 14 novos testes (total 176): criptografia não expõe CPF num dump cru,
+  ORM continua devolvendo o CPF em texto puro, busca por CPF via hash
+  encontra o registro certo, hash determinístico mas irreversível, CPFs
+  diferentes geram hashes diferentes, sessão renova a cada requisição,
+  tempo de expiração configurável, LogAcesso cobre leitura de exame,
+  exportação de dados traz o cadastro completo, paciente baixa os
+  próprios dados em JSON, anonimização apaga dados identificáveis mas
+  mantém o registro, comando de management anonimiza por username, e os
+  2 testes de regressão do XSS armazenado (nome com aspas não quebra o
+  wizard de viagem nem a tela de pendentes).
+
+## Próxima fase: Fase 10 — Integração e-SUS APS
+
+**Limitação real de escopo:** o manual referencia um "documento de
+arquitetura anexo" e o "manual LEDI APS" para o formato exato do payload
+— nenhum dos dois está disponível neste repositório/sessão, e a API
+real do e-SUS exige credenciais/endpoint por município que também não
+existem ainda. A implementação vai seguir o mesmo padrão já usado para
+Firebase/Gemini: a arquitetura pedida (cliente isolado, tarefa Celery
+com backoff exponencial, `LogIntegracao`, painel de saúde) é construída
+por completo e testável, mas o serializer de payload usa uma estrutura
+de campos genérica/placeholder — documentado explicitamente onde o
+mapeamento real do LEDI APS precisa entrar assim que o documento de
+referência estiver disponível.

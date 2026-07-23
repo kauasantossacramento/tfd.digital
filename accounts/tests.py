@@ -101,7 +101,7 @@ class CadastroTests(TestCase):
             "password2": SENHA,
         })
         self.assertRedirects(resposta, "/termos/")
-        usuario = Usuario.objects.get(cpf=CPF_VALIDO)
+        usuario = Usuario.objects.get(username=CPF_VALIDO)
         self.assertEqual(usuario.tipo_perfil, "PACIENTE")
         self.assertIsNone(usuario.aceite_termos_lgpd_em)
 

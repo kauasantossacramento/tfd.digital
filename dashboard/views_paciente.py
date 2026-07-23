@@ -1,4 +1,7 @@
+import json
+
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
@@ -7,6 +10,7 @@ from django.views.generic import TemplateView
 from agenda.models import PassageiroViagem, ViagemProgramada
 from core.mixins import RoleRequiredMixin
 from pacientes.forms import EtapaContatoForm
+from pacientes.services_lgpd import exportar_dados_paciente
 from pacientes.wizard import obter_paciente
 from solicitacoes import services
 from solicitacoes.models import DocumentoAnexo, SolicitacaoTFD
@@ -149,3 +153,20 @@ class MeusDadosView(RoleRequiredMixin, View):
         paciente.save()
         messages.success(request, "Seus dados foram atualizados.")
         return redirect("painel_paciente")
+
+
+class ExportarMeusDadosView(RoleRequiredMixin, View):
+    """Baixa todos os dados pessoais do paciente em um arquivo JSON
+    (Fase 9, LGPD art. 18 — direito de acesso/portabilidade). Self-service:
+    o próprio cidadão pode baixar a qualquer momento, sem depender de
+    pedido à Secretaria."""
+
+    perfis_permitidos = ("PACIENTE",)
+
+    def get(self, request):
+        paciente = obter_paciente(request.user)
+        dados = exportar_dados_paciente(paciente)
+        resposta = HttpResponse(
+            json.dumps(dados, ensure_ascii=False, indent=2), content_type="application/json")
+        resposta["Content-Disposition"] = 'attachment; filename="meus-dados-tfd.json"'
+        return resposta

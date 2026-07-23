@@ -3,6 +3,7 @@ from datetime import date
 from django.conf import settings
 from django.db import models
 
+from core.encrypted_fields import EncryptedCharField, EncryptedCPFField, hash_cpf
 from core.validators import validar_cns, validar_cpf
 
 IDADE_IDOSO = 60
@@ -14,10 +15,15 @@ class Paciente(models.Model):
     usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="paciente")
     nome_completo = models.CharField("Nome completo", max_length=200, blank=True)
     data_nascimento = models.DateField("Data de nascimento", null=True, blank=True)
-    cpf = models.CharField("CPF", max_length=11, blank=True, validators=[validar_cpf])
+    # CPF/CNS/RG cifrados em repouso (Fase 9, seção 2.4) — ver
+    # core/encrypted_fields.py. cpf_hash existe só para localizar o
+    # registro por igualdade (agenda.services.adicionar_passageiro_manual
+    # etc.), nunca reversível.
+    cpf = EncryptedCPFField("CPF", blank=True, validators=[validar_cpf])
+    cpf_hash = models.CharField(max_length=64, null=True, blank=True, db_index=True, editable=False)
     nome_mae = models.CharField("Nome da mãe", max_length=200, blank=True)
-    cartao_sus = models.CharField("Cartão SUS (CNS)", max_length=15, blank=True, validators=[validar_cns])
-    rg = models.CharField("RG", max_length=20, blank=True)
+    cartao_sus = EncryptedCharField("Cartão SUS (CNS)", blank=True, validators=[validar_cns])
+    rg = EncryptedCharField("RG", blank=True)
     orgao_emissor = models.CharField("Órgão emissor", max_length=20, blank=True)
 
     cep = models.CharField("CEP", max_length=9, blank=True)
@@ -57,6 +63,10 @@ class Paciente(models.Model):
     def __str__(self):
         return self.nome_completo or f"Paciente #{self.pk}"
 
+    def save(self, *args, **kwargs):
+        self.cpf_hash = hash_cpf(self.cpf) if self.cpf else None
+        super().save(*args, **kwargs)
+
     @property
     def idade(self):
         if not self.data_nascimento:
@@ -86,8 +96,8 @@ class Acompanhante(models.Model):
     """Acompanhante vinculado a uma solicitação de TFD (seção 2.3)."""
 
     nome_completo = models.CharField("Nome completo", max_length=200)
-    cpf = models.CharField("CPF", max_length=11, validators=[validar_cpf])
-    rg = models.CharField("RG", max_length=20, blank=True)
+    cpf = EncryptedCPFField("CPF", validators=[validar_cpf])
+    rg = EncryptedCharField("RG", blank=True)
     telefone = models.CharField("Telefone", max_length=20, blank=True)
     parentesco = models.CharField("Parentesco", max_length=60)
     vinculado_a = models.ForeignKey(

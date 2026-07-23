@@ -50,6 +50,17 @@ class ItinerarioViewTests(TestCase):
         itinerario = Itinerario.objects.get()
         self.assertEqual(itinerario.nome, "Itinerário 1 — Hospital Regional")
 
+    def test_nome_com_aspas_nao_quebra_o_wizard_de_viagem(self):
+        """Fase 9: itinerarios_json vai para dentro do atributo x-data do
+        wizard de nova viagem — sem escapar, um nome com aspas quebraria o
+        atributo e injetaria HTML/JS na tela da Secretaria (stored XSS)."""
+        Itinerario.objects.create(
+            nome='Rota" onmouseover="alert(1)', ponto_partida_padrao="Centro")
+        resposta = self.client.get("/secretaria/viagens/nova/")
+        conteudo = resposta.content.decode()
+        self.assertNotIn('Rota" onmouseover="alert(1)', conteudo)
+        self.assertIn("&quot;", conteudo)
+
 
 class CriarViagemComItinerarioTests(TestCase):
     def setUp(self):

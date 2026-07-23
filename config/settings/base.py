@@ -22,6 +22,13 @@ SECRET_KEY = env("SECRET_KEY", default="inseguro-somente-para-dev")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
+# Chave de criptografia dos campos sensíveis em repouso (Fase 9, seção 2.4
+# — CPF/CNS/RG nunca em texto plano no banco). Gerar uma por município com
+# `Fernet.generate_key()` e nunca reaproveitar entre instâncias; o valor
+# abaixo só existe para dev/test funcionarem prontos, sem configuração.
+FIELD_ENCRYPTION_KEY = env(
+    "FIELD_ENCRYPTION_KEY", default="tB0zWukVncdh9f9p75etihhb9xwWfWmX_44nCqr1mEs=")
+
 # ---------------------------------------------------------------------------
 # Apps
 # ---------------------------------------------------------------------------

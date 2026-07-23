@@ -12,6 +12,7 @@ from django.views import View
 from django.views.generic import CreateView, TemplateView
 
 from core import ratelimit
+from core.encrypted_fields import hash_cpf
 from core.validators import validar_cpf
 
 from .forms import CadastroForm, LoginForm, OnboardingForm
@@ -105,7 +106,7 @@ class VerificarCPFView(View):
             if len(cpf) < 11:
                 return HttpResponse("")
             return render(request, "accounts/_onboarding_campos.html", {"existe": "invalido"})
-        existe = Usuario.objects.filter(cpf=cpf).exists()
+        existe = Usuario.objects.filter(cpf_hash=hash_cpf(cpf)).exists()
         return render(request, "accounts/_onboarding_campos.html", {
             "form": OnboardingForm(), "existe": existe,
         })

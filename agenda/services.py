@@ -85,10 +85,11 @@ def adicionar_passageiro_manual(viagem_programada, nome, cpf, telefone=""):
     sem (ainda) uma solicitação de TFD no sistema. Se já existir uma
     conta com esse CPF, vincula na hora; senão, fica pendente até a
     pessoa criar a conta (ver `vincular_passageiro_por_cpf`)."""
+    from core.encrypted_fields import hash_cpf
     from pacientes.models import Paciente
 
     _garantir_vaga(viagem_programada)
-    paciente_existente = Paciente.objects.filter(cpf=cpf).first() if cpf else None
+    paciente_existente = Paciente.objects.filter(cpf_hash=hash_cpf(cpf)).first() if cpf else None
 
     ja_na_viagem = viagem_programada.passageiros.filter(cpf_manual=cpf) if cpf else PassageiroViagem.objects.none()
     if paciente_existente:

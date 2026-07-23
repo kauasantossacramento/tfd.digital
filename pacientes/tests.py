@@ -129,3 +129,54 @@ class WizardTests(TestCase):
         # dados das outras etapas continuam lá
         self.assertEqual(paciente.rascunho_wizard_dados["cidade"], "Valença")
         self.assertEqual(paciente.rascunho_wizard_dados["cartao_sus"], CNS_VALIDO)
+
+
+class LGPDTests(TestCase):
+    """Fase 9: rotina de exportação/anonimização de dados de um paciente."""
+
+    def setUp(self):
+        from django.utils import timezone
+        self.usuario = Usuario.objects.create_user(
+            username=CPF, cpf=CPF, password=SENHA, first_name="Maria", last_name="Silva",
+            aceite_termos_lgpd_em=timezone.now(),
+        )
+        self.paciente = Paciente.objects.create(
+            usuario=self.usuario, nome_completo="Maria da Silva", cpf=CPF,
+            cartao_sus=CNS_VALIDO, cidade="Valença", cadastro_completo=True,
+        )
+
+    def test_exportar_dados_traz_cadastro_completo(self):
+        from .services_lgpd import exportar_dados_paciente
+        dados = exportar_dados_paciente(self.paciente)
+        self.assertEqual(dados["conta"]["cpf"], CPF)
+        self.assertEqual(dados["cadastro_paciente"]["nome_completo"], "Maria da Silva")
+        self.assertEqual(dados["cadastro_paciente"]["cartao_sus"], CNS_VALIDO)
+        self.assertEqual(dados["solicitacoes"], [])
+
+    def test_paciente_baixa_os_proprios_dados_em_json(self):
+        self.client.login(username=CPF, password=SENHA)
+        resposta = self.client.get("/painel/meus-dados/exportar.json")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta["Content-Type"], "application/json")
+        conteudo = resposta.json()
+        self.assertEqual(conteudo["cadastro_paciente"]["nome_completo"], "Maria da Silva")
+
+    def test_anonimizar_apaga_dados_identificaveis_mas_mantem_o_registro(self):
+        from .services_lgpd import anonimizar_paciente
+        paciente_pk = self.paciente.pk
+        anonimizar_paciente(self.paciente)
+
+        self.paciente.refresh_from_db()
+        self.usuario.refresh_from_db()
+        self.assertEqual(self.paciente.pk, paciente_pk)  # registro preservado, só anonimizado
+        self.assertNotEqual(self.paciente.nome_completo, "Maria da Silva")
+        self.assertEqual(self.paciente.cpf, "")
+        self.assertEqual(self.paciente.cartao_sus, "")
+        self.assertFalse(self.usuario.is_active)
+        self.assertNotEqual(self.usuario.username, CPF)
+
+    def test_comando_de_management_anonimiza_por_username(self):
+        from django.core.management import call_command
+        call_command("anonimizar_paciente", CPF)
+        self.paciente.refresh_from_db()
+        self.assertEqual(self.paciente.cpf, "")

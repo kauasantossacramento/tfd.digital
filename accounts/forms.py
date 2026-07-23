@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse_lazy
 
 from core import ratelimit
+from core.encrypted_fields import hash_cpf
 from core.validators import validar_cpf
 
 from .models import Usuario
@@ -73,7 +74,7 @@ class CadastroForm(UserCreationForm):
     def clean_cpf(self):
         cpf = re.sub(r"\D", "", self.cleaned_data["cpf"])
         validar_cpf(cpf)
-        if Usuario.objects.filter(cpf=cpf).exists():
+        if Usuario.objects.filter(cpf_hash=hash_cpf(cpf)).exists():
             raise forms.ValidationError(
                 "Já existe uma conta com este CPF. Use 'Esqueci minha senha' para recuperar o acesso."
             )
@@ -143,7 +144,7 @@ class OnboardingForm(forms.Form):
         if not cpf:
             return dados
 
-        self.usuario_existente = Usuario.objects.filter(cpf=cpf).first()
+        self.usuario_existente = Usuario.objects.filter(cpf_hash=hash_cpf(cpf)).first()
         senha = dados.get("senha")
 
         if self.usuario_existente:

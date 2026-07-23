@@ -144,6 +144,20 @@ class BackofficeTests(TestCase):
             ).exists()
         )
 
+    def test_abrir_analise_com_exame_gera_log_de_acesso(self):
+        """Fase 9: LogAcesso cobre leitura de laudo E de exames (regra 4.5)."""
+        DocumentoAnexo.objects.create(
+            solicitacao=self.solicitacao, tipo_documento=DocumentoAnexo.Tipo.EXAME,
+            arquivo=SimpleUploadedFile("exame.pdf", b"%PDF-1.4"),
+        )
+        self.client.login(username="atendente", password=SENHA)
+        self.client.get(f"/secretaria/solicitacao/{self.solicitacao.pk}/")
+        self.assertTrue(
+            LogAcesso.objects.filter(
+                usuario=self.atendente, solicitacao=self.solicitacao, recurso="EXAME",
+            ).exists()
+        )
+
     # --- RBAC geral --------------------------------------------------------
     def test_paciente_nao_acessa_analise(self):
         self.client.login(username="52998224725", password=SENHA)
