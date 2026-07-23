@@ -119,13 +119,15 @@
   </script>
   <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/voz.js' %}" defer></script>
-  {# assistente.js registra Alpine.data() dentro de um listener de "alpine:init" —
-     PRECISA rodar antes do script do Alpine, senão o listener é anexado tarde
-     demais: o Alpine dispara "alpine:init" de forma síncrona assim que seu
-     próprio script termina de executar (via queueMicrotask), antes do próximo
-     <script defer> da lista rodar. Scripts defer executam na ordem do
-     documento, então a ordem aqui importa (bug real: botão do chat não abria
-     porque "assistenteChat" nunca chegava a ser registrado a tempo). #}
+  {% comment %}
+    assistente.js registra Alpine.data() dentro de um listener de "alpine:init" —
+    PRECISA rodar antes do script do Alpine, senão o listener é anexado tarde
+    demais: o Alpine dispara "alpine:init" de forma síncrona assim que seu
+    próprio script termina de executar (via queueMicrotask), antes do próximo
+    <script defer> da lista rodar. Scripts defer executam na ordem do
+    documento, então a ordem aqui importa (bug real: botão do chat não abria
+    porque "assistenteChat" nunca chegava a ser registrado a tempo).
+  {% endcomment %}
   <script src="{% static 'js/assistente.js' %}" defer></script>
   <script src="{% static 'js/vendor/alpine.min.js' %}" defer></script>
   <script src="{% static 'js/pwa.js' %}" defer></script>

@@ -856,6 +856,41 @@ a { color: var(--cor-secundaria); }
 .onboarding-bloco { padding-top: 0.25rem; }
 .onboarding-link-secundario { text-align: center; margin-bottom: 0; }
 
+/* Ilustração animada de atendimento, no topo do cartão do fluxo "Começar" */
+.comecar__ilustracao {
+  max-width: 220px;
+  margin: 0 auto 0.5rem;
+  color: var(--cor-texto-suave);
+}
+.comecar__ilustracao svg { display: block; width: 100%; height: auto; }
+.comecar__ilustracao-braco {
+  transform-origin: 100px 62px;
+  animation: comecar-acenar 1.8s ease-in-out infinite;
+}
+@keyframes comecar-acenar {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+.comecar__ilustracao-balao {
+  animation: comecar-flutuar 3s ease-in-out infinite;
+}
+@keyframes comecar-flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.comecar__ilustracao-ponto {
+  animation: comecar-piscar 1.4s ease-in-out infinite;
+}
+@keyframes comecar-piscar {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comecar__ilustracao-braco,
+  .comecar__ilustracao-balao,
+  .comecar__ilustracao-ponto { animation: none; }
+}
+
 /* --------------------------------------------------------------------------
    Ações secundárias minimalistas (esqueci a senha, criar conta, servidor...)
    -------------------------------------------------------------------------- */

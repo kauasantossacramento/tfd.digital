@@ -11,7 +11,7 @@ Parâmetros: form, existe (True | False)
     </p>
   </div>
 {% elif existe %}
-  <div class="entrada-suave onboarding-bloco onboarding-bloco--entrar">
+  <div class="entrada-suave onboarding-bloco onboarding-bloco--entrar" data-avancar="entrar" x-show="passo === 2">
     <p class="alerta alerta--sucesso">✓ Encontramos sua conta! Digite sua senha para continuar.</p>
     <div class="campo{% if form.senha.errors %} campo--erro{% endif %}">
       <label for="{{ form.senha.id_for_label }}">Sua senha</label>
@@ -23,7 +23,7 @@ Parâmetros: form, existe (True | False)
     </div>
   </div>
 {% elif existe == False %}
-  <div class="entrada-suave onboarding-bloco onboarding-bloco--criar">
+  <div class="entrada-suave onboarding-bloco onboarding-bloco--criar" data-avancar="criar" x-show="passo === 2">
     <p class="alerta alerta--atencao">Esse CPF ainda não tem conta. Vamos criar a sua agora — é rápido.</p>
     <div class="campo{% if form.senha.errors %} campo--erro{% endif %}">
       <label for="{{ form.senha.id_for_label }}">Crie uma senha</label>

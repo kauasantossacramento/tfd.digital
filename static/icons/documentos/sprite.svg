@@ -134,4 +134,12 @@
     <line x1="24" y1="33" x2="24" y2="21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     <line x1="32" y1="33" x2="32" y2="24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
   </symbol>
+
+  <!-- Conta / senha (etapa "sua conta" do fluxo Começar) -->
+  <symbol id="icon-conta" viewBox="0 0 48 48">
+    <rect x="12" y="21" width="24" height="19" rx="4" fill="var(--cor-primaria, currentColor)" fill-opacity="0.14" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="24" cy="29" r="2.6" fill="currentColor"/>
+    <line x1="24" y1="31.6" x2="24" y2="35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
 </svg>
