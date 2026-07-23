@@ -132,3 +132,45 @@ class ContrasteWCAGTests(TestCase):
         """Cor do botão primário — passa mesmo se o município trocar a
         cor primária para outro tom de verde/azul escuro parecido."""
         self.assertGreaterEqual(razao_de_contraste("#FFFFFF", "#0B5E3D"), self.LIMIAR_AA_TEXTO_NORMAL)
+
+
+class SeedHomologacaoTests(TestCase):
+    """Fase 13: comando que popula o ambiente de homologação."""
+
+    def test_recusa_rodar_fora_de_debug(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        with self.settings(DEBUG=False):
+            with self.assertRaises(CommandError):
+                call_command("seed_homologacao")
+
+    def test_cria_massa_de_dados_completa(self):
+        from django.core.management import call_command
+
+        from agenda.models import ViagemProgramada
+        from pacientes.models import Paciente
+        from solicitacoes.models import SolicitacaoTFD
+
+        with self.settings(DEBUG=True):
+            call_command("seed_homologacao")
+
+        self.assertEqual(Paciente.objects.count(), 12)
+        self.assertEqual(SolicitacaoTFD.objects.count(), 8)
+        self.assertTrue(ViagemProgramada.objects.exists())
+        self.assertTrue(Usuario.objects.filter(username="atendente_homolog").exists())
+        self.assertTrue(
+            SolicitacaoTFD.objects.filter(status=SolicitacaoTFD.Status.CONCLUIDO).exists())
+        self.assertTrue(
+            SolicitacaoTFD.objects.filter(status=SolicitacaoTFD.Status.NEGADO).exists())
+
+    def test_rodar_duas_vezes_nao_duplica_solicitacoes(self):
+        from django.core.management import call_command
+
+        from solicitacoes.models import SolicitacaoTFD
+
+        with self.settings(DEBUG=True):
+            call_command("seed_homologacao")
+            call_command("seed_homologacao")
+
+        self.assertEqual(SolicitacaoTFD.objects.count(), 8)

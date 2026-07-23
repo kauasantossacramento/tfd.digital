@@ -810,11 +810,52 @@ cobrindo o limite de tamanho de arquivo já existente (`UPLOAD_TAMANHO_MAXIMO_MB
 
 - 13 novos testes (total 203).
 
-## Próxima fase: Fase 13 — Homologação e Piloto
+## Fase 13 — Homologação e Piloto (23/07/2026)
 
-Entregáveis: ambiente de homologação com massa de dados fictícios
-realista, roteiro de teste guiado para servidores da secretaria (não
-técnico), Manual do Cidadão e Manual da Secretaria. Testes de usabilidade
-com usuários reais e o piloto em si dependem de uma secretaria/pessoas
-reais — fora do alcance desta sessão; o que é produzível aqui são os
-materiais e a massa de dados que tornam esse piloto executável.
+**Limitação real de escopo, registrada com transparência:** teste de
+usabilidade com pessoas reais e o piloto com uma secretaria de verdade
+não são produzíveis dentro desta sessão — dependem de uma prefeitura e
+cidadãos reais. O que é produzível, e foi entregue, são os materiais e a
+massa de dados que tornam esse piloto executável assim que houver um
+município disponível.
+
+**Comando `seed_homologacao`** (`core/management/commands/`): popula um
+ambiente de homologação vazio com dados fictícios mas realistas —
+3 servidores da Secretaria (atendente/auditor/gestor), frota (veículo +
+motorista + itinerário), 12 pacientes com nomes/CPFs fictícios (CPF com
+dígito verificador válido, gerado por um algoritmo dentro do próprio
+comando — não uma lista hardcoded), e 8 solicitações espalhadas por
+**todos** os estágios principais do fluxo (rascunho, aguardando análise,
+em análise, documentação pendente, aprovado, agendado, concluído,
+negado) mais 2 viagens já programadas com passageiros. Recusa rodar se
+`DEBUG=False` (nunca em produção) e é idempotente — rodar de novo não
+duplica solicitações nem viagens já existentes.
+
+**Roteiro de teste guiado** (`docs/roteiro-teste-homologacao.md`):
+passo a passo não técnico para a equipe da Secretaria validar sozinha
+triagem, decisão médica, agendamento, relatórios e a experiência do
+cidadão — sem precisar de suporte técnico presencial, com uma seção
+final de "o que anotar" para levar feedback à equipe técnica antes do
+piloto real.
+
+**Manual do Cidadão** e **Manual da Secretaria**
+(`docs/manual-do-cidadao.md`, `docs/manual-da-secretaria.md`): guias de
+uso completos, em linguagem simples, cobrindo cada tela e ação
+disponível por perfil — no espírito pedido pelo manual ("mesmo espírito
+do Manual do SIGAL"), adaptado ao que este sistema realmente tem hoje.
+
+- 3 novos testes (total 206): comando recusa rodar fora de `DEBUG=True`,
+  cria a massa de dados completa (12 pacientes, 8 solicitações, viagens,
+  cobrindo os status concluído e negado), rodar duas vezes não duplica
+  solicitações.
+
+## Todas as 13 fases do manual concluídas
+
+Com a Fase 13, todo o roteiro de 13 fases do
+`manual_desenvolvimento_TFD.md` foi percorrido — da fundação do projeto
+(Fase 0) até os materiais de homologação e piloto (Fase 13). Itens que
+dependem de recursos externos não disponíveis nesta sessão (documento
+LEDI APS real, credenciais de produção, uma secretaria/cidadãos reais
+para o piloto) foram implementados como arquitetura completa e testável
+com um ponto de configuração claro para quando esses recursos
+existirem — nunca deixados como pendência silenciosa.
