@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
 {% block conteudo %}
-  <section class="hero">
+  <section class="hero"{% if config.banner_capa %} style="background-image: linear-gradient(135deg, color-mix(in srgb, var(--cor-primaria) 88%, transparent) 0%, color-mix(in srgb, var(--cor-primaria-escura) 92%, transparent) 100%), url('{{ config.banner_capa.url }}'); background-size: cover; background-position: center;"{% endif %}>
     <div class="container hero__conteudo">
-      <h1>Tratamento Fora de Domicílio<br>sem sair de casa</h1>
+      <h1>{{ config.titulo_capa }}</h1>
       <p>{{ config.texto_ajuda_home }}</p>
       <div class="hero__acoes">
         <a class="botao botao--claro" href="{% url 'comecar' %}">Começar agora</a>
@@ -16,9 +16,10 @@
     <div class="container">
       <h2 class="secao__titulo reveal">O que você deseja fazer?</h2>
       {% url 'comecar' as url_comecar %}
+      {% url 'entrar' as url_entrar %}
       <div class="grade-acoes">
         {% include "components/card_acao.html" with icone="laudo-medico" titulo="Solicitar Tratamento Fora de Domicílio" descricao="Informe seus dados e peça seu TFD pela internet, sem precisar ir até a Secretaria." rotulo_botao="Começar solicitação" url=url_comecar destaque=True %}
-        {% include "components/card_acao.html" with icone="protocolo" titulo="Consultar minha solicitação" descricao="Já tem cadastro? Acompanhe o andamento do seu pedido e veja o que falta." rotulo_botao="Acessar minha conta" url=url_comecar %}
+        {% include "components/card_acao.html" with icone="protocolo" titulo="Consultar minha solicitação" descricao="Já tem cadastro? Acompanhe o andamento do seu pedido e veja o que falta." rotulo_botao="Acessar minha conta" url=url_entrar %}
         {% include "components/card_acao.html" with icone="acompanhante" titulo="Falar com a Secretaria" descricao="Tire dúvidas com a equipe da Secretaria Municipal de Saúde." rotulo_botao="Ver contatos" url="#ajuda" %}
       </div>
     </div>

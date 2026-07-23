@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel Institucional — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:640px">
+      <div class="cartao cartao--entrada">
+        <div class="cartao__cabecalho">
+          <h2>{% if somente_capa %}Capa da Home{% else %}Painel do Desenvolvedor{% endif %}</h2>
+          <p>
+            {% if somente_capa %}
+              Edite o título, o texto e a foto de fundo da página inicial.
+            {% else %}
+              Identidade visual completa desta instância — sem precisar mexer em código.
+            {% endif %}
+          </p>
+        </div>
+        <div class="cartao__corpo">
+          <form method="post" enctype="multipart/form-data" class="formulario">
+            {% csrf_token %}
+            {% for campo in form %}
+              <div class="campo{% if campo.errors %} campo--erro{% endif %}">
+                <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                {{ campo }}
+                {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
+                {% for erro in campo.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+              </div>
+            {% endfor %}
+            <button type="submit" class="botao botao--primario botao--largo">Salvar alterações</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -19,6 +19,10 @@ from .models import Usuario
 
 
 def _destino_pos_login(usuario):
+    if usuario.is_superuser or usuario.tipo_perfil == "ADMIN_DEV":
+        # Admin DEV (KS TEC) sempre cai no Painel Institucional, nunca na
+        # home pública — é quem configura a identidade visual da instância.
+        return "painel_institucional"
     if usuario.tipo_perfil == "PACIENTE":
         # cadastro_paciente decide sozinho: cadastro completo → painel;
         # incompleto → retoma o wizard de onde parou (seção 3.5).

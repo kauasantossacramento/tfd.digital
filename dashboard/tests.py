@@ -106,7 +106,7 @@ class PainelPacienteTests(TestCase):
 
     def test_kpi_sem_viagens_mostra_estado_vazio(self):
         resposta = self.client.get("/painel/")
-        self.assertContains(resposta, "Nenhum TFD confirmado no momento")
+        self.assertContains(resposta, "Nenhum TFD confirmado para você neste momento.")
         self.assertContains(resposta, ">0<")  # 0 viagens realizadas
 
     def test_kpi_proxima_viagem_futura_aparece(self):

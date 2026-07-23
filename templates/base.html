@@ -31,9 +31,16 @@
       <a class="header__marca" href="{% url 'home' %}">
         {% if config.brasao %}
           <img class="header__brasao" src="{{ config.brasao.url }}" alt="Brasão de {{ config.nome_municipio }}">
+          <span class="header__divisor" aria-hidden="true">|</span>
         {% endif %}
-        <span>
-          <span class="header__nome-programa">{{ config.nome_programa }}</span>
+        <span class="header__marca-sistema">
+          <svg class="header__logo-sistema" viewBox="0 0 168 32" role="img" aria-label="{{ config.nome_programa }}">
+            <path d="M16 2c-6.6 0-12 5.2-12 11.6C4 22 16 30 16 30s12-8 12-16.4C28 7.2 22.6 2 16 2z"
+                  fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M16 8.5v10M11 13.5h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <text x="38" y="15" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="15" fill="currentColor">TFD</text>
+            <text x="38" y="27" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="12" fill="currentColor" opacity="0.75">Digital</text>
+          </svg>
           <span class="header__nome-municipio">{{ config.nome_municipio }}</span>
         </span>
       </a>
@@ -45,7 +52,6 @@
         <a href="{% url 'home' %}#ajuda">Ajuda</a>
       </nav>
       <div class="header__acoes">
-        {% include "components/botao_instalar_app.html" with variante="discreto" %}
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'sair' %}">{% csrf_token %}
             <button type="submit" class="botao botao--contorno">Sair</button>

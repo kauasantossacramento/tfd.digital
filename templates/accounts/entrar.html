@@ -3,7 +3,7 @@
 {% block titulo %}Entrar — {{ config.nome_programa }}{% endblock %}
 
 {% block conteudo %}
-  <section class="secao">
+  <section class="secao{% if config.banner_capa %} secao-com-fundo{% endif %}"{% if config.banner_capa %} style="background-image: linear-gradient(135deg, color-mix(in srgb, var(--cor-primaria) 90%, transparent) 0%, color-mix(in srgb, var(--cor-primaria-escura) 94%, transparent) 100%), url('{{ config.banner_capa.url }}');"{% endif %}>
     <div class="container" style="max-width:460px">
       <div class="cartao cartao--entrada">
         <div class="cartao__cabecalho">

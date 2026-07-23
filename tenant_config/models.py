@@ -19,7 +19,15 @@ class ConfiguracaoInstitucional(models.Model):
     )
     logo = models.ImageField("Logo da gestão", upload_to="institucional/", blank=True, null=True)
     brasao = models.ImageField("Brasão da prefeitura", upload_to="institucional/", blank=True, null=True)
-    banner_capa = models.ImageField("Banner da home", upload_to="institucional/", blank=True, null=True)
+    banner_capa = models.ImageField(
+        "Banner da home", upload_to="institucional/", blank=True, null=True,
+        help_text="Foto de fundo do topo da home e das telas de login/cadastro. Opcional.",
+    )
+    titulo_capa = models.CharField(
+        "Título da capa (home)", max_length=200,
+        default="Tratamento Fora de Domicílio sem sair de casa",
+        help_text="Título grande exibido no topo da home. Editável pela Secretaria (Gestor) e pela KS TEC.",
+    )
     cor_primaria = models.CharField("Cor primária (hex)", max_length=7, default="#0B5E3D")
     cor_secundaria = models.CharField("Cor secundária (hex)", max_length=7, default="#1877F2")
     telefone_secretaria = models.CharField("Telefone da secretaria", max_length=20, blank=True)

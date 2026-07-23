@@ -17,13 +17,39 @@ class UnidadeReferencia(models.Model):
         return f"{self.nome} — {self.cidade}"
 
 
+class Veiculo(models.Model):
+    """Veículo cadastrado da frota usada para as viagens de TFD.
+
+    Permite organizar "quem vai em qual carro, em que dia" — várias
+    `Viagem` (uma por paciente) compartilhando o mesmo veículo e data
+    formam, na prática, a lista de passageiros daquela corrida.
+    """
+
+    placa = models.CharField("Placa", max_length=10, unique=True)
+    modelo = models.CharField("Modelo", max_length=100, blank=True)
+    capacidade = models.PositiveSmallIntegerField(
+        "Capacidade (nº de passageiros)", default=4)
+    motorista_padrao = models.CharField("Motorista padrão", max_length=150, blank=True)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Veículo"
+        verbose_name_plural = "Veículos"
+        ordering = ("placa",)
+
+    def __str__(self):
+        return f"{self.placa} — {self.modelo}" if self.modelo else self.placa
+
+
 class Viagem(models.Model):
     """Agendamento de viagem de uma solicitação aprovada (seção 2.3).
 
     Model trazido para agora (antes da Fase 6 completa) só para viabilizar
     os KPIs do painel do paciente ("viagens feitas", "próximo TFD
-    confirmado"); a tela de agendamento da Secretaria continua sendo
-    entregue na Fase 6.
+    confirmado") e, nesta rodada, a organização de passageiros por veículo
+    pedida pela Secretaria; a tela completa de agendamento (criar a viagem
+    pela primeira vez, associando-a a uma solicitação aprovada) continua
+    sendo entregue na Fase 6 — por ora isso é feito pelo Django Admin.
     """
 
     class StatusViagem(models.TextChoices):
@@ -37,7 +63,8 @@ class Viagem(models.Model):
     data_viagem = models.DateField("Data da viagem")
     horario_saida = models.TimeField("Horário de saída")
     local_embarque = models.CharField("Local de embarque", max_length=255)
-    veiculo = models.CharField("Veículo", max_length=100, blank=True)
+    veiculo = models.ForeignKey(
+        Veiculo, on_delete=models.SET_NULL, null=True, blank=True, related_name="viagens")
     motorista_nome = models.CharField("Nome do motorista", max_length=150, blank=True)
     status_viagem = models.CharField(
         max_length=10, choices=StatusViagem.choices, default=StatusViagem.AGENDADA)

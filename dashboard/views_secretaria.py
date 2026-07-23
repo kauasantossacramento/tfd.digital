@@ -1,14 +1,21 @@
+import datetime
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView
 
+from agenda.models import Veiculo, Viagem
+from agenda.relatorio import gerar_manifesto_pdf
 from auditoria.models import LogAcesso
 from core.mixins import RoleRequiredMixin
 from solicitacoes import services
 from solicitacoes.models import DocumentoAnexo, Especialidade, SolicitacaoTFD
+from tenant_config.models import ConfiguracaoInstitucional
 
 PERFIS_SECRETARIA = ("ATENDENTE", "AUDITOR", "GESTOR", "ADMIN_DEV")
 PERFIS_DECISAO = ("AUDITOR", "GESTOR")  # únicos que aprovam/negam (seção 5)
@@ -161,3 +168,94 @@ class ValidarDocumentoView(RoleRequiredMixin, View):
             documento.motivo_rejeicao = motivo
         documento.save()
         return redirect("secretaria_analise", pk=documento.solicitacao_id)
+
+
+class ViagensPorVeiculoView(RoleRequiredMixin, View):
+    """"Quem vai em qual veículo": escolhe veículo + data e vê a lista de
+    passageiros, com botão de emitir o manifesto em PDF."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_viagens_veiculo.html"
+
+    def get(self, request):
+        veiculo_id = request.GET.get("veiculo")
+        data_str = request.GET.get("data")
+        data_viagem = self._parse_data(data_str) or timezone.localdate()
+
+        viagens = []
+        veiculo = None
+        if veiculo_id:
+            veiculo = get_object_or_404(Veiculo, pk=veiculo_id)
+            viagens = (
+                Viagem.objects.filter(veiculo=veiculo, data_viagem=data_viagem)
+                .select_related("solicitacao__paciente")
+                .order_by("horario_saida")
+            )
+
+        return render(request, self.template_name, {
+            "veiculos": Veiculo.objects.filter(ativo=True),
+            "veiculo_selecionado": veiculo,
+            "data_viagem": data_viagem,
+            "viagens": viagens,
+        })
+
+    @staticmethod
+    def _parse_data(valor):
+        if not valor:
+            return None
+        try:
+            return datetime.date.fromisoformat(valor)
+        except ValueError:
+            return None
+
+
+class RelatorioManifestoPDFView(RoleRequiredMixin, View):
+    """Gera o PDF do manifesto de passageiros de um veículo numa data."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+
+    def get(self, request, veiculo_id):
+        veiculo = get_object_or_404(Veiculo, pk=veiculo_id)
+        data_viagem = ViagensPorVeiculoView._parse_data(request.GET.get("data")) or timezone.localdate()
+        viagens = (
+            Viagem.objects.filter(veiculo=veiculo, data_viagem=data_viagem)
+            .select_related("solicitacao__paciente")
+            .order_by("horario_saida")
+        )
+        pdf_bytes = gerar_manifesto_pdf(veiculo, data_viagem, viagens, ConfiguracaoInstitucional.obter())
+        resposta = HttpResponse(pdf_bytes, content_type="application/pdf")
+        nome_arquivo = f"manifesto-{veiculo.placa}-{data_viagem:%Y-%m-%d}.pdf"
+        resposta["Content-Disposition"] = f'inline; filename="{nome_arquivo}"'
+        return resposta
+
+
+class HistoricoViagensView(RoleRequiredMixin, ListView):
+    """Histórico de viagens (passadas ou de qualquer status), filtrável
+    por veículo ou paciente."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+    template_name = "dashboard/secretaria_historico_viagens.html"
+    context_object_name = "viagens"
+    paginate_by = 30
+
+    def get_queryset(self):
+        viagens = (
+            Viagem.objects.select_related("solicitacao__paciente", "veiculo")
+            .order_by("-data_viagem", "-horario_saida")
+        )
+        veiculo_id = self.request.GET.get("veiculo")
+        if veiculo_id:
+            viagens = viagens.filter(veiculo_id=veiculo_id)
+        paciente_nome = self.request.GET.get("paciente")
+        if paciente_nome:
+            viagens = viagens.filter(solicitacao__paciente__nome_completo__icontains=paciente_nome)
+        return viagens
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update({
+            "veiculos": Veiculo.objects.all(),
+            "filtro_veiculo": self.request.GET.get("veiculo", ""),
+            "filtro_paciente": self.request.GET.get("paciente", ""),
+        })
+        return contexto

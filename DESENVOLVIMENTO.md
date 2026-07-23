@@ -169,4 +169,90 @@ Diário exigido pelo manual ("documento vivo"): decisões técnicas e desvios po
 
 - 13 novos testes (total 87): CPF inválido pede redigitação, KPIs (vazio/com viagem futura/conta só REALIZADA), registro de dispositivo push (inclui reatribuição de token entre usuários), no-op do push sem credenciais, assistente sem IA configurada aciona atendente, "pedir atendente" direto, anônimo consegue usar o assistente, link do WhatsApp formatado corretamente.
 
+## Interlúdio 3 — Capa institucional, Painel Dev e Veículos/Viagens (22/07/2026)
+
+Rodada de ajustes a partir do plano `plano-ajustes-capa-secretaria.md`
+(escrito antes de executar, conforme pedido do cliente).
+
+**1. Botão "Acessar minha conta":** volta a apontar para `/entrar/` (login
+tradicional) em vez do fluxo unificado `/comecar/` — esse card é para quem
+já sabe que tem conta; `/comecar/` continua sendo a porta de entrada para
+quem talvez ainda não tenha.
+
+**2. Capa institucional editável:** `ConfiguracaoInstitucional` ganhou
+`titulo_capa` (o H1 da home, antes fixo no template). `banner_capa`
+(existia desde a Fase 0, mas nunca era usado) passa a ser renderizado como
+foto de fundo — na home (hero, com overlay gradiente na cor institucional
+para manter contraste) e nas telas `entrar.html`/`comecar.html` (classe
+`.secao-com-fundo`). Sem banner configurado, nada muda visualmente.
+
+**3. Painel do Desenvolvedor (`/painel-dev/`, adiantado da Fase 8):**
+`tenant_config.PainelInstitucionalView` edita `ConfiguracaoInstitucional`.
+Admin DEV/superuser editam tudo; **Gestor edita só o conjunto "capa"**
+(banner, título, texto de ajuda) — desvio pontual da RBAC da seção 5 do
+manual (lá, só Admin DEV mexe em identidade visual), decidido pelo
+cliente e reforçado no formulário: o Gestor nem recebe os outros campos
+no `ModelForm` (não é só ocultar no template — um POST forçando
+`nome_municipio` não tem efeito, porque o campo não existe no form).
+Toda alteração é auditada em `LogAcesso`. `_destino_pos_login` agora manda
+todo `is_superuser`/`ADMIN_DEV` direto para esse painel — nunca cai na
+home pública.
+
+**4. Aviso de rascunho salvo:** virou um banner de verdade (retângulo
+arredondado, fundo e borda na cor de sucesso, ícone de check) em vez de
+texto solto.
+
+**5. Logo do sistema no header:** o texto `{{ config.nome_programa }}`
+foi substituído por um logotipo próprio do produto (ícone + "TFD Digital"),
+**inline no HTML** (não `<img src="...">`) — importante porque
+`currentColor` só é herdado da página quando o SVG está inline; um `<img>`
+apontando para um arquivo `.svg` externo carrega o SVG no seu próprio
+contexto e ignora o CSS da página, então a marca não seria tingida pela
+cor institucional. É um placeholder limpo (seção 3.13 do manual planeja
+uma peça de marca definitiva depois — só trocar o arquivo/markup).
+
+**6. Espaçamento + divisor no header:** brasão do município e logo do
+sistema agora têm mais respiro entre si, com um "|" separando os dois.
+
+**7. Botão "Instalar" removido do header global:** já existe em destaque
+na home e discretamente no painel do paciente — duplicar no header de
+toda página era redundante.
+
+**8. Texto do KPI "próximo TFD":** removido o "—" solto; texto do estado
+vazio agora é "Nenhum TFD confirmado para você neste momento."
+
+**9. Secretaria — veículos, alocação de passageiros, PDF e histórico:**
+- Model `Veiculo` novo (`agenda`): placa, modelo, capacidade, motorista
+  padrão, ativo.
+- `Viagem.veiculo` deixou de ser texto livre e virou `ForeignKey(Veiculo)`
+  — é essa mudança que permite agrupar várias `Viagem` (uma por paciente)
+  sob o mesmo veículo e data, sem precisar de um modelo novo de "corrida":
+  a própria combinação veículo+data já identifica quem vai em qual carro.
+- **Tela "Viagens por veículo"** (`/secretaria/viagens-por-veiculo/`):
+  escolhe veículo + data, vê a lista de passageiros (nome, protocolo,
+  telefone, se precisa acompanhante).
+- **Manifesto em PDF** (dependência nova: `reportlab` — escolhido em vez
+  de `weasyprint` por não depender de bibliotecas nativas do sistema,
+  mais simples de instalar em servidor de prefeitura pequena): botão na
+  mesma tela gera o PDF com veículo, placa, motorista, data e a lista de
+  passageiros.
+- **Histórico de viagens** (`/secretaria/historico-viagens/`): lista
+  filtrável por veículo ou nome do paciente.
+- **Fora do escopo desta rodada (fica para a Fase 6 completa):** a tela de
+  "agendar uma viagem pela primeira vez" (associar solicitação aprovada a
+  veículo/data) continua sendo feita pelo Django Admin por ora — é
+  suficiente para operar o que foi pedido aqui (organizar quem já está
+  alocado), mas o fluxo de auto-atendimento do atendente é Fase 6.
+
+**Desvio técnico registrado:** cadastro de veículos em si (placa, modelo,
+capacidade) também fica no Django Admin nesta rodada — não foi pedida uma
+tela própria de CRUD de veículos, só a organização de passageiros por
+veículo já cadastrado.
+
+- 20 novos testes (total 100): CPF válido/GESTOR restrito ao form
+  reduzido mesmo forçando POST, redirecionamento de superuser, viagens
+  filtradas por veículo/data, geração real do PDF (verifica assinatura
+  `%PDF` no conteúdo), histórico filtrado por veículo e por nome de
+  paciente, RBAC de paciente bloqueado nas telas novas.
+
 ## Próxima fase: Fase 6 — Agendamento e Notificações

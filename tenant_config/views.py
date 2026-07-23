@@ -1,6 +1,13 @@
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
+from django.shortcuts import redirect, render
 from django.views import View
 
+from auditoria.models import LogAcesso
+
+from .forms import ConfiguracaoInstitucionalForm
 from .models import ConfiguracaoInstitucional
 
 
@@ -32,3 +39,43 @@ class ManifestView(View):
             ],
         }
         return JsonResponse(manifest, content_type="application/manifest+json")
+
+
+class PainelInstitucionalView(LoginRequiredMixin, View):
+    """Painel do Desenvolvedor (Fase 8 do manual, adiantado a pedido do
+    cliente): edita `ConfiguracaoInstitucional` sem tocar em código.
+
+    - Admin DEV / superuser: edita tudo (identidade visual completa).
+    - Gestor: edita só o conjunto "capa" da home (banner, título, texto de
+      ajuda) — extensão pontual da RBAC da seção 5, decidida pelo cliente.
+    """
+
+    template_name = "tenant_config/painel_institucional.html"
+
+    def _somente_capa(self, usuario):
+        if usuario.is_superuser or usuario.tipo_perfil == "ADMIN_DEV":
+            return False
+        if usuario.tipo_perfil == "GESTOR":
+            return True
+        raise PermissionDenied
+
+    def get(self, request):
+        somente_capa = self._somente_capa(request.user)
+        config = ConfiguracaoInstitucional.obter()
+        form = ConfiguracaoInstitucionalForm(instance=config, somente_capa=somente_capa)
+        return render(request, self.template_name, {"form": form, "somente_capa": somente_capa})
+
+    def post(self, request):
+        somente_capa = self._somente_capa(request.user)
+        config = ConfiguracaoInstitucional.obter()
+        form = ConfiguracaoInstitucionalForm(
+            request.POST, request.FILES, instance=config, somente_capa=somente_capa)
+        if form.is_valid():
+            form.save()
+            LogAcesso.objects.create(
+                usuario=request.user, recurso="CONFIGURACAO_INSTITUCIONAL",
+                detalhe=f"Campos alterados: {', '.join(form.changed_data)}",
+            )
+            messages.success(request, "Alterações salvas.")
+            return redirect("painel_institucional")
+        return render(request, self.template_name, {"form": form, "somente_capa": somente_capa})

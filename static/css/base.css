@@ -103,16 +103,26 @@ a { color: var(--cor-secundaria); }
 .header__marca {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 1.1rem;
   text-decoration: none;
   color: var(--cor-texto);
 }
 .header__brasao { height: 40px; width: auto; }
-.header__nome-programa {
-  font-weight: 800;
-  font-size: 1.15rem;
+.header__divisor {
+  font-size: 1.4rem;
+  font-weight: 300;
+  color: #D8DCE0;
+  line-height: 1;
+}
+.header__marca-sistema {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.header__logo-sistema {
+  height: 28px;
+  width: auto;
   color: var(--cor-primaria);
-  white-space: nowrap;
 }
 .header__nome-municipio {
   font-size: 0.85rem;
@@ -362,6 +372,11 @@ a { color: var(--cor-secundaria); }
 .js-sem-reveal .reveal { opacity: 1; transform: none; }
 
 .secao { padding: 2.5rem 0; }
+.secao-com-fundo {
+  background-size: cover;
+  background-position: center;
+  padding: 3.5rem 0;
+}
 .secao__titulo {
   text-align: center;
   font-size: 1.5rem;
@@ -727,11 +742,21 @@ a { color: var(--cor-secundaria); }
 .stepper__nome { font-size: 0.75rem; text-align: center; }
 @media (min-width: 480px) { .stepper__nome { font-size: 0.85rem; } }
 .stepper__rascunho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   text-align: center;
   color: var(--cor-sucesso);
-  font-size: 0.9rem;
+  background: color-mix(in srgb, var(--cor-sucesso) 10%, white);
+  border: 1px solid color-mix(in srgb, var(--cor-sucesso) 25%, white);
+  border-radius: var(--raio-borda);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
   margin: 0.75rem 0 0;
 }
+.stepper__rascunho svg { flex-shrink: 0; }
 
 /* Entrada animada do cartão de cada etapa do wizard (troca de página) */
 .cartao--entrada {

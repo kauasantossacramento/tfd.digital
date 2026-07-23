@@ -1,8 +1,13 @@
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.utils import timezone
 
 from core.validators import validar_cns, validar_cpf
 from .models import ConfiguracaoInstitucional
+
+Usuario = get_user_model()
+SENHA = "Forte!Segura123"
 
 
 class ConfiguracaoInstitucionalTests(TestCase):
@@ -42,6 +47,76 @@ class ConfiguracaoInstitucionalTests(TestCase):
         resposta = self.client.get("/sw.js")
         self.assertEqual(resposta["Content-Type"], "application/javascript")
         self.assertContains(resposta, "VERSAO_CACHE")
+
+
+def criar_usuario(username, perfil="PACIENTE", superuser=False):
+    metodo = Usuario.objects.create_superuser if superuser else Usuario.objects.create_user
+    return metodo(
+        username=username, password=SENHA, tipo_perfil=perfil,
+        aceite_termos_lgpd_em=timezone.now(),
+    )
+
+
+class PainelInstitucionalTests(TestCase):
+    def test_superuser_e_redirecionado_ao_painel_apos_login(self):
+        criar_usuario("dev", superuser=True)
+        resposta = self.client.post("/entrar/", {"username": "dev", "password": SENHA})
+        self.assertRedirects(resposta, "/painel-dev/")
+
+    def test_admin_dev_edita_tudo(self):
+        criar_usuario("admindev", perfil="ADMIN_DEV")
+        self.client.login(username="admindev", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertContains(resposta, "Nome do município"[:8])  # label do campo completo
+        resposta = self.client.post("/painel-dev/", {
+            "nome_municipio": "Nova Cidade", "nome_programa": "TFD Digital",
+            "cor_primaria": "#123456", "cor_secundaria": "#654321",
+            "distancia_minima_km": 50, "titulo_capa": "Título Novo",
+            "texto_ajuda_home": "Texto novo",
+        })
+        self.assertRedirects(resposta, "/painel-dev/")
+        config = ConfiguracaoInstitucional.obter()
+        self.assertEqual(config.nome_municipio, "Nova Cidade")
+        self.assertEqual(config.titulo_capa, "Título Novo")
+
+    def test_gestor_edita_somente_capa(self):
+        criar_usuario("gestor1", perfil="GESTOR")
+        self.client.login(username="gestor1", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertNotContains(resposta, 'name="nome_municipio"')
+        self.assertContains(resposta, 'name="titulo_capa"')
+
+        resposta = self.client.post("/painel-dev/", {
+            "titulo_capa": "Novo título pelo Gestor", "texto_ajuda_home": "Ajuda",
+        })
+        self.assertRedirects(resposta, "/painel-dev/")
+        config = ConfiguracaoInstitucional.obter()
+        self.assertEqual(config.titulo_capa, "Novo título pelo Gestor")
+        # não conseguiria mudar nome_municipio mesmo tentando via POST bruto
+        self.assertNotEqual(config.nome_municipio, "Tentativa Indevida")
+
+    def test_gestor_nao_altera_campos_fora_do_form_mesmo_forcando_post(self):
+        criar_usuario("gestor2", perfil="GESTOR")
+        self.client.login(username="gestor2", password=SENHA)
+        antes = ConfiguracaoInstitucional.obter().nome_municipio
+        self.client.post("/painel-dev/", {
+            "titulo_capa": "Ok", "texto_ajuda_home": "Ok",
+            "nome_municipio": "Tentativa Indevida",
+        })
+        config = ConfiguracaoInstitucional.obter()
+        self.assertEqual(config.nome_municipio, antes)
+
+    def test_paciente_nao_acessa_painel(self):
+        criar_usuario("paciente1", perfil="PACIENTE")
+        self.client.login(username="paciente1", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_atendente_nao_acessa_painel(self):
+        criar_usuario("atendente1", perfil="ATENDENTE")
+        self.client.login(username="atendente1", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertEqual(resposta.status_code, 403)
 
 
 class ValidadoresTests(TestCase):

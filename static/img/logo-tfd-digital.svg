@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 32" fill="none" role="img" aria-label="TFD Digital">
+  <!-- Símbolo: pino de destino com cruz de saúde (deslocamento + cuidado em saúde, seção 3.13) -->
+  <g>
+    <path d="M16 2c-6.6 0-12 5.2-12 11.6C4 22 16 30 16 30s12-8 12-16.4C28 7.2 22.6 2 16 2z"
+          fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M16 8.5v10M11 13.5h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="38" y="15" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="15" fill="currentColor">TFD</text>
+  <text x="38" y="27" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="12" fill="currentColor" opacity="0.75">Digital</text>
+</svg>

@@ -15,6 +15,7 @@ urlpatterns = [
     path("", include("solicitacoes.urls")),
     path("", include("notificacoes.urls")),
     path("", include("ia_assistente.urls")),
+    path("", include("tenant_config.urls")),
     path("manifest.json", ManifestView.as_view(), name="pwa_manifest"),
     path("sw.js", ServiceWorkerView.as_view(), name="service_worker"),
     path("firebase-messaging-sw.js", ServiceWorkerView.as_view(
