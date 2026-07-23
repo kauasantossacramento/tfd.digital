@@ -1138,6 +1138,30 @@ a { color: var(--cor-secundaria); }
 .kpi-tile--link:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
 .kpi-tile__valor { font-size: 1.9rem; font-weight: 800; color: var(--cor-primaria); line-height: 1; }
 .kpi-tile__rotulo { color: var(--cor-texto-suave); font-size: 0.85rem; margin-top: 0.4rem; }
+.kpi-tile__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria);
+  margin-bottom: 0.6rem;
+}
+.kpi-tile__icone--atencao { background: color-mix(in srgb, var(--cor-atencao) 18%, white); color: #7A5700; }
+
+.painel-secao-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 2rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #E6E6E6;
+}
+.painel-secao-titulo:first-of-type { margin-top: 1.5rem; }
 
 .kpi-tile--viagem {
   display: flex;

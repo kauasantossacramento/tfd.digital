@@ -486,6 +486,50 @@ técnica). O canal já existe no enum `Notificacao.Canal` e a arquitetura
   numa segunda chamada no mesmo dia), viagem cancelada não recebe
   lembrete.
 
+## Correção — botão Voltar do wizard de viagem (23/07/2026)
+
+Reportado pelo cliente logo após a correção anterior: o botão "Voltar"
+do wizard de Nova Viagem também tinha ficado bloqueado. Causa: a correção
+da validação por etapa (`avancar()`) tinha sido usada nos botões
+"Voltar" também — então uma etapa incompleta (ex.: motorista "novo" sem
+nome ainda) impedia até voltar para a etapa anterior. Separado em dois
+métodos: `voltar()` nunca valida a etapa atual, só troca de etapa;
+`avancar()` continua validando antes de progredir. Cada botão usa o
+método certo.
+
+- 1 novo teste de regressão (total 144): garante que nenhum botão
+  "Voltar" está ligado a `avancar()`.
+
+## Interlúdio 6 — Painel da Secretaria mais profissional + widget de Relatórios (23/07/2026)
+
+Reportado pelo cliente: "o painel da secretaria ainda está muito
+amador". Melhorias:
+
+- **Widgets organizados por seção** ("Solicitações", "Frota e Viagens",
+  "Gestão") em vez de uma grade única sem hierarquia — mais fácil de
+  escanear visualmente.
+- **Ícones distintos por widget**: antes vários widgets diferentes
+  reaproveitavam o mesmo ícone (`icon-viagem` para Calendário, Séries E
+  Veículos ao mesmo tempo). Adicionados três ícones novos ao sprite
+  (`icon-calendario`, `icon-rota`, `icon-relatorio`), no mesmo estilo
+  outline-duotone dos já existentes.
+- **KPIs com ícone** — cada KPI ganhou um selo circular com ícone,
+  reforçando o significado sem precisar ler o rótulo primeiro.
+- **Widget "Relatórios"** (pedido explícito, "a partir de um modal"):
+  abre um modal com dois tipos de relatório em PDF — viagens programadas
+  ou solicitações de TFD — filtrado por período (padrão: mês corrente).
+  Reaproveita o mesmo padrão reportlab do manifesto de viagem
+  (`agenda/relatorio.py::gerar_manifesto_pdf`); novo
+  `gerar_relatorio_viagens_periodo` no mesmo módulo e
+  `solicitacoes/relatorio.py::gerar_relatorio_solicitacoes_periodo` (novo
+  arquivo, mesmo padrão). Datas inválidas ou invertidas na URL nunca
+  derrubam a tela — caem no padrão (mês corrente) ou são trocadas de
+  ordem automaticamente.
+
+- 6 novos testes (total 150): PDF de viagens gerado, PDF de solicitações
+  gerado, datas invertidas não quebram, datas inválidas caem no padrão,
+  paciente não acessa o relatório (RBAC), widget aparece no dashboard.
+
 ## Próxima fase: Fase 7 — Assistente de IA e Acessibilidade por Voz
 
 O widget de chat (`assistente_flutuante.html`) e o endpoint Gemini já

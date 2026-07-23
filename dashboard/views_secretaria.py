@@ -80,6 +80,8 @@ class SecretariaDashboardView(RoleRequiredMixin, View):
             "kpi_viagens_mes": kpi_viagens_mes,
             "pode_editar_capa": pode_editar_capa,
             "form_capa": form_capa,
+            "hoje": hoje,
+            "primeiro_dia_mes": inicio_mes,
         })
 
 
@@ -626,6 +628,37 @@ class RelatorioManifestoPDFView(RoleRequiredMixin, View):
         pdf_bytes = gerar_manifesto_pdf(viagem, ConfiguracaoInstitucional.obter())
         resposta = HttpResponse(pdf_bytes, content_type="application/pdf")
         nome_arquivo = f"manifesto-{viagem.veiculo.placa}-{viagem.data:%Y-%m-%d}.pdf"
+        resposta["Content-Disposition"] = f'inline; filename="{nome_arquivo}"'
+        return resposta
+
+
+class RelatorioSecretariaView(RoleRequiredMixin, View):
+    """Widget "Relatórios" do painel — gera um PDF gerencial por período,
+    escolhido no modal (viagens ou solicitações). Datas fora do padrão
+    ISO ou fora de ordem caem no padrão (mês corrente), nunca erro 500."""
+
+    perfis_permitidos = PERFIS_SECRETARIA
+
+    def get(self, request):
+        hoje = timezone.localdate()
+        primeiro_dia_mes = hoje.replace(day=1)
+        data_inicio = _parse_data(request.GET.get("inicio")) or primeiro_dia_mes
+        data_fim = _parse_data(request.GET.get("fim")) or hoje
+        if data_fim < data_inicio:
+            data_inicio, data_fim = data_fim, data_inicio
+
+        config = ConfiguracaoInstitucional.obter()
+        tipo = request.GET.get("tipo")
+        if tipo == "solicitacoes":
+            from solicitacoes.relatorio import gerar_relatorio_solicitacoes_periodo
+            pdf_bytes = gerar_relatorio_solicitacoes_periodo(data_inicio, data_fim, config)
+            nome_arquivo = f"relatorio-solicitacoes-{data_inicio:%Y-%m-%d}-a-{data_fim:%Y-%m-%d}.pdf"
+        else:
+            from agenda.relatorio import gerar_relatorio_viagens_periodo
+            pdf_bytes = gerar_relatorio_viagens_periodo(data_inicio, data_fim, config)
+            nome_arquivo = f"relatorio-viagens-{data_inicio:%Y-%m-%d}-a-{data_fim:%Y-%m-%d}.pdf"
+
+        resposta = HttpResponse(pdf_bytes, content_type="application/pdf")
         resposta["Content-Disposition"] = f'inline; filename="{nome_arquivo}"'
         return resposta
 

@@ -180,3 +180,38 @@ class CriarViagemInlineTests(TestCase):
         self.assertContains(resposta, "novoVeiculoPlaca: 'PRE1A23'")
         self.assertContains(resposta, 'value="Van"')
         self.assertFalse(ViagemProgramada.objects.exists())
+
+
+class RelatorioSecretariaViewTests(TestCase):
+    def setUp(self):
+        self.atendente = criar_perfil("atendente_rel", "ATENDENTE")
+        self.client.login(username="atendente_rel", password=SENHA)
+
+    def test_relatorio_viagens_gera_pdf(self):
+        resposta = self.client.get("/secretaria/relatorios.pdf")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta["Content-Type"], "application/pdf")
+
+    def test_relatorio_solicitacoes_gera_pdf(self):
+        resposta = self.client.get("/secretaria/relatorios.pdf?tipo=solicitacoes")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta["Content-Type"], "application/pdf")
+
+    def test_datas_invertidas_nao_quebram(self):
+        resposta = self.client.get(
+            "/secretaria/relatorios.pdf?inicio=2026-01-31&fim=2026-01-01")
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_datas_invalidas_caem_no_padrao_sem_quebrar(self):
+        resposta = self.client.get("/secretaria/relatorios.pdf?inicio=lixo&fim=tambem-lixo")
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_paciente_nao_acessa_relatorio(self):
+        criar_perfil("paciente_rel", "PACIENTE")
+        self.client.login(username="paciente_rel", password=SENHA)
+        self.assertEqual(self.client.get("/secretaria/relatorios.pdf").status_code, 403)
+
+    def test_widget_relatorios_aparece_no_dashboard(self):
+        resposta = self.client.get("/secretaria/")
+        self.assertContains(resposta, "Relatórios")
+        self.assertContains(resposta, "/secretaria/relatorios.pdf")
