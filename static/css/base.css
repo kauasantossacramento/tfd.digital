@@ -248,6 +248,23 @@ a { color: var(--cor-secundaria); }
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
+.hero__titulo--digitando::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-left: 2px;
+  background: currentColor;
+  vertical-align: -0.1em;
+  animation: hero-cursor-piscar 0.9s step-end infinite;
+}
+@keyframes hero-cursor-piscar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__titulo--digitando::after { animation: none; }
+}
 .hero p {
   margin: 0 auto 1.75rem;
   max-width: 640px;

@@ -153,7 +153,6 @@ a { color: var(--azul-marca); }
 .cabecalho__linha {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1.5rem;
   height: 76px;
 }
@@ -162,24 +161,69 @@ a { color: var(--azul-marca); }
   align-items: center;
   gap: 0.85rem;
   text-decoration: none;
+  flex-shrink: 0;
 }
-.cabecalho__marca img { height: 30px; width: auto; display: block; }
-.cabecalho__divisor { width: 1px; height: 24px; background: var(--borda); }
+.cabecalho__marca img {
+  height: 30px; width: auto; display: block;
+  /* Logo da KS TEC é um traço azul escuro sobre fundo transparente — em
+     tema escuro isso perde contraste contra o header escuro, então vira
+     branco via filtro (brightness 0 + invert = silhueta branca). */
+  transition: filter var(--duracao) var(--curva);
+}
+@media (prefers-color-scheme: dark) { .cabecalho__marca img, .rodape__marca img { filter: brightness(0) invert(1); } }
+:root[data-theme="dark"] .cabecalho__marca img,
+:root[data-theme="dark"] .rodape__marca img { filter: brightness(0) invert(1); }
+:root[data-theme="light"] .cabecalho__marca img,
+:root[data-theme="light"] .rodape__marca img { filter: none; }
+.cabecalho__divisor {
+  width: 1px;
+  height: 28px;
+  background: color-mix(in srgb, var(--tinta) 22%, transparent);
+  flex-shrink: 0;
+}
 .cabecalho__produto {
   font-family: var(--fonte-titulo);
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--tinta);
+  white-space: nowrap;
 }
-.cabecalho__nav { display: flex; align-items: center; gap: 1.85rem; }
+.cabecalho__nav {
+  display: flex;
+  align-items: center;
+  gap: 1.85rem;
+  margin-left: 3rem;
+}
 .cabecalho__nav a {
   color: var(--tinta-suave);
   text-decoration: none;
   font-size: 0.95rem;
+  white-space: nowrap;
   transition: color var(--duracao) var(--curva);
 }
 .cabecalho__nav a:hover { color: var(--azul-marca); }
-.cabecalho__acoes { display: flex; align-items: center; gap: 0.9rem; }
+.cabecalho__acoes { display: flex; align-items: center; gap: 0.9rem; margin-left: auto; flex-shrink: 0; }
+
+.cabecalho__toggle-tema {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border: 1px solid var(--borda); border-radius: 999px;
+  background: transparent; color: var(--tinta); cursor: pointer;
+  flex-shrink: 0;
+}
+.cabecalho__toggle-tema:hover { border-color: var(--azul-marca); color: var(--azul-marca); }
+.cabecalho__toggle-tema .icone-lua { display: none; }
+/* Mostra o ícone do estado ATUAL (sol quando já está claro, lua quando já
+   está escuro) — clicar leva para o outro. Reage tanto à preferência do
+   sistema quanto à escolha manual (data-theme, com prioridade). */
+@media (prefers-color-scheme: dark) {
+  .cabecalho__toggle-tema .icone-sol { display: none; }
+  .cabecalho__toggle-tema .icone-lua { display: inline-flex; }
+}
+:root[data-theme="dark"] .cabecalho__toggle-tema .icone-sol { display: none; }
+:root[data-theme="dark"] .cabecalho__toggle-tema .icone-lua { display: inline-flex; }
+:root[data-theme="light"] .cabecalho__toggle-tema .icone-sol { display: inline-flex; }
+:root[data-theme="light"] .cabecalho__toggle-tema .icone-lua { display: none; }
 .cabecalho__toggle-nav {
   display: none;
   align-items: center; justify-content: center;
@@ -250,15 +294,40 @@ a { color: var(--azul-marca); }
 .hero__selo { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; color: var(--tinta-suave); }
 .hero__selo svg { color: var(--verde-saude); flex-shrink: 0; }
 
+/* Moldura de "janela de navegador" em volta do mockup — deixa explícito
+   que aquilo é uma prévia do sistema rodando, não um elemento decorativo
+   solto. */
 .hero__visual {
   position: relative;
-  aspect-ratio: 4 / 5;
   border-radius: var(--raio);
-  background: linear-gradient(160deg, var(--azul-profundo) 0%, #16205C 60%, var(--azul-marca) 130%);
   box-shadow: var(--sombra-3);
   overflow: hidden;
+  border: 1px solid var(--borda);
 }
-.hero__visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
+.hero__janela-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  background: var(--fundo-painel);
+  border-bottom: 1px solid var(--borda);
+}
+.hero__janela-pontos { display: inline-flex; gap: 0.35rem; flex-shrink: 0; }
+.hero__janela-pontos i {
+  display: block; width: 9px; height: 9px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tinta) 22%, transparent);
+}
+.hero__janela-titulo {
+  font-family: var(--fonte-dado);
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+}
+.hero__janela-corpo {
+  position: relative;
+  aspect-ratio: 4 / 3.1;
+  background: linear-gradient(160deg, var(--azul-profundo) 0%, #16205C 60%, var(--azul-marca) 130%);
+}
+.hero__janela-corpo canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
 .hero__cartao {
   position: absolute;
   left: 1.4rem; right: 1.4rem; bottom: 1.4rem;
@@ -277,14 +346,6 @@ a { color: var(--azul-marca); }
 .hero__cartao-linha:last-child { margin-bottom: 0; }
 .hero__cartao-rotulo { font-size: 0.8rem; color: var(--tinta-suave); }
 .hero__cartao-valor { font-family: var(--fonte-dado); font-weight: 700; font-variant-numeric: tabular-nums; }
-.hero__badge-topo {
-  position: absolute; top: 1.4rem; left: 1.4rem;
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  background: var(--amarelo-sinal); color: #241900;
-  font-family: var(--fonte-dado); font-size: 0.72rem; font-weight: 700;
-  letter-spacing: 0.04em; text-transform: uppercase;
-  padding: 0.35rem 0.7rem; border-radius: 999px;
-}
 
 /* --------------------------------------------------------------------------
    Seções gerais

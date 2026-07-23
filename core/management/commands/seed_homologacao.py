@@ -91,7 +91,7 @@ class Command(BaseCommand):
         config.nome_municipio = "Valença (Homologação)"
         config.telefone_secretaria = "(75) 3641-2233"
         config.endereco_secretaria = "Praça Municipal, 100 — Centro"
-        config.titulo_capa = "Tratamento Fora de Domicílio sem sair de casa"
+        config.titulo_capa = "Seu tratamento fora da cidade, sem complicação nenhuma."
         config.save()
 
     def _criar_servidores(self):

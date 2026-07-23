@@ -24,6 +24,10 @@
       <a href="#contato">Contato</a>
     </nav>
     <div class="cabecalho__acoes">
+      <button type="button" class="cabecalho__toggle-tema" id="botao-tema" aria-label="Alternar entre tema claro e escuro" title="Alternar tema claro/escuro">
+        <svg class="icone-sol" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        <svg class="icone-lua" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+      </button>
       <a class="botao botao--contorno botao--pequeno cabecalho__acao-desktop" href="#contato">Falar com a KS TEC</a>
       <!-- TODO (KS TEC): inserir o link real do ambiente de demonstração no href abaixo -->
       <a class="botao botao--primario botao--pequeno" href="#" data-demo-link>Ver demonstração</a>
@@ -69,20 +73,25 @@
       </div>
 
       <div class="hero__visual reveal" style="transition-delay:120ms">
-        <canvas id="tela-rede" aria-hidden="true"></canvas>
-        <span class="hero__badge-topo">Painel da Secretaria</span>
-        <div class="hero__cartao">
-          <div class="hero__cartao-linha">
-            <span class="hero__cartao-rotulo">Viagens programadas este mês</span>
-            <span class="hero__cartao-valor numero">24</span>
-          </div>
-          <div class="hero__cartao-linha">
-            <span class="hero__cartao-rotulo">Solicitações pendentes de análise</span>
-            <span class="hero__cartao-valor numero">7</span>
-          </div>
-          <div class="hero__cartao-linha">
-            <span class="hero__cartao-rotulo">Cidadãos cadastrados</span>
-            <span class="hero__cartao-valor numero">312</span>
+        <div class="hero__janela-barra">
+          <span class="hero__janela-pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="hero__janela-titulo">Painel da Secretaria — TFD.Digital</span>
+        </div>
+        <div class="hero__janela-corpo">
+          <canvas id="tela-rede" aria-hidden="true"></canvas>
+          <div class="hero__cartao">
+            <div class="hero__cartao-linha">
+              <span class="hero__cartao-rotulo">Viagens programadas este mês</span>
+              <span class="hero__cartao-valor numero">24</span>
+            </div>
+            <div class="hero__cartao-linha">
+              <span class="hero__cartao-rotulo">Solicitações pendentes de análise</span>
+              <span class="hero__cartao-valor numero">7</span>
+            </div>
+            <div class="hero__cartao-linha">
+              <span class="hero__cartao-rotulo">Cidadãos cadastrados</span>
+              <span class="hero__cartao-valor numero">312</span>
+            </div>
           </div>
         </div>
       </div>

@@ -44,6 +44,14 @@ class ConfiguracaoInstitucionalTests(TestCase):
         self.assertContains(resposta, "ks-tec-logo.png")  # assinatura no rodapé
         self.assertContains(resposta, "62.501.281/0001-13")
 
+    def test_titulo_da_capa_tem_animacao_de_digitacao(self):
+        """Feedback do cliente: título da capa deveria soar mais próximo
+        do cidadão e ter uma animação de texto — o hook do JS
+        (data-titulo-animado) precisa estar no H1 renderizado."""
+        resposta = self.client.get("/")
+        self.assertContains(resposta, "data-titulo-animado")
+        self.assertContains(resposta, "js/capa_animacao.js")
+
     def test_sw_servido_na_raiz_como_javascript(self):
         resposta = self.client.get("/sw.js")
         self.assertEqual(resposta["Content-Type"], "application/javascript")

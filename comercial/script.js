@@ -6,6 +6,25 @@
 
   var prefereMenosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------------- Tema claro/escuro manual ---------------- */
+  var botaoTema = document.getElementById("botao-tema");
+  var CHAVE_TEMA = "tfd-comercial-tema";
+  var temaSalvo = null;
+  try { temaSalvo = window.localStorage.getItem(CHAVE_TEMA); } catch (e) { /* localStorage indisponível — segue sem persistir */ }
+  if (temaSalvo === "dark" || temaSalvo === "light") {
+    document.documentElement.setAttribute("data-theme", temaSalvo);
+  }
+  if (botaoTema) {
+    botaoTema.addEventListener("click", function () {
+      var atual = document.documentElement.getAttribute("data-theme");
+      var prefereEscuroDoSistema = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var estaEscuroAgora = atual ? atual === "dark" : prefereEscuroDoSistema;
+      var novo = estaEscuroAgora ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", novo);
+      try { window.localStorage.setItem(CHAVE_TEMA, novo); } catch (e) { /* sem persistência, tudo bem */ }
+    });
+  }
+
   /* ---------------- Menu móvel ---------------- */
   var botaoMenu = document.getElementById("botao-menu");
   var menuMovel = document.getElementById("menu-movel");

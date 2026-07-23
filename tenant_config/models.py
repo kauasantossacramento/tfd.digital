@@ -29,7 +29,7 @@ class ConfiguracaoInstitucional(models.Model):
     )
     titulo_capa = models.CharField(
         "Título da capa (home)", max_length=200,
-        default="Tratamento Fora de Domicílio sem sair de casa",
+        default="Seu tratamento fora da cidade, sem complicação nenhuma.",
         help_text="Título grande exibido no topo da home. Editável pela Secretaria (Gestor) e pela KS TEC.",
     )
     cor_primaria = models.CharField("Cor primária (hex)", max_length=7, default="#0B5E3D")
