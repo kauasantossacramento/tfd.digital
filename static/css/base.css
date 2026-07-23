@@ -861,46 +861,29 @@ a { color: var(--cor-secundaria); }
 .onboarding-bloco { padding-top: 0.25rem; }
 .onboarding-link-secundario { text-align: center; margin-bottom: 0; }
 
-/* Ilustração animada de atendimento, no topo do cartão do fluxo "Começar" */
+/* Ilustração animada de um atendente, dentro do cabeçalho do cartão do
+   fluxo "Começar" (ao lado do título, mesmo fundo verde institucional) */
+.comecar__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 .comecar__ilustracao {
-  max-width: 220px;
-  margin: 0 auto 0.5rem;
-  color: var(--cor-texto-suave);
+  width: 56px;
+  flex-shrink: 0;
 }
 .comecar__ilustracao svg { display: block; width: 100%; height: auto; }
 .comecar__ilustracao-atendente {
+  transform-origin: 32px 64px;
   animation: comecar-respirar 2.6s ease-in-out infinite;
 }
 @keyframes comecar-respirar {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-.comecar__ilustracao-ondas {
-  animation: comecar-ondas 1.6s ease-in-out infinite;
-}
-@keyframes comecar-ondas {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.85; }
-}
-.comecar__ilustracao-balao {
-  animation: comecar-flutuar 3s ease-in-out infinite;
-}
-@keyframes comecar-flutuar {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-.comecar__ilustracao-ponto {
-  animation: comecar-piscar 1.4s ease-in-out infinite;
-}
-@keyframes comecar-piscar {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.03); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .comecar__ilustracao-atendente,
-  .comecar__ilustracao-ondas,
-  .comecar__ilustracao-balao,
-  .comecar__ilustracao-ponto { animation: none; }
+  .comecar__ilustracao-atendente { animation: none; }
 }
 
 /* --------------------------------------------------------------------------

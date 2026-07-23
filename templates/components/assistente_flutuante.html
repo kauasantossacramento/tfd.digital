@@ -37,7 +37,9 @@ responder, ou a qualquer momento que o cidadão preferir.
       <input type="text" x-model="pergunta" placeholder="Digite ou fale sua dúvida..." aria-label="Sua pergunta" autocomplete="off">
       <button type="button" class="botao botao--contorno assistente-painel__microfone" x-show="microfoneSuportado"
               :class="ouvindo ? 'assistente-painel__microfone--ativo' : ''"
-              @click="iniciarEscuta()" :disabled="ouvindo" aria-label="Falar sua pergunta">
+              @mousedown="pressionarMicrofone()" @mouseup="soltarMicrofone()" @mouseleave="soltarMicrofone()"
+              @touchstart.prevent="pressionarMicrofone()" @touchend.prevent="soltarMicrofone()"
+              aria-label="Segure para gravar ou toque para começar/parar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="9" y="2" width="6" height="12" rx="3"/>
           <path d="M5 10a7 7 0 0 0 14 0"/>

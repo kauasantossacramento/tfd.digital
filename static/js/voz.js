@@ -19,6 +19,15 @@
   var SUPORTADO = "speechSynthesis" in window;
   var CHAVE_MODO_ATIVO = "tfd-voz-ativa";
 
+  if (SUPORTADO) {
+    // Chrome carrega a lista de vozes de forma assíncrona — chamar uma vez
+    // cedo "esquenta" a lista para as chamadas de falar() já saírem certas.
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", function () {
+      window.speechSynthesis.getVoices();
+    });
+  }
+
   function elementoVisivel(el) {
     return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
   }
@@ -39,11 +48,26 @@
     return conteudo.innerText.replace(/\s+/g, " ").trim();
   }
 
+  function vozPortuguesaPreferida() {
+    var vozes = window.speechSynthesis.getVoices() || [];
+    return (
+      vozes.find(function (v) { return v.lang === "pt-BR"; }) ||
+      vozes.find(function (v) { return v.lang && v.lang.indexOf("pt") === 0; }) ||
+      null
+    );
+  }
+
   function falar(texto) {
     if (!SUPORTADO || !texto) return;
     window.speechSynthesis.cancel();
     var fala = new SpeechSynthesisUtterance(texto);
     fala.lang = "pt-BR";
+    fala.rate = 1.15;
+    // sem uma voz pt-BR explícita, alguns navegadores caem para uma voz em
+    // outro idioma "lendo" o texto foneticamente errado (acentos somem,
+    // leitura fica embaralhada) — escolher a voz certa corrige isso.
+    var voz = vozPortuguesaPreferida();
+    if (voz) fala.voice = voz;
     window.speechSynthesis.speak(fala);
   }
   window.TFD_falar = falar;
@@ -62,6 +86,7 @@
   function modoAtivo() {
     return localStorage.getItem(CHAVE_MODO_ATIVO) === "1";
   }
+  window.TFD_vozModoAtivo = modoAtivo;
 
   function atualizarBotao(botao, ativo) {
     botao.setAttribute("aria-pressed", ativo ? "true" : "false");
