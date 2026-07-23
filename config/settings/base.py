@@ -29,6 +29,12 @@ ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 FIELD_ENCRYPTION_KEY = env(
     "FIELD_ENCRYPTION_KEY", default="tB0zWukVncdh9f9p75etihhb9xwWfWmX_44nCqr1mEs=")
 
+# Versão do build (Fase 11) — o pipeline de CI/CD passa o SHA do commit
+# como build-arg do Docker; sem isso (dev local), cai em "dev". Usado só
+# para versionar o cache do Service Worker (sw.js) — cada deploy troca o
+# nome do cache, forçando o navegador a buscar os assets novos.
+APP_VERSION = env("APP_VERSION", default="dev")
+
 # ---------------------------------------------------------------------------
 # Apps
 # ---------------------------------------------------------------------------
@@ -39,6 +45,12 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+]
+
+THIRD_PARTY_APPS = [
+    # Métricas para o Prometheus/Grafana central da KS TEC (Fase 11) — expõe
+    # /metrics, com latência, contagem de requisições e saúde de conexões.
+    "django_prometheus",
 ]
 
 PROJECT_APPS = [
@@ -55,9 +67,12 @@ PROJECT_APPS = [
     "dashboard",
 ]
 
-INSTALLED_APPS = DJANGO_APPS + PROJECT_APPS
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PROJECT_APPS
 
 MIDDLEWARE = [
+    # django-prometheus exige estar primeiro (before) e último (after) na
+    # lista, para medir a requisição inteira, com toda a stack no meio.
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -67,6 +82,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.AceiteLGPDMiddleware",
+    "django_prometheus.middleware.PrometheusAfterMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

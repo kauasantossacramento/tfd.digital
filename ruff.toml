@@ -1,0 +1,12 @@
+# Lint mínimo para o pipeline de CI (Fase 11) — pega os erros que
+# realmente importam (bugs prováveis, imports quebrados) sem forçar um
+# estilo de formatação numa base de código já grande.
+line-length = 110
+exclude = ["migrations"]
+
+[lint]
+select = ["E9", "F"]  # erros de sintaxe + pyflakes (imports não usados, nomes indefinidos etc.)
+ignore = ["F401"]  # import não usado — comum em __init__.py de apps Django, não é bug
+
+[lint.per-file-ignores]
+"*/migrations/*.py" = ["F401", "E501"]

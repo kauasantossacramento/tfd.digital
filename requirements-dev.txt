@@ -1,0 +1,3 @@
+# Dependências só de desenvolvimento/CI — nunca instaladas na imagem de produção.
+-r requirements.txt
+ruff~=0.8

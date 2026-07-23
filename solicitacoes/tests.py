@@ -187,7 +187,7 @@ class WizardSolicitacaoTests(TestCase):
 
     def test_paciente_nao_acessa_solicitacao_de_outro(self):
         solicitacao = self._rascunho()
-        outro = criar_paciente(cpf="15350946056")
+        criar_paciente(cpf="15350946056")
         self.client.login(username="15350946056", password="Forte!Segura123")
         resposta = self.client.get(f"/solicitacao/{solicitacao.pk}/etapa/1/")
         self.assertEqual(resposta.status_code, 404)

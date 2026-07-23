@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.views.generic import TemplateView
 
 
@@ -19,3 +20,8 @@ class ServiceWorkerView(TemplateView):
 
     template_name = "sw.js"
     content_type = "application/javascript"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["versao_cache"] = settings.APP_VERSION
+        return contexto

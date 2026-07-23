@@ -1,5 +1,6 @@
 # TFD.Digital — ambiente local de desenvolvimento (Fase 0)
-# O compose de produção (com Nginx, Celery beat, etc.) chega na Fase 11.
+# O compose de produção (com Nginx, imagem publicada pelo CI/CD etc.) é
+# o docker-compose.prod.yml, na Fase 11.
 services:
   db:
     image: postgres:16

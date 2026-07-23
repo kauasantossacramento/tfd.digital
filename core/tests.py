@@ -71,3 +71,12 @@ class ExpiracaoDeSessaoTests(TestCase):
     def test_tempo_de_expiracao_e_configuravel(self):
         self.assertIsInstance(settings.SESSION_COOKIE_AGE, int)
         self.assertGreater(settings.SESSION_COOKIE_AGE, 0)
+
+
+class ObservabilidadeTests(TestCase):
+    """Fase 11: métricas para o Prometheus/Grafana central da KS TEC."""
+
+    def test_endpoint_de_metricas_responde(self):
+        resposta = self.client.get("/metrics")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn(b"django_http_requests", resposta.content)

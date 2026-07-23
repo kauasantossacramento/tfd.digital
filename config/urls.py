@@ -8,6 +8,10 @@ from tenant_config.views import ManifestView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Scraped pelo Prometheus central da KS TEC (Fase 11) — latência,
+    # contagem de requisições, códigos de status. Nunca exposto ao público
+    # em produção (bloqueado no Nginx, ver nginx/tfd.conf).
+    path("", include("django_prometheus.urls")),
     path("", HomeView.as_view(), name="home"),
     path("", include("accounts.urls")),
     path("", include("dashboard.urls")),

@@ -712,12 +712,59 @@ registrado em `INSTALLED_APPS` mas sem nenhum model) ganhou:
   RBAC do painel de saúde (só Admin DEV), link do painel só aparece
   para Admin DEV.
 
-## Próxima fase: Fase 11 — DevOps: Docker, CI/CD e Observabilidade
+## Fase 11 — DevOps: Docker, CI/CD e Observabilidade (23/07/2026)
 
-Entregáveis: `docker-compose.yml` de produção (app, PostgreSQL, Redis,
-Celery worker, Celery beat, Nginx — o de desenvolvimento já existe desde
-a Fase 0, precisa de uma versão de produção separada), pipeline GitHub
-Actions (lint → testes → build da imagem → push), playbook Ansible para
-atualizar múltiplos servidores municipais de uma vez, integração
-Sentry/Grafana, e versionamento do `sw.js` no pipeline para o PWA
-instalado receber a versão nova automaticamente após deploy.
+**`docker-compose.prod.yml`** (novo — o `docker-compose.yml` original
+continua sendo só o de desenvolvimento, agora com o comentário
+apontando pro certo): app (Gunicorn), PostgreSQL, Redis, Celery worker,
+Celery beat e Nginx (`nginx/tfd.conf` — termina TLS, serve `/media/`
+direto do disco, bloqueia `/metrics` da rede pública). Imagem publicada
+pelo CI, nunca buildada no servidor de produção.
+
+**Pipeline GitHub Actions** (`.github/workflows/ci-cd.yml`): lint (ruff,
+`ruff.toml` novo — regras mínimas: erros de sintaxe + pyflakes, sem
+forçar reformatação de uma base de código já grande) → testes (Postgres
++ Redis de serviço, mesma suíte completa) → build da imagem Docker →
+push para o GHCR, marcada com o SHA do commit e `latest`. Só a branch
+`main` publica imagem; PRs só rodam lint+testes.
+
+**Playbook Ansible** (`ansible/deploy.yml` + `inventory.example.yml`):
+atualiza N servidores municipais numa execução só — cada um roda sua
+própria instância isolada (Single-Tenant Físico). Falha de checagem de
+saúde num servidor é reportada, mas não trava a atualização dos outros.
+
+**Sentry** (`config/settings/prod.py`): sem `SENTRY_DSN`, é um no-op
+documentado — nada é enviado. `release` usa `APP_VERSION` (o SHA do
+commit) para saber exatamente qual deploy causou cada erro.
+`send_default_pii=False` — nunca envia CPF/CNS/dado de saúde ao Sentry.
+
+**Prometheus** (`django-prometheus`): `/metrics` exposto e bloqueado da
+rede pública no Nginx (só a rede interna do Docker acessa). Cobre
+requisições/latência/status HTTP — métricas em nível de query do banco
+ficaram de fora por ora (exigiria trocar o `ENGINE` do `DATABASES`
+dinamicamente entre SQLite/Postgres, risco desnecessário para o ganho
+marginal frente ao que a Grafana já recebe via requisição).
+
+**Versionamento do `sw.js`**: `VERSAO_CACHE` deixou de ser fixo
+(`"tfd-v1"`) e passou a vir de `settings.APP_VERSION` — o Dockerfile
+aceita `APP_VERSION` como build-arg (o CI passa o SHA do commit), então
+cada deploy troca o nome do cache do Service Worker sozinho, e quem já
+tem o PWA instalado recebe a versão nova na próxima abertura, sem
+precisar desinstalar/reinstalar.
+
+**Lint pego pelo ruff antes mesmo de rodar os testes:** um `override_settings`
+usado sem import em `tenant_config/tests.py` (teria quebrado o teste na
+hora de rodar) e duas variáveis de teste atribuídas e nunca usadas —
+corrigidos.
+
+- 2 novos testes (total 190): cache do Service Worker muda de nome
+  quando `APP_VERSION` muda, endpoint `/metrics` responde.
+
+## Próxima fase: Fase 12 — Testes, QA e Acessibilidade
+
+Entregáveis: cobertura ≥80% no módulo `solicitacoes` (núcleo do
+negócio — já parece próximo disso dado o volume de testes da máquina de
+estados, mas precisa medir com `coverage.py` para confirmar), auditoria
+de acessibilidade (contraste WCAG AA, `aria-label`, navegação 100% por
+teclado) em todas as telas do paciente, testes de carga básicos no
+upload de documentos.

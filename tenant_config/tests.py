@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from auditoria.models import LogAcesso
@@ -48,6 +48,14 @@ class ConfiguracaoInstitucionalTests(TestCase):
         resposta = self.client.get("/sw.js")
         self.assertEqual(resposta["Content-Type"], "application/javascript")
         self.assertContains(resposta, "VERSAO_CACHE")
+
+    @override_settings(APP_VERSION="abc1234")
+    def test_sw_versao_de_cache_muda_com_o_deploy(self):
+        """Fase 11: o pipeline de CI/CD passa o SHA do commit como
+        APP_VERSION a cada build — o cache do PWA precisa mudar de nome
+        sozinho para o navegador buscar os assets novos."""
+        resposta = self.client.get("/sw.js")
+        self.assertContains(resposta, "tfd-abc1234")
 
     def test_botao_ouvir_pagina_some_com_assistente_de_voz_desabilitado(self):
         config = ConfiguracaoInstitucional.obter()

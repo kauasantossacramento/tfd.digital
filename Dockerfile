@@ -1,8 +1,14 @@
 FROM python:3.12-slim
 
+# Injetado pelo pipeline de CI/CD (Fase 11) com o SHA do commit — vira
+# settings.APP_VERSION, usado só para versionar o cache do Service Worker
+# (sw.js) a cada deploy, e como `release` no Sentry.
+ARG APP_VERSION=dev
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DJANGO_SETTINGS_MODULE=config.settings.prod
+    DJANGO_SETTINGS_MODULE=config.settings.prod \
+    APP_VERSION=${APP_VERSION}
 
 WORKDIR /app
 

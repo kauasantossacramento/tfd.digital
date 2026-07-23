@@ -117,7 +117,7 @@ class ComecarViewTests(TestCase):
         self.assertContains(resposta, "CPF inválido")
 
     def test_usuario_ja_autenticado_pula_direto(self):
-        usuario = Usuario.objects.create_user(
+        Usuario.objects.create_user(
             username=CPF_EXISTENTE, cpf=CPF_EXISTENTE, password=SENHA,
             tipo_perfil="PACIENTE", aceite_termos_lgpd_em=timezone.now(),
         )

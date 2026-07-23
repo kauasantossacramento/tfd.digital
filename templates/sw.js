@@ -1,9 +1,12 @@
 {% load static %}/* TFD.Digital — Service Worker (seção 3.12 do manual)
  * Cache de assets estáticos + fallback offline claro. Não finge funcionar
  * 100% offline: dados vivos sempre vêm do servidor.
- * A versão do cache muda a cada deploy (estratégia definida na Fase 11).
+ * A versão do cache vem de settings.APP_VERSION (Fase 11) — o pipeline
+ * de CI/CD passa o SHA do commit como build-arg do Docker a cada deploy,
+ * então o nome do cache muda sozinho e o navegador busca os assets
+ * novos na próxima abertura, sem precisar desinstalar/reinstalar o PWA.
  */
-const VERSAO_CACHE = "tfd-v1";
+const VERSAO_CACHE = "tfd-{{ versao_cache }}";
 const ASSETS_ESTATICOS = [
   "{% static 'css/design-tokens.css' %}",
   "{% static 'css/base.css' %}",

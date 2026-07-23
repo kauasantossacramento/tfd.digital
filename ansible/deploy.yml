@@ -1,0 +1,48 @@
+---
+# TFD.Digital — playbook de deploy (Fase 11).
+#
+# Atualiza N servidores municipais de uma vez só, cada um rodando sua
+# própria instância isolada (Single-Tenant Físico) — um único comando:
+#
+#   ansible-playbook -i ansible/inventory.yml ansible/deploy.yml \
+#     -e "app_version=<sha-do-commit-ou-tag>"
+#
+# Requer que docker-compose.prod.yml, nginx/tfd.conf e o .env de cada
+# município já existam em {{ caminho_projeto }} no servidor (provisionados
+# uma única vez, manualmente ou por um playbook de setup separado).
+
+- name: Atualizar TFD.Digital em todos os municípios
+  hosts: all
+  become: true
+  vars:
+    app_version: "{{ app_version | default('latest') }}"
+
+  tasks:
+    - name: Atualizar a variável APP_VERSION no .env do servidor
+      ansible.builtin.lineinfile:
+        path: "{{ caminho_projeto }}/.env"
+        regexp: "^APP_VERSION="
+        line: "APP_VERSION={{ app_version }}"
+        create: true
+
+    - name: Baixar a imagem nova (pull explícito, sem depender do `up` fazer isso)
+      community.docker.docker_compose_v2_pull:
+        project_src: "{{ caminho_projeto }}"
+        files: [docker-compose.prod.yml]
+
+    - name: Subir os serviços com a imagem nova (migrations rodam no entrypoint do app)
+      community.docker.docker_compose_v2:
+        project_src: "{{ caminho_projeto }}"
+        files: [docker-compose.prod.yml]
+        state: present
+        recreate: always
+
+    - name: Aguardar o app responder antes de seguir para o próximo servidor
+      ansible.builtin.uri:
+        url: "https://localhost/sw.js"
+        validate_certs: false
+        status_code: 200
+      register: verificacao_saude
+      until: verificacao_saude.status == 200
+      retries: 12
+      delay: 5

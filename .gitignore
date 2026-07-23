@@ -22,3 +22,6 @@ Thumbs.db
 
 # Celery
 celerybeat-schedule*
+
+# TLS (Fase 11) — certificados reais nunca vão pro repositório
+nginx/certs/*.pem
