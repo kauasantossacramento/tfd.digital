@@ -587,12 +587,30 @@ ver seção "Correção — botão do assistente de chat não abria" acima
   esta página" aparece/some conforme o toggle; `data-instrucao-voz`
   presente na etapa 1 de cada wizard e na tela de pendência.
 
-## Próxima fase: Fase 8 — Customização White-Label (Admin DEV)
+## Fase 8 — Customização White-Label (Admin DEV) (23/07/2026)
 
-Boa parte já foi entregue em interlúdios anteriores: Painel Dev restrito
-a `ADMIN_DEV`/superuser editando toda a `ConfiguracaoInstitucional`
-(cores, logos, banner, textos, distância mínima), auditado implicitamente
-pela sessão do usuário. O que falta validar/entregar: preview em tempo
-real das mudanças antes de publicar, e confirmar que a alteração fica
-auditada em `auditoria.LogAcesso` (hoje o log cobre leitura de
-laudo/exames — precisa cobrir também as edições do Painel Dev).
+Boa parte já tinha sido entregue em interlúdios anteriores: Painel Dev
+restrito a `ADMIN_DEV`/superuser editando toda a `ConfiguracaoInstitucional`
+(cores, logos, banner, textos, distância mínima), e o `PainelInstitucionalView.post`
+**já** gravava um `LogAcesso` a cada alteração (`recurso="CONFIGURACAO_INSTITUCIONAL"`,
+`detalhe` com os campos alterados) — só não tinha teste cobrindo isso;
+adicionado agora.
+
+**Preview em tempo real** (`static/js/preview_institucional.js`, novo):
+cores aplicadas direto nas variáveis CSS da própria página (`--tenant-cor-primaria`/
+`--tenant-cor-secundaria`) assim que o Admin DEV mexe no seletor — o
+efeito é visto de verdade antes de salvar, no mesmo tema usado pelo
+sistema inteiro. Logo/brasão/banner ganham uma miniatura assim que o
+arquivo é escolhido (`URL.createObjectURL`), sem enviar nada ao servidor
+até o formulário ser de fato submetido.
+
+- 2 novos testes (total 162): script de preview presente na página,
+  edição gera `LogAcesso` com os campos alterados no detalhe.
+
+## Próxima fase: Fase 9 — Segurança, LGPD e Auditoria
+
+Entregáveis: criptografia de campos sensíveis (CPF, CNS, RG), `LogAcesso`
+cobrindo leitura de laudo/exames por perfis internos (parcialmente já
+existe desde a Fase 5 — verificar cobertura completa), rotina de
+exportação/anonimização de dados de um paciente (LGPD), expiração de
+sessão por inatividade configurável.

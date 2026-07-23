@@ -34,3 +34,7 @@
     </div>
   </section>
 {% endblock %}
+
+{% block js_extra %}
+  {% load static %}<script src="{% static 'js/preview_institucional.js' %}" defer></script>
+{% endblock %}

@@ -699,6 +699,16 @@ a { color: var(--cor-secundaria); }
 .formulario small { color: var(--cor-texto-suave); display: block; margin-top: 0.25rem; }
 .campo--erro input { border-color: var(--cor-erro); }
 .campo__erro { color: var(--cor-erro); font-size: 0.9rem; display: block; margin-top: 0.25rem; }
+.preview-institucional__imagem {
+  display: block;
+  max-width: 160px;
+  max-height: 90px;
+  object-fit: contain;
+  margin-top: 0.5rem;
+  border: 1px solid #DDD;
+  border-radius: 8px;
+  padding: 0.25rem;
+}
 .botao--largo { width: 100%; margin-bottom: 1rem; }
 
 .alerta {

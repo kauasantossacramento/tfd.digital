@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
+from auditoria.models import LogAcesso
 from core.validators import validar_cns, validar_cpf
 from .models import ConfiguracaoInstitucional
 
@@ -113,6 +114,27 @@ class PainelInstitucionalTests(TestCase):
         config = ConfiguracaoInstitucional.obter()
         self.assertEqual(config.nome_municipio, "Nova Cidade")
         self.assertEqual(config.titulo_capa, "Título Novo")
+
+    def test_painel_dev_inclui_preview_em_tempo_real(self):
+        """Fase 8: trocar cor/logo mostra o efeito antes de salvar."""
+        criar_usuario("admindev_preview", perfil="ADMIN_DEV")
+        self.client.login(username="admindev_preview", password=SENHA)
+        resposta = self.client.get("/painel-dev/")
+        self.assertContains(resposta, "js/preview_institucional.js")
+
+    def test_edicao_do_painel_gera_log_de_auditoria(self):
+        """Fase 8: alteração no Painel Dev fica auditada (quem, o quê, quando)."""
+        usuario = criar_usuario("admindev_audit", perfil="ADMIN_DEV")
+        self.client.login(username="admindev_audit", password=SENHA)
+        self.client.post("/painel-dev/", {
+            "nome_municipio": "Cidade Auditada", "nome_programa": "TFD Digital",
+            "cor_primaria": "#111111", "cor_secundaria": "#222222",
+            "distancia_minima_km": 50, "titulo_capa": "Título",
+            "texto_ajuda_home": "Ajuda", "modo_assistente_voz": "LITERAL",
+        })
+        log = LogAcesso.objects.filter(
+            usuario=usuario, recurso="CONFIGURACAO_INSTITUCIONAL").latest("criado_em")
+        self.assertIn("nome_municipio", log.detalhe)
 
     def test_gestor_edita_somente_capa(self):
         criar_usuario("gestor1", perfil="GESTOR")
