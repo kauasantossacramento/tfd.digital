@@ -131,6 +131,21 @@ class CriarViagemInlineTests(TestCase):
         self.assertContains(resposta, "Informe a placa")
         self.assertFalse(ViagemProgramada.objects.exists())
 
+    def test_botoes_voltar_nunca_disparam_validacao_de_avanco(self):
+        """Regressão: 'Voltar' chamava avancar(), que bloqueava sair de uma
+        etapa incompleta — inclusive para trás. 'Voltar' deve sempre usar
+        voltar(), que nunca valida a etapa atual."""
+        resposta = self.client.get("/secretaria/viagens/nova/")
+        conteudo = resposta.content.decode()
+        self.assertNotIn('@click="avancar(1)">Voltar', conteudo)
+        self.assertNotIn('@click="avancar(2)">Voltar', conteudo)
+        self.assertNotIn('@click="avancar(3)">Voltar', conteudo)
+        self.assertNotIn('@click="avancar(4)">Voltar', conteudo)
+        self.assertIn('@click="voltar(1)">Voltar', conteudo)
+        self.assertIn('@click="voltar(2)">Voltar', conteudo)
+        self.assertIn('@click="voltar(3)">Voltar', conteudo)
+        self.assertIn('@click="voltar(4)">Voltar', conteudo)
+
     def test_placa_duplicada_nao_crasha_e_mostra_erro(self):
         Veiculo.objects.create(placa="DUP1A23", capacidade=4)
         amanha = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
