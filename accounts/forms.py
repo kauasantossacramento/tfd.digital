@@ -183,7 +183,9 @@ class OnboardingForm(forms.Form):
         if self.usuario_existente:
             return self.usuario_existente
 
-        from pacientes.models import Paciente  # import tardio: evita ciclo accounts↔pacientes
+        # imports tardios: evitam ciclo accounts↔pacientes/agenda
+        from agenda.services import vincular_passageiro_por_cpf
+        from pacientes.models import Paciente
 
         usuario = Usuario.objects.create_user(
             username=cpf, cpf=cpf,
@@ -191,8 +193,9 @@ class OnboardingForm(forms.Form):
             password=self.cleaned_data["senha"], tipo_perfil=Usuario.TipoPerfil.PACIENTE,
         )
         nome_completo = f"{self.cleaned_data['nome']} {self.cleaned_data['sobrenome']}".strip()
-        Paciente.objects.create(
+        paciente = Paciente.objects.create(
             usuario=usuario,
+            cpf=cpf,
             rascunho_wizard_step=2,
             rascunho_wizard_dados={
                 "nome_completo": nome_completo,
@@ -201,4 +204,7 @@ class OnboardingForm(forms.Form):
                 "nome_mae": self.cleaned_data["nome_mae"],
             },
         )
+        # Se a Secretaria já tinha reservado um assento manual para este
+        # CPF numa viagem, associa agora que a conta acabou de ser criada.
+        vincular_passageiro_por_cpf(cpf, paciente)
         return usuario

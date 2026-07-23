@@ -34,3 +34,12 @@ def indice(lista, posicao):
         return lista[posicao]
     except (IndexError, TypeError, KeyError):
         return ""
+
+
+@register.filter
+def obter(dicionario, chave):
+    """Acessa `dicionario[chave]` em templates (ex.: viagens de um dia no calendário)."""
+    try:
+        return dicionario.get(chave, [])
+    except (AttributeError, TypeError):
+        return []

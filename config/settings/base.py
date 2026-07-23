@@ -7,6 +7,7 @@ Tudo que varia por município vem do `.env` (infraestrutura/segredos) ou de
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -139,6 +140,17 @@ CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TASK_ALWAYS_EAGER = False
 CELERY_TIMEZONE = TIME_ZONE
+
+# Agendamento de tarefas periódicas (requer um processo `celery beat` à
+# parte — ver docker-compose.yml). Sem esse processo rodando, nada aqui
+# executa sozinho; use `python manage.py concluir_viagens_vencidas` para
+# testar/operar manualmente enquanto isso.
+CELERY_BEAT_SCHEDULE = {
+    "concluir-viagens-vencidas-diariamente": {
+        "task": "agenda.tasks.concluir_viagens_vencidas_task",
+        "schedule": crontab(hour=3, minute=0),
+    },
+}
 
 # ---------------------------------------------------------------------------
 # IA — Assistente (Fase 7). Chave jamais exposta ao frontend.

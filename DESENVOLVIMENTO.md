@@ -255,4 +255,87 @@ veículo já cadastrado.
   `%PDF` no conteúdo), histórico filtrado por veículo e por nome de
   paciente, RBAC de paciente bloqueado nas telas novas.
 
-## Próxima fase: Fase 6 — Agendamento e Notificações
+## Interlúdio 4 — Agendamento de viagens, motoristas e veículos (23/07/2026)
+
+Plano em `plano-agendamento-viagens.md`, escrito antes de executar. Traz
+para agora uma fatia real da Fase 6 (bem maior que os "adiantamentos"
+anteriores) — o cliente pediu explicitamente a tela de agendamento do
+atendente, então ela deixa de ser "fica para a Fase 6" e é entregue aqui.
+
+**Ajustes rápidos:**
+- Header: nome do município removido de baixo da logo do sistema (fica só brasão | logo).
+- `nome_programa` agora é `editable=False` no model — some do Painel do Desenvolvedor e vira só leitura no Django Admin. Continua fixo em "TFD Digital".
+- Novo campo `logo_sistema` (ImageField, só no formulário completo/Admin DEV): quando presente, o header usa essa imagem; na ausência, cai no SVG inline padrão (fallback).
+- `core/mixins.py::RoleRequiredMixin` ganhou bypass para `is_superuser` — Admin DEV acessa qualquer tela, inclusive as de perfis internos da Secretaria, sem exceção por view.
+
+**Reestruturação de modelagem (substitui o `Viagem` do Interlúdio 3):**
+o modelo anterior (1 viagem = 1 paciente) não atendia ao pedido real —
+agora é 1 viagem = N passageiros, com vagas contadas a partir da
+capacidade do veículo:
+- `Motorista` (novo): cadastro próprio, nunca fixo por veículo — o mesmo
+  motorista pode dirigir carros diferentes em viagens diferentes no
+  mesmo dia, exatamente como pedido.
+- `Veiculo`: perdeu o campo `motorista_padrao` (não fazia mais sentido).
+- `ViagemProgramada` (novo, substitui `Viagem`): veículo + motorista +
+  data/horário/local. `vagas_disponiveis` é sempre uma propriedade
+  calculada (`capacidade - passageiros.count()`), nunca um campo solto
+  que possa dessincronizar.
+- `PassageiroViagem` (novo): o assento em si. Vem de uma `SolicitacaoTFD`
+  aprovada (dispara `solicitacoes.services.agendar`, já existente desde a
+  Fase 3 — notifica o paciente) **ou** de um cadastro manual da
+  Secretaria (nome + CPF, para quem foi ao balcão pedir uma vaga sem
+  solicitação no sistema ainda).
+
+**Vínculo automático por CPF:** `agenda/services.py::vincular_passageiro_por_cpf`
+roda dentro de `OnboardingForm.identificar_ou_criar` (fluxo "Começar") —
+ao criar a conta, qualquer assento manual reservado para aquele CPF (e
+ainda sem conta vinculada) é associado na hora. Cadastro manual pela
+Secretaria também já verifica na hora se aquele CPF tem conta e vincula
+direto, sem esperar.
+
+**Telas novas (Secretaria):**
+- Cadastro de veículos e de motoristas (lista + formulário simples,
+  ativar/desativar).
+- Calendário mensal de viagens (`/secretaria/calendario/`) — grade
+  server-rendered, sem biblioteca JS de calendário (mantém a filosofia
+  leve do projeto), navegação mês anterior/próximo, atalho "+ Nova
+  viagem" em qualquer dia.
+- Criar viagem programada, detalhe (vagas ocupadas/totais, adicionar
+  passageiro de solicitação aprovada **ou** manual, remover passageiro
+  — libera a vaga na hora).
+- Manifesto em PDF reescrito para `ViagemProgramada` (lista todos os
+  passageiros, não mais 1 por PDF).
+
+**Conclusão automática (no dia seguinte à viagem):**
+`agenda/services.py::concluir_viagens_vencidas()` — toda viagem com data
+passada vira "Realizada", e as solicitações vinculadas que estavam
+"Agendado" recebem `solicitacoes.services.concluir(...)`. Exposta como
+comando de management (`python manage.py concluir_viagens_vencidas` —
+testável diretamente, é o que os testes automatizados exercitam) **e**
+como tarefa Celery Beat (`agenda/tasks.py` + `CELERY_BEAT_SCHEDULE` às
+3h da manhã, `docker-compose.yml` ganhou o serviço `celery-beat`) — essa
+segunda via é o mecanismo de produção, mas depende de um processo
+`celery beat` de verdade rodando, o que este ambiente de desenvolvimento
+sem Docker não tem.
+
+**Desvio técnico registrado:** a modelagem de "vagas" é sempre calculada,
+nunca armazenada — decisão deliberada para não correr risco de
+dessincronizar contagens (ex.: remover um passageiro sem atualizar um
+contador solto).
+
+- 21 novos testes (total 108): vagas calculadas corretamente, viagem fica
+  lotada no limite exato, bloqueio ao tentar adicionar sem vaga,
+  vinculação de paciente já existente na hora, vinculação retroativa ao
+  criar conta depois, RBAC das novas telas (paciente bloqueado, superuser
+  acessa), calendário mostra viagem do mês certo, manifesto PDF gerado
+  para viagem com múltiplos passageiros, conclusão automática vira
+  "Realizada" e conclui a solicitação vinculada, viagem futura não é
+  afetada.
+
+## Próxima fase: Fase 6 — Agendamento e Notificações (restante)
+
+O que falta da Fase 6 original depois deste Interlúdio: templates de
+notificação por e-mail/SMS/WhatsApp assíncronos via Celery (hoje só
+in-app + push), e o lembrete de viagem D-1 propriamente dito (a
+infraestrutura de Celery Beat já existe e pode ganhar uma segunda entrada
+no `CELERY_BEAT_SCHEDULE`).

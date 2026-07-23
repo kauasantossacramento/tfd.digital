@@ -42,7 +42,7 @@
           <svg width="32" height="32" aria-hidden="true"><use href="#icon-viagem"></use></svg>
           {% if proxima_viagem %}
             <div>
-              <p class="kpi-tile--viagem__data">{{ proxima_viagem.data_viagem|date:"d/m" }} às {{ proxima_viagem.horario_saida|time:"H:i" }}</p>
+              <p class="kpi-tile--viagem__data">{{ proxima_viagem.data|date:"d/m" }} às {{ proxima_viagem.horario_saida|time:"H:i" }}</p>
               <p class="kpi-tile--viagem__detalhe">Próximo TFD confirmado · {{ proxima_viagem.local_embarque }}</p>
             </div>
           {% else %}

@@ -8,14 +8,14 @@ import io
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet
 
 
-def gerar_manifesto_pdf(veiculo, data_viagem, viagens, config_institucional):
-    """Gera o PDF da lista de passageiros de um veículo numa data. Retorna
-    os bytes do arquivo, prontos para uma `HttpResponse`."""
+def gerar_manifesto_pdf(viagem_programada, config_institucional):
+    """Gera o PDF da lista de passageiros de uma `ViagemProgramada`.
+    Retorna os bytes do arquivo, prontos para uma `HttpResponse`."""
     buffer = io.BytesIO()
     documento = SimpleDocTemplate(
         buffer, pagesize=A4,
@@ -32,34 +32,36 @@ def gerar_manifesto_pdf(veiculo, data_viagem, viagens, config_institucional):
         estilos["Normal"]))
     elementos.append(Spacer(1, 0.5 * cm))
 
+    veiculo = viagem_programada.veiculo
     info_veiculo = (
         f"<b>Veículo:</b> {veiculo.placa}"
         + (f" — {veiculo.modelo}" if veiculo.modelo else "")
         + f" &nbsp;&nbsp; <b>Capacidade:</b> {veiculo.capacidade} passageiros<br/>"
-        + f"<b>Data:</b> {data_viagem:%d/%m/%Y}"
-        + (f" &nbsp;&nbsp; <b>Motorista:</b> {veiculo.motorista_padrao}" if veiculo.motorista_padrao else "")
+        + f"<b>Data:</b> {viagem_programada.data:%d/%m/%Y}"
+        + f" &nbsp;&nbsp; <b>Horário:</b> {viagem_programada.horario_saida:%H:%M}"
+        + f" &nbsp;&nbsp; <b>Motorista:</b> {viagem_programada.motorista.nome}<br/>"
+        + f"<b>Local de embarque:</b> {viagem_programada.local_embarque}"
     )
     elementos.append(Paragraph(info_veiculo, estilos["Normal"]))
     elementos.append(Spacer(1, 0.7 * cm))
 
-    cabecalho = ["Protocolo", "Paciente", "Telefone", "Cartão SUS", "Acompanhante", "Embarque"]
+    cabecalho = ["Passageiro", "CPF", "Telefone", "Protocolo", "Origem"]
     linhas = [cabecalho]
-    for viagem in viagens:
-        paciente = viagem.solicitacao.paciente
-        acompanhante = viagem.solicitacao.acompanhantes.first()
+    for passageiro in viagem_programada.passageiros.select_related(
+        "solicitacao__paciente", "paciente",
+    ):
         linhas.append([
-            viagem.solicitacao.protocolo,
-            paciente.nome_completo,
-            paciente.telefone_contato or "—",
-            paciente.cartao_sus or "—",
-            acompanhante.nome_completo if acompanhante else "Não",
-            f"{viagem.horario_saida:%H:%M} · {viagem.local_embarque}",
+            passageiro.nome_exibicao,
+            passageiro.cpf_exibicao or "—",
+            passageiro.telefone_exibicao or "—",
+            passageiro.solicitacao.protocolo if passageiro.solicitacao_id else "—",
+            "TFD" if passageiro.solicitacao_id else "Cadastro manual",
         ])
 
     if len(linhas) == 1:
-        linhas.append(["—", "Nenhum passageiro alocado nesta data.", "", "", "", ""])
+        linhas.append(["Nenhum passageiro alocado nesta viagem.", "", "", "", ""])
 
-    tabela = Table(linhas, repeatRows=1, colWidths=[2.4*cm, 4*cm, 2.6*cm, 2.8*cm, 3*cm, 4.2*cm])
+    tabela = Table(linhas, repeatRows=1, colWidths=[4.5*cm, 3*cm, 3*cm, 3*cm, 3.5*cm])
     tabela.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(config_institucional.cor_primaria)),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
@@ -70,8 +72,11 @@ def gerar_manifesto_pdf(veiculo, data_viagem, viagens, config_institucional):
     ]))
     elementos.append(tabela)
     elementos.append(Spacer(1, 1 * cm))
+    total_passageiros = viagem_programada.passageiros.count()
     elementos.append(Paragraph(
-        f"Total de passageiros: {len([l for l in linhas[1:] if l[0] != '—'])}", estilos["Normal"]))
+        f"Total de passageiros: {total_passageiros} / {viagem_programada.veiculo.capacidade} vagas",
+        estilos["Normal"],
+    ))
 
     documento.build(elementos)
     return buffer.getvalue()

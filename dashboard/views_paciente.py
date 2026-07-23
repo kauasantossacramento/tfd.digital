@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
-from agenda.models import Viagem
+from agenda.models import PassageiroViagem, ViagemProgramada
 from core.mixins import RoleRequiredMixin
 from pacientes.forms import EtapaContatoForm
 from pacientes.wizard import obter_paciente
@@ -62,13 +62,19 @@ class PainelPacienteView(RoleRequiredMixin, TemplateView):
                     "documento": exame,
                 })
 
-        viagens_paciente = Viagem.objects.filter(solicitacao__paciente=paciente)
-        proxima_viagem = viagens_paciente.filter(
-            status_viagem=Viagem.StatusViagem.AGENDADA,
-            data_viagem__gte=timezone.localdate(),
-        ).order_by("data_viagem", "horario_saida").first()
-        viagens_realizadas = viagens_paciente.filter(
-            status_viagem=Viagem.StatusViagem.REALIZADA).count()
+        passagens_paciente = PassageiroViagem.objects.filter(paciente=paciente)
+        proxima_viagem = (
+            passagens_paciente.filter(
+                viagem_programada__status=ViagemProgramada.Status.AGENDADA,
+                viagem_programada__data__gte=timezone.localdate(),
+            )
+            .select_related("viagem_programada")
+            .order_by("viagem_programada__data", "viagem_programada__horario_saida")
+            .first()
+        )
+        proxima_viagem = proxima_viagem.viagem_programada if proxima_viagem else None
+        viagens_realizadas = passagens_paciente.filter(
+            viagem_programada__status=ViagemProgramada.Status.REALIZADA).count()
 
         contexto.update({
             "paciente": paciente,

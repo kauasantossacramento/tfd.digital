@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from agenda.models import Viagem
+from agenda.models import Motorista, PassageiroViagem, Veiculo, ViagemProgramada
 from pacientes.models import Paciente
 from solicitacoes import services
 from solicitacoes.models import DocumentoAnexo, SolicitacaoTFD
@@ -109,13 +109,22 @@ class PainelPacienteTests(TestCase):
         self.assertContains(resposta, "Nenhum TFD confirmado para você neste momento.")
         self.assertContains(resposta, ">0<")  # 0 viagens realizadas
 
+    _contador_placa = 0
+
+    def _criar_viagem_programada(self, data, status=ViagemProgramada.Status.AGENDADA, horario="07:30", local="Praça Central"):
+        type(self)._contador_placa += 1
+        veiculo = Veiculo.objects.create(placa=f"AAA{self._contador_placa:04d}", capacidade=4)
+        motorista = Motorista.objects.create(nome="Motorista Teste")
+        return ViagemProgramada.objects.create(
+            veiculo=veiculo, motorista=motorista, data=data,
+            horario_saida=datetime.time.fromisoformat(horario), local_embarque=local, status=status,
+        )
+
     def test_kpi_proxima_viagem_futura_aparece(self):
         amanha = timezone.localdate() + datetime.timedelta(days=1)
-        Viagem.objects.create(
-            solicitacao=self.solicitacao, data_viagem=amanha,
-            horario_saida="07:30", local_embarque="Praça Central",
-            status_viagem=Viagem.StatusViagem.AGENDADA,
-        )
+        viagem = self._criar_viagem_programada(amanha)
+        PassageiroViagem.objects.create(
+            viagem_programada=viagem, solicitacao=self.solicitacao, paciente=self.paciente)
         resposta = self.client.get("/painel/")
         self.assertContains(resposta, "Praça Central")
         self.assertNotContains(resposta, "Nenhum TFD confirmado")
@@ -123,15 +132,11 @@ class PainelPacienteTests(TestCase):
     def test_kpi_conta_apenas_viagens_realizadas(self):
         ontem = timezone.localdate() - datetime.timedelta(days=1)
         outra_solicitacao = SolicitacaoTFD.objects.create(paciente=self.paciente)
-        Viagem.objects.create(
-            solicitacao=outra_solicitacao, data_viagem=ontem,
-            horario_saida="08:00", local_embarque="Terminal",
-            status_viagem=Viagem.StatusViagem.REALIZADA,
-        )
-        Viagem.objects.create(
-            solicitacao=self.solicitacao, data_viagem=ontem,
-            horario_saida="08:00", local_embarque="Terminal",
-            status_viagem=Viagem.StatusViagem.CANCELADA,
-        )
+        viagem_realizada = self._criar_viagem_programada(ontem, status=ViagemProgramada.Status.REALIZADA)
+        PassageiroViagem.objects.create(
+            viagem_programada=viagem_realizada, solicitacao=outra_solicitacao, paciente=self.paciente)
+        viagem_cancelada = self._criar_viagem_programada(ontem, status=ViagemProgramada.Status.CANCELADA)
+        PassageiroViagem.objects.create(
+            viagem_programada=viagem_cancelada, solicitacao=self.solicitacao, paciente=self.paciente)
         resposta = self.client.get("/painel/")
         self.assertContains(resposta, ">1<")  # só a REALIZADA conta

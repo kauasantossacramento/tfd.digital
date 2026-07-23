@@ -13,7 +13,9 @@ class RoleRequiredMixin(LoginRequiredMixin):
     perfis_permitidos: tuple = ()
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and self.perfis_permitidos:
+        # Admin DEV (KS TEC) acessa todas as telas, inclusive as de perfis
+        # internos da Secretaria — nunca é bloqueado por RBAC.
+        if request.user.is_authenticated and self.perfis_permitidos and not request.user.is_superuser:
             if request.user.tipo_perfil not in self.perfis_permitidos:
                 raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)

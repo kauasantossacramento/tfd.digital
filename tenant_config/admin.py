@@ -5,8 +5,9 @@ from .models import ConfiguracaoInstitucional
 
 @admin.register(ConfiguracaoInstitucional)
 class ConfiguracaoInstitucionalAdmin(admin.ModelAdmin):
+    readonly_fields = ("nome_programa",)
     fieldsets = (
-        ("Identidade", {"fields": ("nome_municipio", "nome_programa", "logo", "brasao", "banner_capa")}),
+        ("Identidade", {"fields": ("nome_programa", "nome_municipio", "logo", "logo_sistema", "brasao", "banner_capa")}),
         ("Cores", {"fields": ("cor_primaria", "cor_secundaria")}),
         ("Contato", {"fields": ("telefone_secretaria", "endereco_secretaria")}),
         ("Capa da home", {"fields": ("titulo_capa", "texto_ajuda_home")}),

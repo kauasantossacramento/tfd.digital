@@ -14,10 +14,14 @@ class ConfiguracaoInstitucional(models.Model):
 
     nome_municipio = models.CharField("Nome do município", max_length=120, default="Município")
     nome_programa = models.CharField(
-        "Nome do programa", max_length=120, default="TFD Digital",
-        help_text="Ex.: 'TFD Valença Digital' — exibido no header, título e PWA.",
+        "Nome do programa", max_length=120, default="TFD Digital", editable=False,
+        help_text="Nome fixo do produto (igual em todos os municípios) — não é editável.",
     )
     logo = models.ImageField("Logo da gestão", upload_to="institucional/", blank=True, null=True)
+    logo_sistema = models.ImageField(
+        "Logo do sistema (substitui a marca padrão)", upload_to="institucional/", blank=True, null=True,
+        help_text="Opcional. Sem isso, o header usa a marca padrão do TFD Digital.",
+    )
     brasao = models.ImageField("Brasão da prefeitura", upload_to="institucional/", blank=True, null=True)
     banner_capa = models.ImageField(
         "Banner da home", upload_to="institucional/", blank=True, null=True,

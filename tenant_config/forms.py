@@ -5,7 +5,7 @@ from .models import ConfiguracaoInstitucional
 CAMPOS_CAPA = ("banner_capa", "titulo_capa", "texto_ajuda_home")
 
 CAMPOS_COMPLETOS = (
-    "nome_municipio", "nome_programa", "logo", "brasao",
+    "nome_municipio", "logo", "logo_sistema", "brasao",
     "cor_primaria", "cor_secundaria",
     "telefone_secretaria", "endereco_secretaria",
     "distancia_minima_km", "habilitar_assistente_voz",

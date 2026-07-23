@@ -939,6 +939,72 @@ a { color: var(--cor-secundaria); }
   vertical-align: middle;
 }
 
+/* --------------------------------------------------------------------------
+   Calendário de viagens (Secretaria) — grade mensal server-rendered
+   -------------------------------------------------------------------------- */
+.calendario__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.calendario__titulo { font-size: 1.1rem; }
+.calendario__grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.calendario__cabecalho-dia {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+  padding: 0.4rem 0;
+  text-transform: uppercase;
+}
+.calendario__dia {
+  min-height: 92px;
+  border: 1px solid #E3E6E9;
+  border-radius: 10px;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: var(--cor-branco);
+}
+.calendario__dia--fora { background: var(--cor-fundo); opacity: 0.55; }
+.calendario__dia--hoje { border-color: var(--cor-primaria); border-width: 2px; }
+.calendario__dia-numero { font-weight: 700; font-size: 0.85rem; }
+.calendario__viagens { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+.calendario__viagem-item {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  background: var(--cor-primaria-suave);
+  color: var(--cor-primaria);
+  border-radius: 6px;
+  padding: 2px 5px;
+  text-decoration: none;
+}
+.calendario__viagem-vagas { font-weight: 700; }
+.calendario__add {
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+  text-decoration: none;
+  text-align: center;
+  border-top: 1px dashed #E3E6E9;
+  padding-top: 0.2rem;
+}
+.calendario__add:hover { color: var(--cor-primaria); }
+@media (max-width: 640px) {
+  .calendario__grade { grid-template-columns: repeat(7, minmax(38px, 1fr)); font-size: 0.8rem; }
+  .calendario__dia { min-height: 68px; padding: 0.25rem; }
+  .calendario__cabecalho-dia { font-size: 0.65rem; }
+}
+
 .paginacao {
   display: flex;
   justify-content: center;
