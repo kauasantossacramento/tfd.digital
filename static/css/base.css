@@ -432,6 +432,12 @@ a { color: var(--cor-secundaria); }
 .icone-documento--neutro .icone-documento__svg { opacity: 0.75; }
 .icone-documento--pendente { color: var(--cor-atencao); }
 .icone-documento--validado { color: var(--cor-sucesso); }
+/* --cor-atencao/--cor-sucesso "crus" só passam WCAG AA no limiar de 3:1
+   de ícones grandes — o rótulo de texto embaixo (13px) precisa do
+   limiar de 4.5:1, por isso usa as versões escurecidas, sem herdar a
+   cor do ícone. */
+.icone-documento--pendente .icone-documento__rotulo { color: var(--cor-atencao-texto); }
+.icone-documento--validado .icone-documento__rotulo { color: var(--cor-sucesso-texto); }
 
 /* --------------------------------------------------------------------------
    Rodapé institucional (seção 3.2) — logo KS TEC adaptada ao fundo por CSS
@@ -718,8 +724,8 @@ a { color: var(--cor-secundaria); }
   font-weight: 600;
 }
 .alerta--erro { background: color-mix(in srgb, var(--cor-erro) 12%, white); color: var(--cor-erro); }
-.alerta--sucesso { background: color-mix(in srgb, var(--cor-sucesso) 12%, white); color: var(--cor-sucesso); }
-.alerta--atencao { background: color-mix(in srgb, var(--cor-atencao) 15%, white); color: #7A5700; }
+.alerta--sucesso { background: color-mix(in srgb, var(--cor-sucesso) 12%, white); color: var(--cor-sucesso-texto); }
+.alerta--atencao { background: color-mix(in srgb, var(--cor-atencao) 15%, white); color: var(--cor-atencao-texto); }
 
 /* --------------------------------------------------------------------------
    Stepper do wizard (seção 3.4) + blocos de revisão
@@ -789,7 +795,7 @@ a { color: var(--cor-secundaria); }
   justify-content: center;
   gap: 0.5rem;
   text-align: center;
-  color: var(--cor-sucesso);
+  color: var(--cor-sucesso-texto);
   background: color-mix(in srgb, var(--cor-sucesso) 10%, white);
   border: 1px solid color-mix(in srgb, var(--cor-sucesso) 25%, white);
   border-radius: var(--raio-borda);
@@ -918,8 +924,8 @@ a { color: var(--cor-secundaria); }
   white-space: nowrap;
 }
 .badge--neutro { background: #E8EAED; color: var(--cor-texto-suave); }
-.badge--atencao { background: color-mix(in srgb, var(--cor-atencao) 18%, white); color: #7A5700; }
-.badge--sucesso { background: color-mix(in srgb, var(--cor-sucesso) 15%, white); color: var(--cor-sucesso); }
+.badge--atencao { background: color-mix(in srgb, var(--cor-atencao) 18%, white); color: var(--cor-atencao-texto); }
+.badge--sucesso { background: color-mix(in srgb, var(--cor-sucesso) 15%, white); color: var(--cor-sucesso-texto); }
 .badge--erro { background: color-mix(in srgb, var(--cor-erro) 12%, white); color: var(--cor-erro); }
 
 .timeline {
@@ -1183,7 +1189,7 @@ a { color: var(--cor-secundaria); }
   color: var(--cor-primaria);
   margin-bottom: 0.6rem;
 }
-.kpi-tile__icone--atencao { background: color-mix(in srgb, var(--cor-atencao) 18%, white); color: #7A5700; }
+.kpi-tile__icone--atencao { background: color-mix(in srgb, var(--cor-atencao) 18%, white); color: var(--cor-atencao-texto); }
 
 .painel-secao-titulo {
   font-size: 1rem;

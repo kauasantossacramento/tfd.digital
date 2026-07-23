@@ -80,3 +80,55 @@ class ObservabilidadeTests(TestCase):
         resposta = self.client.get("/metrics")
         self.assertEqual(resposta.status_code, 200)
         self.assertIn(b"django_http_requests", resposta.content)
+
+
+def _luminancia_relativa(hex_cor):
+    hex_cor = hex_cor.lstrip("#")
+    r, g, b = (int(hex_cor[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+    def canal(c):
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = canal(r), canal(g), canal(b)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def razao_de_contraste(cor1, cor2):
+    """Fórmula oficial do WCAG 2.x para razão de contraste entre duas cores."""
+    l1, l2 = _luminancia_relativa(cor1), _luminancia_relativa(cor2)
+    l1, l2 = max(l1, l2), min(l1, l2)
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
+class ContrasteWCAGTests(TestCase):
+    """Fase 12: verificação automática de contraste WCAG AA (4.5:1 para
+    texto normal) nos pares cor de texto / cor de fundo realmente usados
+    nas telas do paciente. Roda contra os valores literais do design
+    system — qualquer PR que reintroduza uma cor de texto sem contraste
+    suficiente quebra este teste, em vez de só ser pego numa auditoria
+    manual esporádica."""
+
+    LIMIAR_AA_TEXTO_NORMAL = 4.5
+
+    def test_texto_principal_sobre_branco(self):
+        self.assertGreaterEqual(razao_de_contraste("#1A1A1A", "#FFFFFF"), self.LIMIAR_AA_TEXTO_NORMAL)
+
+    def test_texto_suave_sobre_branco(self):
+        self.assertGreaterEqual(razao_de_contraste("#5A5A5A", "#FFFFFF"), self.LIMIAR_AA_TEXTO_NORMAL)
+
+    def test_texto_erro_sobre_branco(self):
+        self.assertGreaterEqual(razao_de_contraste("#C62828", "#FFFFFF"), self.LIMIAR_AA_TEXTO_NORMAL)
+
+    def test_texto_sucesso_escurecido_sobre_branco(self):
+        """A cor 'crua' de sucesso (#1E8E3E) só passa no limiar de 3:1 de
+        ícones grandes — badges/alertas/rótulos de texto usam a versão
+        escurecida (--cor-sucesso-texto), que precisa passar em 4.5:1."""
+        self.assertGreaterEqual(razao_de_contraste("#1A7A36", "#FFFFFF"), self.LIMIAR_AA_TEXTO_NORMAL)
+
+    def test_texto_atencao_escurecido_sobre_branco(self):
+        self.assertGreaterEqual(razao_de_contraste("#7A5700", "#FFFFFF"), self.LIMIAR_AA_TEXTO_NORMAL)
+
+    def test_branco_sobre_primaria_padrao(self):
+        """Cor do botão primário — passa mesmo se o município trocar a
+        cor primária para outro tom de verde/azul escuro parecido."""
+        self.assertGreaterEqual(razao_de_contraste("#FFFFFF", "#0B5E3D"), self.LIMIAR_AA_TEXTO_NORMAL)

@@ -7,7 +7,7 @@ from notificacoes.models import Notificacao
 from pacientes.models import Paciente
 
 from . import services
-from .models import Especialidade, LaudoMedico, SolicitacaoTFD, TipoTratamento
+from .models import DocumentoAnexo, Especialidade, LaudoMedico, SolicitacaoTFD, TipoTratamento
 
 Usuario = get_user_model()
 Status = SolicitacaoTFD.Status
@@ -185,9 +185,114 @@ class WizardSolicitacaoTests(TestCase):
         })
         self.assertContains(resposta, "direito garantido")
 
+    def test_acompanhante_criado_com_dados_completos(self):
+        solicitacao = self._rascunho()
+        resposta = self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/4/", {
+            "necessita_acompanhante": "True", "nome_completo": "João Souza",
+            "cpf": "529.982.247-25", "telefone": "75999990000", "parentesco": "Filho",
+        })
+        self.assertRedirects(resposta, f"/solicitacao/{solicitacao.pk}/etapa/5/")
+        acompanhante = solicitacao.acompanhantes.get()
+        self.assertEqual(acompanhante.nome_completo, "João Souza")
+        self.assertEqual(acompanhante.cpf, "52998224725")
+
+    def test_acompanhante_cpf_invalido_bloqueia(self):
+        solicitacao = self._rascunho()
+        resposta = self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/4/", {
+            "necessita_acompanhante": "True", "nome_completo": "João Souza",
+            "cpf": "111.111.111-11", "telefone": "75999990000", "parentesco": "Filho",
+        })
+        self.assertContains(resposta, "CPF inválido")
+        self.assertFalse(solicitacao.acompanhantes.exists())
+
+    def test_acompanhante_sem_nome_bloqueia(self):
+        solicitacao = self._rascunho()
+        resposta = self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/4/", {
+            "necessita_acompanhante": "True", "cpf": "529.982.247-25", "parentesco": "Filho",
+        })
+        self.assertContains(resposta, "Precisamos desta informação")
+        self.assertFalse(solicitacao.acompanhantes.exists())
+
+    def test_nao_sei_destino_limpa_cidade_destino(self):
+        solicitacao = self._rascunho()
+        self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/1/", {
+            "especialidade": self.especialidade.pk, "tipo_tratamento": self.tipo.pk,
+            "cidade_destino": "Salvador", "nao_sei_destino": "on",
+        })
+        solicitacao.refresh_from_db()
+        self.assertEqual(solicitacao.cidade_destino, "")
+
+    def test_upload_de_exame_cria_documento_anexo(self):
+        solicitacao = self._rascunho()
+        self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/3/", {
+            "exames": SimpleUploadedFile("exame.pdf", b"%PDF-1.4"),
+        })
+        self.assertTrue(
+            DocumentoAnexo.objects.filter(
+                solicitacao=solicitacao, tipo_documento=DocumentoAnexo.Tipo.EXAME).exists()
+        )
+
+    @override_settings(UPLOAD_TAMANHO_MAXIMO_MB=1)
+    def test_upload_rejeita_arquivo_maior_que_o_limite(self):
+        solicitacao = self._rascunho()
+        self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/1/", {
+            "especialidade": self.especialidade.pk, "tipo_tratamento": self.tipo.pk,
+        })
+        arquivo_grande = SimpleUploadedFile("laudo.pdf", b"%PDF-1.4" + b"0" * (2 * 1024 * 1024))
+        resposta = self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/2/", {
+            "arquivo_pdf": arquivo_grande,
+            "nome_medico_assistente": "Dr. João", "crm_medico": "12345-BA",
+            "unidade_saude_origem": "UBS Centro", "data_emissao": "2026-07-01",
+        })
+        self.assertContains(resposta, "muito grande")
+        self.assertFalse(LaudoMedico.objects.filter(solicitacao=solicitacao).exists())
+
     def test_paciente_nao_acessa_solicitacao_de_outro(self):
         solicitacao = self._rascunho()
         criar_paciente(cpf="15350946056")
         self.client.login(username="15350946056", password="Forte!Segura123")
         resposta = self.client.get(f"/solicitacao/{solicitacao.pk}/etapa/1/")
         self.assertEqual(resposta.status_code, 404)
+
+
+class CargaBasicaUploadTests(TestCase):
+    """Fase 12: teste de carga básico no módulo de upload de documentos —
+    o alcançável num ambiente de CI sem infraestrutura de carga dedicada
+    (k6/locust): uma rajada de uploads sequenciais reais contra a view,
+    verificando que todos são aceitos e persistidos, e num tempo total
+    que não indica um problema de performance óbvio (ex.: uma query N+1
+    por upload, ou travamento)."""
+
+    QUANTIDADE_UPLOADS = 20
+    TEMPO_MAXIMO_ACEITAVEL_SEGUNDOS = 15
+
+    def setUp(self):
+        self.paciente = criar_paciente()
+        self.especialidade = Especialidade.objects.create(nome="Oncologia")
+        self.tipo = TipoTratamento.objects.create(nome="Consulta")
+        self.client.login(username="52998224725", password="Forte!Segura123")
+
+    def test_rajada_de_uploads_de_exame_sem_degradacao_perceptivel(self):
+        import time
+
+        self.client.get("/solicitacao/nova/")
+        solicitacao = SolicitacaoTFD.objects.get(paciente=self.paciente)
+
+        inicio = time.perf_counter()
+        for indice in range(self.QUANTIDADE_UPLOADS):
+            resposta = self.client.post(f"/solicitacao/{solicitacao.pk}/etapa/3/", {
+                "exames": SimpleUploadedFile(f"exame-{indice}.pdf", b"%PDF-1.4" + b"x" * 1024),
+            })
+            self.assertEqual(resposta.status_code, 302)
+        duracao = time.perf_counter() - inicio
+
+        self.assertEqual(
+            DocumentoAnexo.objects.filter(
+                solicitacao=solicitacao, tipo_documento=DocumentoAnexo.Tipo.EXAME).count(),
+            self.QUANTIDADE_UPLOADS,
+        )
+        self.assertLess(
+            duracao, self.TEMPO_MAXIMO_ACEITAVEL_SEGUNDOS,
+            f"{self.QUANTIDADE_UPLOADS} uploads levaram {duracao:.1f}s — "
+            "investigar possível N+1 de query ou outro gargalo.",
+        )

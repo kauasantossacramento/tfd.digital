@@ -12,6 +12,12 @@
   --cor-sucesso: #1E8E3E;
   --cor-atencao: #E8A400;
   --cor-erro: #C62828;
+  /* Versões escurecidas de sucesso/atenção para TEXTO (WCAG AA exige 4.5:1
+     em texto normal; as cores "cruas" acima só passam no limiar de 3:1 de
+     ícones/componentes grandes — nunca usar --cor-sucesso/--cor-atencao
+     como `color` de texto, só como fundo/preenchimento de ícone). */
+  --cor-sucesso-texto: #1A7A36;
+  --cor-atencao-texto: #7A5700;
   --cor-texto: #1A1A1A;
   --cor-texto-suave: #5A5A5A;
   --cor-fundo: #F5F6F7;

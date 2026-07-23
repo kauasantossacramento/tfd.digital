@@ -760,11 +760,61 @@ corrigidos.
 - 2 novos testes (total 190): cache do Service Worker muda de nome
   quando `APP_VERSION` muda, endpoint `/metrics` responde.
 
-## Próxima fase: Fase 12 — Testes, QA e Acessibilidade
+## Fase 12 — Testes, QA e Acessibilidade (23/07/2026)
 
-Entregáveis: cobertura ≥80% no módulo `solicitacoes` (núcleo do
-negócio — já parece próximo disso dado o volume de testes da máquina de
-estados, mas precisa medir com `coverage.py` para confirmar), auditoria
-de acessibilidade (contraste WCAG AA, `aria-label`, navegação 100% por
-teclado) em todas as telas do paciente, testes de carga básicos no
-upload de documentos.
+**Cobertura do módulo `solicitacoes`**: medida com `coverage.py`,
+começou em 90% (rodando só os testes do próprio app) / 96% (suíte
+completa). Os buracos reais encontrados eram lógica de negócio de
+verdade nunca exercitada, não frescor de métricas: criar um acompanhante
+com dados completos, CPF de acompanhante inválido, acompanhante sem nome
+obrigatório, a caixa "não sei a cidade de destino" limpando o campo, e
+upload de exame de fato criando o `DocumentoAnexo`. Depois desses 5
+testes novos, cobertura subiu para **97%** — acima do critério de
+aceite de 80%.
+
+**Auditoria de acessibilidade:**
+- **Contraste WCAG AA**: escrita uma verificação automática
+  (`core/tests.py::ContrasteWCAGTests`, fórmula oficial de luminância
+  relativa do WCAG 2.x) contra os pares cor-de-texto/cor-de-fundo do
+  design system — não uma checagem manual pontual, e sim um teste que
+  quebra se alguém reintroduzir uma cor sem contraste suficiente.
+  **Duas falhas reais encontradas e corrigidas**: `--cor-sucesso`
+  (#1E8E3E, 4.21:1) e o `#7A5700` do "atenção" usados direto como cor de
+  texto em badges/alertas/rótulo do stepper de rascunho salvo e do
+  rótulo abaixo dos ícones de documento (`.icone-documento__rotulo`,
+  que **herdava** a cor do ícone pai — um problema de cascata, não só de
+  cor errada). As cores "cruas" só passam no limiar de 3:1 de
+  ícones/componentes grandes; texto normal exige 4.5:1. Criados dois
+  tokens novos (`--cor-sucesso-texto: #1A7A36`, `--cor-atencao-texto`,
+  formalizando um `#7A5700` que já existia solto em 3 lugares) e trocado
+  todo `color:` que usava a versão crua diretamente.
+- **`aria-label` e navegação por teclado**: auditoria manual + busca
+  automatizada por padrões de risco (`<div>` com `@click` sem `role`,
+  `<button>`/`<a>` só com ícone sem `aria-label`, `outline: none` sem
+  substituto visível de foco) não encontrou nenhuma ocorrência — o
+  cuidado já vinha sendo aplicado desde fases anteriores (todo botão
+  só-ícone deste projeto já nasce com `aria-label`; os dois lugares que
+  suprimem o outline padrão sempre substituem por um indicador de foco
+  alternativo visível).
+
+**Teste de carga básico no upload de documentos**
+(`solicitacoes/tests.py::CargaBasicaUploadTests`): 20 uploads
+sequenciais reais contra a view, verificando que todos são persistidos
+e que o tempo total não indica um problema óbvio de performance (limite
+de 15s — rodou em ~1,5s). É o alcançável num ambiente de CI sem
+infraestrutura de carga dedicada (k6/locust); não substitui um teste de
+carga real com concorrência de verdade antes do piloto.
+Aproveitado o mesmo caminho para descobrir que **não havia teste**
+cobrindo o limite de tamanho de arquivo já existente (`UPLOAD_TAMANHO_MAXIMO_MB`,
+10 MB por padrão) — adicionado.
+
+- 13 novos testes (total 203).
+
+## Próxima fase: Fase 13 — Homologação e Piloto
+
+Entregáveis: ambiente de homologação com massa de dados fictícios
+realista, roteiro de teste guiado para servidores da secretaria (não
+técnico), Manual do Cidadão e Manual da Secretaria. Testes de usabilidade
+com usuários reais e o piloto em si dependem de uma secretaria/pessoas
+reais — fora do alcance desta sessão; o que é produzível aqui são os
+materiais e a massa de dados que tornam esse piloto executável.

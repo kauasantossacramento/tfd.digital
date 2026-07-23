@@ -23,5 +23,8 @@ Thumbs.db
 # Celery
 celerybeat-schedule*
 
+# Cobertura de testes (Fase 12)
+.coverage
+
 # TLS (Fase 11) — certificados reais nunca vão pro repositório
 nginx/certs/*.pem
