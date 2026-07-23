@@ -11,7 +11,7 @@ class ConfiguracaoInstitucionalAdmin(admin.ModelAdmin):
         ("Cores", {"fields": ("cor_primaria", "cor_secundaria")}),
         ("Contato", {"fields": ("telefone_secretaria", "endereco_secretaria")}),
         ("Capa da home", {"fields": ("titulo_capa", "texto_ajuda_home")}),
-        ("Regras e recursos", {"fields": ("distancia_minima_km", "habilitar_assistente_voz")}),
+        ("Regras e recursos", {"fields": ("distancia_minima_km", "habilitar_assistente_voz", "modo_assistente_voz")}),
     )
 
     def has_add_permission(self, request):

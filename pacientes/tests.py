@@ -57,6 +57,13 @@ class WizardTests(TestCase):
         resposta = self.client.get("/cadastro-paciente/etapa/4/")
         self.assertRedirects(resposta, "/cadastro-paciente/etapa/1/")
 
+    def test_etapa_traz_instrucao_de_voz_contextual(self):
+        """Fase 7 completa: cada etapa expõe data-instrucao-voz para o
+        botão 'Ouvir esta página' no modo contextual."""
+        resposta = self.client.get("/cadastro-paciente/etapa/1/")
+        self.assertContains(resposta, "data-instrucao-voz=")
+        self.assertContains(resposta, "nome completo")
+
     def test_cpf_invalido_rejeitado_no_servidor(self):
         resposta = self.client.post(
             "/cadastro-paciente/etapa/1/", {**DADOS_ETAPA_1, "cpf": "111.111.111-11"}

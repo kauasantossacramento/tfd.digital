@@ -41,6 +41,17 @@ class ConfiguracaoInstitucional(models.Model):
         help_text="Abaixo disso o sistema exibe aviso educativo de elegibilidade (não bloqueia).",
     )
     habilitar_assistente_voz = models.BooleanField("Habilitar assistente de voz (IA)", default=False)
+
+    class ModoVoz(models.TextChoices):
+        LITERAL = "LITERAL", "Leitura literal da tela (TTS sempre ativo)"
+        CONTEXTUAL = "CONTEXTUAL", "Instrução contextual dinâmica (explica o passo, não só lê)"
+
+    modo_assistente_voz = models.CharField(
+        "Modo do assistente de voz", max_length=12,
+        choices=ModoVoz.choices, default=ModoVoz.LITERAL,
+        help_text="Literal: lê o texto da tela palavra por palavra. Contextual: explica "
+                  "ativamente o que fazer naquele passo (depende de contrato/orçamento do município).",
+    )
     texto_ajuda_home = models.TextField(
         "Texto de ajuda da home", blank=True,
         default="Solicite e acompanhe seu Tratamento Fora de Domicílio sem sair de casa.",

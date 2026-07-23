@@ -5,6 +5,7 @@ from django.test import TestCase, override_settings
 from tenant_config.models import ConfiguracaoInstitucional
 
 from . import services
+from .prompts import ROTEIROS_VOZ
 
 
 class AssistenteServiceTests(TestCase):
@@ -68,3 +69,27 @@ class WhatsAppLinkTests(TestCase):
         config.save()
         resposta = self.client.get("/")
         self.assertNotContains(resposta, "wa.me")
+
+
+class RoteirosVozTests(TestCase):
+    """Fase 7 completa: instrução por voz contextual, uma por etapa dos
+    dois wizards e para a tela de documentação pendente — sempre indo além
+    do texto literal da tela (critério de aceite do manual)."""
+
+    def test_cobre_todas_as_etapas_do_cadastro(self):
+        for etapa in range(1, 6):
+            self.assertIn(f"cadastro:{etapa}", ROTEIROS_VOZ)
+            self.assertTrue(ROTEIROS_VOZ[f"cadastro:{etapa}"].strip())
+
+    def test_cobre_todas_as_etapas_da_solicitacao(self):
+        for etapa in range(1, 6):
+            self.assertIn(f"solicitacao:{etapa}", ROTEIROS_VOZ)
+            self.assertTrue(ROTEIROS_VOZ[f"solicitacao:{etapa}"].strip())
+
+    def test_cobre_documentacao_pendente(self):
+        self.assertIn("documentacao_pendente", ROTEIROS_VOZ)
+        self.assertTrue(ROTEIROS_VOZ["documentacao_pendente"].strip())
+
+    def test_roteiros_sao_todos_distintos(self):
+        textos = list(ROTEIROS_VOZ.values())
+        self.assertEqual(len(textos), len(set(textos)))

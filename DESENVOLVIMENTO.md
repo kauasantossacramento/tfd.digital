@@ -530,14 +530,69 @@ amador". Melhorias:
   gerado, datas invertidas não quebram, datas inválidas caem no padrão,
   paciente não acessa o relatório (RBAC), widget aparece no dashboard.
 
-## Próxima fase: Fase 7 — Assistente de IA e Acessibilidade por Voz
+## Correção — botão do assistente de chat não abria (23/07/2026)
+
+Reportado pelo cliente. Causa: `assistente.js` registra `Alpine.data()`
+dentro de um listener de `alpine:init`, mas carregava DEPOIS do script
+do Alpine em `base.html`. O Alpine dispara `alpine:init` de forma
+síncrona assim que termina de executar seu próprio script (via
+`queueMicrotask`) — isso acontece ANTES do próximo `<script defer>` da
+lista rodar, já que scripts `defer` executam em ordem, mas cada um drena
+a fila de microtasks antes do seguinte começar. Resultado: o listener de
+`assistente.js` nunca chegava a ser anexado a tempo, `Alpine.data("assistenteChat", ...)`
+nunca era registrado, e `x-data="assistenteChat"` falhava silenciosamente
+(erro só visível no console do navegador). Corrigido invertendo a ordem:
+`assistente.js` agora carrega antes de `alpine.min.js`.
+
+- 1 novo teste de regressão (total 151): garante que `assistente.js`
+  aparece antes de `alpine.min.js` no HTML renderizado.
+
+## Fase 7 — Assistente de IA e Acessibilidade por Voz (23/07/2026)
 
 O widget de chat (`assistente_flutuante.html`) e o endpoint Gemini já
-foram entregues num Interlúdio anterior. O que falta da Fase 7 original:
-botão "Ouvir esta página" (Web Speech API, leitura literal), roteiros de
-instrução contextual por etapa (`ia_assistente/prompts.py` — wizard de
-cadastro, wizard de solicitação, tela de `DOCUMENTACAO_PENDENTE`) indo
-além da leitura literal, e o toggle
-`ConfiguracaoInstitucional.habilitar_assistente_voz` com as duas
-granularidades (TTS literal sempre ativo vs. instrução contextual
-dinâmica).
+tinham sido entregues num Interlúdio anterior. Completado o restante:
+
+**Botão "Ouvir esta página"** (`static/js/voz.js`, novo): ícone no header,
+visível em toda tela quando `ConfiguracaoInstitucional.habilitar_assistente_voz`
+está ligado. Dois modos, escolhidos pelo município (`modo_assistente_voz`,
+campo novo — `ModoVoz.LITERAL` / `ModoVoz.CONTEXTUAL`):
+- **Literal:** lê o texto visível de `#conteudo` com `speechSynthesis` (pt-BR).
+- **Contextual:** procura um elemento `[data-instrucao-voz]` visível na
+  tela e lê esse roteiro específico em vez do texto literal.
+
+**Roteiros de instrução contextual** (`ia_assistente/prompts.py::ROTEIROS_VOZ`):
+um texto por etapa do wizard de cadastro (5), por etapa do wizard de
+solicitação (5) e para a tela de acompanhamento quando
+`DOCUMENTACAO_PENDENTE` — todos escritos para orientar ativamente o que
+fazer (ex.: "aponte a câmera para o documento, com boa luz"), nunca só
+repetindo o rótulo do campo, conforme o critério de aceite do manual.
+Injetados via `data-instrucao-voz` nos templates-base dos dois wizards
+(`pacientes/etapas/_base_etapa.html`, `solicitacoes/etapas/_base_etapa.html`)
+e no alerta de pendência em `solicitacoes/detalhe.html`.
+
+**Chat com voz** (pedido explícito do cliente: "leitura e resposta por
+voz, além de texto"): botão de microfone no formulário do chat
+(`Web Speech Recognition`, pt-BR) transcreve a fala para o campo de
+pergunta; a resposta do assistente é falada em voz alta
+(`speechSynthesis`) quando o assistente de voz está habilitado. Ambos
+com checagem de suporte do navegador — sem quebrar em navegadores sem
+essas APIs (o microfone simplesmente não aparece).
+
+**Correção de bug encontrada no caminho**: o botão do chat não abria —
+ver seção "Correção — botão do assistente de chat não abria" acima
+(ordem de scripts com Alpine).
+
+- 9 novos testes (total 160): `ROTEIROS_VOZ` cobre as 10 etapas dos dois
+  wizards + pendência, todos os textos distintos entre si; botão "Ouvir
+  esta página" aparece/some conforme o toggle; `data-instrucao-voz`
+  presente na etapa 1 de cada wizard e na tela de pendência.
+
+## Próxima fase: Fase 8 — Customização White-Label (Admin DEV)
+
+Boa parte já foi entregue em interlúdios anteriores: Painel Dev restrito
+a `ADMIN_DEV`/superuser editando toda a `ConfiguracaoInstitucional`
+(cores, logos, banner, textos, distância mínima), auditado implicitamente
+pela sessão do usuário. O que falta validar/entregar: preview em tempo
+real das mudanças antes de publicar, e confirmar que a alteração fica
+auditada em `auditoria.LogAcesso` (hoje o log cobre leitura de
+laudo/exames — precisa cobrir também as edições do Painel Dev).

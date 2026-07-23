@@ -96,6 +96,17 @@ class MaquinaDeEstadosTests(TestCase):
         self.assertNotIn("AGUARDANDO_ANALISE", evento.descricao)
         self.assertIn("protocolo", evento.descricao.lower())
 
+    def test_detalhe_traz_instrucao_de_voz_quando_pendente(self):
+        """Fase 7 completa: a tela de acompanhamento ganha uma instrução de
+        voz específica quando o status é DOCUMENTACAO_PENDENTE."""
+        services.enviar(self.solicitacao)
+        services.iniciar_analise(self.solicitacao, self.atendente)
+        services.solicitar_documentacao(self.solicitacao, self.atendente, "Falta o laudo.")
+        self.client.login(username=self.paciente.usuario.username, password="Forte!Segura123")
+        resposta = self.client.get(f"/solicitacao/{self.solicitacao.pk}/")
+        self.assertContains(resposta, "data-instrucao-voz=")
+        self.assertContains(resposta, "volta automaticamente para análise")
+
 
 @override_settings(MEDIA_ROOT="/tmp/tfd-test-media")
 class WizardSolicitacaoTests(TestCase):
@@ -114,6 +125,12 @@ class WizardSolicitacaoTests(TestCase):
         self.paciente.save()
         resposta = self.client.get("/solicitacao/nova/")
         self.assertRedirects(resposta, "/cadastro-paciente/", target_status_code=302)
+
+    def test_etapa_traz_instrucao_de_voz_contextual(self):
+        solicitacao = self._rascunho()
+        resposta = self.client.get(f"/solicitacao/{solicitacao.pk}/etapa/1/")
+        self.assertContains(resposta, "data-instrucao-voz=")
+        self.assertContains(resposta, "especialidade médica")
 
     def test_upload_de_laudo_rejeita_extensao_invalida(self):
         solicitacao = self._rascunho()

@@ -8,7 +8,7 @@ CAMPOS_COMPLETOS = (
     "nome_municipio", "logo", "logo_sistema", "brasao",
     "cor_primaria", "cor_secundaria",
     "telefone_secretaria", "endereco_secretaria",
-    "distancia_minima_km", "habilitar_assistente_voz",
+    "distancia_minima_km", "habilitar_assistente_voz", "modo_assistente_voz",
 ) + CAMPOS_CAPA
 
 

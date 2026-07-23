@@ -3,6 +3,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, render
 from django.views import View
 
+from ia_assistente.prompts import ROTEIROS_VOZ
+
 from . import wizard
 from .wizard import ETAPA_REVISAO, ETAPAS, ICONES_ETAPAS, NOMES_ETAPAS
 
@@ -84,4 +86,5 @@ class WizardEtapaView(LoginRequiredMixin, View):
             "nome_etapa": NOMES_ETAPAS[etapa - 1],
             "dados": paciente.rascunho_wizard_dados,
             "voltar_para_revisao": self.request.GET.get("de") == "revisao",
+            "instrucao_voz": ROTEIROS_VOZ.get(f"cadastro:{etapa}", ""),
         }

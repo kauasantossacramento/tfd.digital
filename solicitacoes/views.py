@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import DetailView
 
+from ia_assistente.prompts import ROTEIROS_VOZ
 from pacientes.wizard import obter_paciente
 
 from . import services
@@ -140,6 +141,7 @@ class SolicitacaoEtapaView(LoginRequiredMixin, View):
             "acompanhante": solicitacao.acompanhantes.first(),
             "acompanhante_obrigatorio": solicitacao.paciente.acompanhante_obrigatorio,
             "voltar_para_revisao": request.GET.get("de") == "revisao",
+            "instrucao_voz": ROTEIROS_VOZ.get(f"solicitacao:{etapa}", ""),
         })
 
 
@@ -151,3 +153,9 @@ class SolicitacaoDetalheView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         return SolicitacaoTFD.objects.filter(paciente__usuario=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        if self.object.status == SolicitacaoTFD.Status.DOCUMENTACAO_PENDENTE:
+            contexto["instrucao_voz"] = ROTEIROS_VOZ.get("documentacao_pendente", "")
+        return contexto

@@ -161,6 +161,20 @@ a { color: var(--cor-secundaria); }
   border-radius: 10px;
 }
 .header__hamburguer:hover { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
+.header__ouvir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--area-toque-minima);
+  height: var(--area-toque-minima);
+  border: none;
+  background: transparent;
+  color: var(--cor-texto);
+  cursor: pointer;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.header__ouvir:hover, .header__ouvir.header__ouvir--falando { background: var(--cor-primaria-suave); color: var(--cor-primaria); }
 .header__menu-mobile {
   display: flex;
   flex-direction: column;
@@ -576,7 +590,17 @@ a { color: var(--cor-secundaria); }
   font-size: 0.95rem;
 }
 .assistente-painel__form input:focus { outline: none; border-color: var(--cor-secundaria); }
-.assistente-painel__form .botao { min-height: 42px; padding: 0.5rem 0.9rem; }
+.assistente-painel__form .botao { min-height: 42px; padding: 0.5rem 0.9rem; flex-shrink: 0; }
+.assistente-painel__microfone--ativo {
+  background: var(--cor-erro);
+  color: var(--cor-branco);
+  border-color: var(--cor-erro);
+  animation: assistente-microfone-pulso 1.2s ease-in-out infinite;
+}
+@keyframes assistente-microfone-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-erro) 45%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
 .assistente-painel__link-atendente { width: 100%; justify-content: center; margin: 0 0 0.75rem; }
 
 @media (max-width: 480px) {

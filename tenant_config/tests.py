@@ -48,6 +48,23 @@ class ConfiguracaoInstitucionalTests(TestCase):
         self.assertEqual(resposta["Content-Type"], "application/javascript")
         self.assertContains(resposta, "VERSAO_CACHE")
 
+    def test_botao_ouvir_pagina_some_com_assistente_de_voz_desabilitado(self):
+        config = ConfiguracaoInstitucional.obter()
+        config.habilitar_assistente_voz = False
+        config.save()
+        resposta = self.client.get("/")
+        self.assertNotContains(resposta, "botao-ouvir-pagina")
+
+    def test_botao_ouvir_pagina_aparece_com_assistente_de_voz_habilitado(self):
+        config = ConfiguracaoInstitucional.obter()
+        config.habilitar_assistente_voz = True
+        config.modo_assistente_voz = ConfiguracaoInstitucional.ModoVoz.CONTEXTUAL
+        config.save()
+        resposta = self.client.get("/")
+        self.assertContains(resposta, "botao-ouvir-pagina")
+        self.assertContains(resposta, "TFD_VOZ_HABILITADA = true")
+        self.assertContains(resposta, 'TFD_VOZ_MODO = "CONTEXTUAL"')
+
     def test_assistente_js_carrega_antes_do_alpine(self):
         """Regressão: o botão do chat não abria porque assistente.js
         registrava Alpine.data() dentro de um listener de 'alpine:init',
@@ -90,7 +107,7 @@ class PainelInstitucionalTests(TestCase):
             "nome_municipio": "Nova Cidade", "nome_programa": "TFD Digital",
             "cor_primaria": "#123456", "cor_secundaria": "#654321",
             "distancia_minima_km": 50, "titulo_capa": "Título Novo",
-            "texto_ajuda_home": "Texto novo",
+            "texto_ajuda_home": "Texto novo", "modo_assistente_voz": "LITERAL",
         })
         self.assertRedirects(resposta, "/painel-dev/")
         config = ConfiguracaoInstitucional.obter()

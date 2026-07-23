@@ -16,7 +16,7 @@
             <span>{{ solicitacao.status_amigavel }}</span>
           </p>
           {% if solicitacao.status == "DOCUMENTACAO_PENDENTE" %}
-            <div class="alerta alerta--erro" role="alert">
+            <div class="alerta alerta--erro" role="alert" {% if instrucao_voz %}data-instrucao-voz="{{ instrucao_voz }}"{% endif %}>
               <strong>O que falta:</strong> {{ solicitacao.pendencia_descricao }}
             </div>
           {% elif solicitacao.status == "NEGADO" %}

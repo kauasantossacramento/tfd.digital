@@ -53,6 +53,16 @@
         <a href="{% url 'home' %}#ajuda">Ajuda</a>
       </nav>
       <div class="header__acoes">
+        {% if config.habilitar_assistente_voz %}
+          <button type="button" class="header__ouvir" id="botao-ouvir-pagina" aria-label="Ouvir esta página em voz alta" title="Ouvir esta página">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor" fill-opacity="0.16"/>
+              <path d="M4 9v6h4l5 5V4L8 9H4z"/>
+              <path d="M16.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M19 6a8.5 8.5 0 0 1 0 12"/>
+            </svg>
+          </button>
+        {% endif %}
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'sair' %}">{% csrf_token %}
             <button type="submit" class="botao botao--contorno">Sair</button>
@@ -109,7 +119,12 @@
   {% include "components/assistente_flutuante.html" %}
   {% include "components/modal_instalar_app.html" %}
 
+  <script>
+    window.TFD_VOZ_HABILITADA = {{ config.habilitar_assistente_voz|yesno:"true,false" }};
+    window.TFD_VOZ_MODO = "{{ config.modo_assistente_voz }}";
+  </script>
   <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/voz.js' %}" defer></script>
   {# assistente.js registra Alpine.data() dentro de um listener de "alpine:init" —
      PRECISA rodar antes do script do Alpine, senão o listener é anexado tarde
      demais: o Alpine dispara "alpine:init" de forma síncrona assim que seu
