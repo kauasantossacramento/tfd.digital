@@ -45,6 +45,16 @@ class AssistenteChatViewTests(TestCase):
         )
         self.assertEqual(resposta.status_code, 400)
 
+    def test_corpo_com_bytes_invalidos_retorna_erro_amigavel(self):
+        """Endpoint aberto a anônimos: um corpo malformado (encoding
+        inválido) não pode derrubar a view com um 500."""
+        resposta = self.client.post(
+            "/assistente/perguntar/",
+            data=b'{"pergunta": "Comida \xe7om acento quebrado"}',
+            content_type="application/json",
+        )
+        self.assertEqual(resposta.status_code, 400)
+
     def test_anonimo_pode_usar_o_assistente(self):
         """O manual exige o assistente disponível em 100% das telas, logado ou não."""
         resposta = self.client.post(

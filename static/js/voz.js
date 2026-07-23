@@ -1,13 +1,23 @@
 /* TFD.Digital — leitura por voz (Fase 7 completa, seção 3.9 do manual).
- * Dois modos, escolhidos pelo município em ConfiguracaoInstitucional:
+ * Dois modos de CONTEÚDO, escolhidos pelo município em ConfiguracaoInstitucional:
  *  - LITERAL: lê o texto visível da tela, palavra por palavra.
  *  - CONTEXTUAL: procura um elemento [data-instrucao-voz] visível na tela
  *    (roteiro específico daquele passo, ver ia_assistente/prompts.py) e lê
  *    ele em vez do texto literal — explica o que fazer, não só lê o rótulo.
+ *
+ * Separado disso, cada pessoa liga/desliga o "modo de voz" para si mesma
+ * (feedback do cliente: a leitura não pode ser só um botão de "ouvir uma
+ * vez" — precisa virar um modo persistente que a pessoa escolhe manter
+ * ligado). A preferência é salva no navegador (localStorage), independente
+ * de login, e some — o botão continua existindo (ver base.html), mas com o
+ * modo desligado ele só lê sob clique; com o modo ligado, cada página nova
+ * carregada já é lida sozinha, sem precisar clicar de novo.
+ *
  * Nunca quebra a tela: sem suporte a speechSynthesis, os botões viram no-op.
  */
 (function () {
   var SUPORTADO = "speechSynthesis" in window;
+  var CHAVE_MODO_ATIVO = "tfd-voz-ativa";
 
   function elementoVisivel(el) {
     return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -49,9 +59,39 @@
     falar(textoLiteralDaPagina());
   }
 
+  function modoAtivo() {
+    return localStorage.getItem(CHAVE_MODO_ATIVO) === "1";
+  }
+
+  function atualizarBotao(botao, ativo) {
+    botao.setAttribute("aria-pressed", ativo ? "true" : "false");
+    botao.classList.toggle("header__ouvir--ativo", ativo);
+    botao.setAttribute("aria-label", ativo ? "Desativar modo de voz" : "Ativar modo de voz");
+    botao.title = ativo
+      ? "Modo de voz ativado — cada página é lida automaticamente"
+      : "Modo de voz — lê as páginas em voz alta";
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var botao = document.getElementById("botao-ouvir-pagina");
     if (!botao || !SUPORTADO) return;
-    botao.addEventListener("click", ouvirPaginaAtual);
+
+    var ativo = modoAtivo();
+    atualizarBotao(botao, ativo);
+    if (ativo) {
+      // pequeno atraso para o conteúdo da página terminar de renderizar
+      window.setTimeout(ouvirPaginaAtual, 400);
+    }
+
+    botao.addEventListener("click", function () {
+      ativo = !ativo;
+      localStorage.setItem(CHAVE_MODO_ATIVO, ativo ? "1" : "0");
+      atualizarBotao(botao, ativo);
+      if (ativo) {
+        ouvirPaginaAtual();
+      } else {
+        window.speechSynthesis.cancel();
+      }
+    });
   });
 })();

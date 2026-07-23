@@ -193,7 +193,7 @@ CELERY_BEAT_SCHEDULE = {
 # IA — Assistente (Fase 7). Chave jamais exposta ao frontend.
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
-GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-2.0-flash")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-flash-latest")
 
 # ---------------------------------------------------------------------------
 # Integração e-SUS APS (Fase 10). Sem ESUS_API_URL configurado, o envio

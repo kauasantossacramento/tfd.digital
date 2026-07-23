@@ -15,7 +15,7 @@ class AssistenteChatView(View):
     def post(self, request):
         try:
             dados = json.loads(request.body or "{}")
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, UnicodeDecodeError):
             return JsonResponse({"erro": "Corpo inválido."}, status=400)
 
         pergunta = (dados.get("pergunta") or "").strip()
