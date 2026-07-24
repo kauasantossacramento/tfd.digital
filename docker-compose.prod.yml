@@ -33,7 +33,7 @@ services:
       retries: 10
 
   app:
-    image: ${IMAGEM_TFD:-ghcr.io/kstec/tfd-digital}:${APP_VERSION:-latest}
+    image: ${IMAGEM_TFD:-ghcr.io/kauasantossacramento/tfd-digital}:${APP_VERSION:-latest}
     restart: unless-stopped
     command: >
       sh -c "python manage.py migrate --noinput &&
@@ -48,7 +48,7 @@ services:
         condition: service_healthy
 
   celery:
-    image: ${IMAGEM_TFD:-ghcr.io/kstec/tfd-digital}:${APP_VERSION:-latest}
+    image: ${IMAGEM_TFD:-ghcr.io/kauasantossacramento/tfd-digital}:${APP_VERSION:-latest}
     restart: unless-stopped
     command: celery -A config worker -l info --concurrency=2
     env_file: .env
@@ -61,7 +61,7 @@ services:
         condition: service_healthy
 
   celery-beat:
-    image: ${IMAGEM_TFD:-ghcr.io/kstec/tfd-digital}:${APP_VERSION:-latest}
+    image: ${IMAGEM_TFD:-ghcr.io/kauasantossacramento/tfd-digital}:${APP_VERSION:-latest}
     restart: unless-stopped
     command: celery -A config beat -l info
     env_file: .env
