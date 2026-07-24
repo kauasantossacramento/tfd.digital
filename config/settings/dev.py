@@ -2,6 +2,13 @@ from .base import *  # noqa: F401,F403
 
 DEBUG = True
 
+# django-extensions só em dev: dá o comando `runserver_plus`, que serve
+# HTTPS de verdade com um certificado já pronto (--cert-file/--key-file) —
+# usado para testar a intranet local por HTTPS (mkcert), sem precisar de
+# nginx/proxy reverso só para isso. Nunca entra em produção (settings/prod.py
+# não importa daqui).
+INSTALLED_APPS += ["django_extensions"]  # noqa: F405
+
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Em dev sem Redis, tarefas Celery rodam de forma síncrona no processo web.

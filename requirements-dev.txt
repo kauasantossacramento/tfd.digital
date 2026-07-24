@@ -1,3 +1,7 @@
 # Dependências só de desenvolvimento/CI — nunca instaladas na imagem de produção.
 -r requirements.txt
 ruff~=0.8
+
+# runserver_plus (HTTPS local com certificado mkcert, para testar a intranet)
+django-extensions~=4.1
+Werkzeug~=3.1
