@@ -69,4 +69,22 @@
         .catch(function () { /* sem internet: preenchimento manual continua possível */ });
     });
   }
+
+  /* ---------------- Upload de documentos: mostra o nome do arquivo escolhido ---------------- */
+  document.querySelectorAll(".upload-documento input[type=file]").forEach(function (campo) {
+    var dica = campo.closest(".upload-documento").querySelector("[data-upload-dica]");
+    var nome = campo.closest(".upload-documento").querySelector("[data-upload-nome]");
+    if (!dica || !nome) return;
+    var dicaOriginal = dica.textContent;
+    campo.addEventListener("change", function () {
+      if (campo.files && campo.files[0]) {
+        nome.textContent = campo.files[0].name;
+        nome.hidden = false;
+        dica.textContent = "Toque para trocar o arquivo";
+      } else {
+        nome.hidden = true;
+        dica.textContent = dicaOriginal;
+      }
+    });
+  });
 })();

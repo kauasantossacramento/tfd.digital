@@ -17,3 +17,43 @@
     </div>
   {% endif %}
 {% endblock %}
+
+{% block campos %}
+  <div class="grade-uploads">
+    <div class="campo{% if form.documento_identidade.errors %} campo--erro{% endif %}">
+      <label class="upload-documento{% if paciente.documento_identidade %} upload-documento--enviado{% endif %}"
+             for="{{ form.documento_identidade.id_for_label }}">
+        {{ form.documento_identidade }}
+        <svg class="upload-documento__icone" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+          <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        <span class="upload-documento__titulo">RG, CNH ou Certidão de Nascimento</span>
+        <span class="upload-documento__dica" data-upload-dica>
+          {% if paciente.documento_identidade %}Enviado — toque para trocar{% else %}Toque para tirar foto ou escolher arquivo{% endif %}
+        </span>
+        <span class="upload-documento__nome-arquivo" data-upload-nome hidden></span>
+      </label>
+      {% if form.documento_identidade.help_text %}<small>{{ form.documento_identidade.help_text }}</small>{% endif %}
+      {% for erro in form.documento_identidade.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+
+    <div class="campo{% if form.comprovante_residencia.errors %} campo--erro{% endif %}">
+      <label class="upload-documento{% if paciente.comprovante_residencia %} upload-documento--enviado{% endif %}"
+             for="{{ form.comprovante_residencia.id_for_label }}">
+        {{ form.comprovante_residencia }}
+        <svg class="upload-documento__icone" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+          <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        <span class="upload-documento__titulo">Comprovante de residência</span>
+        <span class="upload-documento__dica" data-upload-dica>
+          {% if paciente.comprovante_residencia %}Enviado — toque para trocar{% else %}Toque para tirar foto ou escolher arquivo{% endif %}
+        </span>
+        <span class="upload-documento__nome-arquivo" data-upload-nome hidden></span>
+      </label>
+      {% if form.comprovante_residencia.help_text %}<small>{{ form.comprovante_residencia.help_text }}</small>{% endif %}
+      {% for erro in form.comprovante_residencia.errors %}<span class="campo__erro" role="alert">{{ erro }}</span>{% endfor %}
+    </div>
+  </div>
+{% endblock %}

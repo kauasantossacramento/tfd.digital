@@ -91,9 +91,14 @@ document.addEventListener("alpine:init", function () {
           this.perguntaPorVoz = true;
           this.enviar();
         };
-        reconhecimento.onerror = () => {
+        reconhecimento.onerror = (evento) => {
           this.ouvindo = false;
           this._reconhecimentoAtual = null;
+          if (evento.error === "no-speech" || evento.error === "aborted") return;
+          const mensagem = evento.error === "not-allowed" || evento.error === "service-not-allowed"
+            ? "Não consegui usar o microfone. Seu navegador pode exigir uma conexão segura (https) para isso, ou o acesso ao microfone precisa ser permitido nas configurações do site."
+            : "Não consegui ouvir agora. Tente de novo ou digite sua pergunta.";
+          this.mensagens.push({ autor: "assistente", texto: mensagem });
         };
         reconhecimento.onend = () => {
           this.ouvindo = false;

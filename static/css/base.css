@@ -725,6 +725,72 @@ a { color: var(--cor-secundaria); }
 .formulario small { color: var(--cor-texto-suave); display: block; margin-top: 0.25rem; }
 .campo--erro input { border-color: var(--cor-erro); }
 .campo__erro { color: var(--cor-erro); font-size: 0.9rem; display: block; margin-top: 0.25rem; }
+
+/* --------------------------------------------------------------------------
+   Upload de documentos — cartão-dropzone (etapa "Seus documentos")
+   -------------------------------------------------------------------------- */
+.grade-uploads {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+@media (min-width: 480px) {
+  .grade-uploads { grid-template-columns: 1fr 1fr; }
+}
+.upload-documento {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  border: 2px dashed #C7CCD1;
+  border-radius: var(--raio-borda);
+  background: var(--cor-branco);
+  transition: border-color var(--duracao-rapida) ease, background-color var(--duracao-rapida) ease;
+}
+.upload-documento:hover, .upload-documento:focus-within {
+  border-color: var(--cor-secundaria);
+  background: color-mix(in srgb, var(--cor-secundaria) 5%, transparent);
+}
+.upload-documento input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-documento__icone {
+  color: var(--cor-texto-suave);
+  margin-bottom: 0.5rem;
+}
+.upload-documento__titulo {
+  display: block;
+  font-weight: 600;
+  color: var(--cor-texto);
+  margin-bottom: 0.2rem;
+}
+.upload-documento__dica {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+.upload-documento__nome-arquivo {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cor-secundaria);
+  word-break: break-all;
+}
+.upload-documento--enviado {
+  border-style: solid;
+  border-color: var(--cor-sucesso);
+  background: color-mix(in srgb, var(--cor-sucesso) 6%, transparent);
+}
+.upload-documento--enviado .upload-documento__icone { color: var(--cor-sucesso); }
+.campo--erro .upload-documento { border-color: var(--cor-erro); }
 .preview-institucional__imagem {
   display: block;
   max-width: 160px;
@@ -861,29 +927,30 @@ a { color: var(--cor-secundaria); }
 .onboarding-bloco { padding-top: 0.25rem; }
 .onboarding-link-secundario { text-align: center; margin-bottom: 0; }
 
-/* Ilustração animada de um atendente, dentro do cabeçalho do cartão do
-   fluxo "Começar" (ao lado do título, mesmo fundo verde institucional) */
-.comecar__cabecalho {
+/* Ilustração animada de um atendente, dentro do cabeçalho do cartão —
+   reutilizada em qualquer tela de entrada (Começar, Entrar, Solicitar...),
+   sempre ao lado do título, no mesmo fundo verde institucional */
+.cabecalho__com-ilustracao {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
-.comecar__ilustracao {
+.cabecalho__ilustracao {
   width: 56px;
   flex-shrink: 0;
 }
-.comecar__ilustracao svg { display: block; width: 100%; height: auto; }
-.comecar__ilustracao-atendente {
+.cabecalho__ilustracao svg { display: block; width: 100%; height: auto; }
+.cabecalho__ilustracao-atendente {
   transform-origin: 32px 64px;
-  animation: comecar-respirar 2.6s ease-in-out infinite;
+  animation: cabecalho-respirar 2.6s ease-in-out infinite;
 }
-@keyframes comecar-respirar {
+@keyframes cabecalho-respirar {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-2px) scale(1.03); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .comecar__ilustracao-atendente { animation: none; }
+  .cabecalho__ilustracao-atendente { animation: none; }
 }
 
 /* --------------------------------------------------------------------------

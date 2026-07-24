@@ -45,7 +45,20 @@
   function textoLiteralDaPagina() {
     var conteudo = document.getElementById("conteudo");
     if (!conteudo) return "";
-    return conteudo.innerText.replace(/\s+/g, " ").trim();
+    // Lê bloco por bloco (título, parágrafo, item de lista...) em vez do
+    // innerText inteiro — assim cada seção vira uma "frase" própria, com
+    // pausa no fim, ao invés de tudo virar um texto corrido sem respiro.
+    var blocos = conteudo.querySelectorAll("h1, h2, h3, h4, p, li, blockquote, figcaption, td, th, label");
+    var partes = [];
+    blocos.forEach(function (bloco) {
+      if (!elementoVisivel(bloco)) return;
+      var texto = bloco.innerText.trim().replace(/\s+/g, " ");
+      if (texto) partes.push(/[.!?:;]$/.test(texto) ? texto : texto + ".");
+    });
+    if (partes.length === 0) {
+      return conteudo.innerText.replace(/\s+/g, " ").trim();
+    }
+    return partes.join(" ");
   }
 
   function vozPortuguesaPreferida() {
@@ -62,7 +75,7 @@
     window.speechSynthesis.cancel();
     var fala = new SpeechSynthesisUtterance(texto);
     fala.lang = "pt-BR";
-    fala.rate = 1.35;
+    fala.rate = 1.2;
     // sem uma voz pt-BR explícita, alguns navegadores caem para uma voz em
     // outro idioma "lendo" o texto foneticamente errado (acentos somem,
     // leitura fica embaralhada) — escolher a voz certa corrige isso.

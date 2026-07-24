@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cadastro concluído — {{ config.nome_programa }}{% endblock %}
+
+{% block conteudo %}
+  <section class="secao">
+    <div class="container" style="max-width:480px">
+      <div class="cartao cartao--entrada">
+        <div class="cartao__cabecalho cabecalho__com-ilustracao">
+          <div>
+            <h2>Cadastro concluído! ✓</h2>
+            <p>Agora você já pode pedir seu Tratamento Fora de Domicílio.</p>
+          </div>
+          {% include "components/ilustracao_atendente.html" %}
+        </div>
+        <div class="cartao__corpo" style="text-align:center">
+          <p>Quer aproveitar e já fazer sua solicitação de TFD agora, ou prefere ver seu painel primeiro?</p>
+          <div class="wizard-acoes" style="margin-top:1.25rem">
+            <a class="botao botao--contorno botao--largo" href="{% url 'painel_paciente' %}">Ver meu painel</a>
+            <a class="botao botao--primario botao--largo" href="{% url 'solicitacao_nova' %}">Solicitar meu TFD agora</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

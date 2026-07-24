@@ -28,3 +28,8 @@ celerybeat-schedule*
 
 # TLS (Fase 11) — certificados reais nunca vão pro repositório
 nginx/certs/*.pem
+
+# Certificados mkcert gerados localmente para testar a intranet por HTTPS
+# (contêm chave privada — nunca comitar, são específicos de cada máquina/IP)
+*.pem
+*-key.pem

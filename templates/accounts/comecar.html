@@ -22,7 +22,7 @@
                else { passo = 1; }
              }
            ">
-        <div class="cartao__cabecalho comecar__cabecalho">
+        <div class="cartao__cabecalho cabecalho__com-ilustracao">
           <template x-if="passo === 1">
             <div>
               <h2>Vamos começar seu atendimento</h2>
@@ -35,17 +35,7 @@
               <p x-text="rotuloPasso2 === 'Entrar' ? 'Digite sua senha para continuar.' : 'Crie sua senha e conclua seu cadastro.'"></p>
             </div>
           </template>
-          <div class="comecar__ilustracao" aria-hidden="true">
-            <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
-              <g class="comecar__ilustracao-atendente">
-                <path d="M17 21a15 15 0 0 1 30 0" fill="none" stroke="var(--cor-branco)" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="17" cy="26" r="4" fill="var(--cor-branco)" fill-opacity="0.3" stroke="var(--cor-branco)" stroke-width="2"/>
-                <circle cx="47" cy="26" r="4" fill="var(--cor-branco)" fill-opacity="0.3" stroke="var(--cor-branco)" stroke-width="2"/>
-                <circle cx="32" cy="26" r="12" fill="var(--cor-branco)" fill-opacity="0.18" stroke="var(--cor-branco)" stroke-width="2.2"/>
-                <rect x="13" y="40" width="38" height="24" rx="12" fill="var(--cor-branco)" fill-opacity="0.22" stroke="var(--cor-branco)" stroke-width="2.2"/>
-              </g>
-            </svg>
-          </div>
+          {% include "components/ilustracao_atendente.html" %}
         </div>
         <div class="cartao__corpo">
           <nav class="stepper" aria-label="Progresso do início de atendimento">

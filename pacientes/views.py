@@ -37,6 +37,18 @@ class RetomadaCadastroView(LoginRequiredMixin, View):
         return redirect("wizard_etapa", etapa=paciente.rascunho_wizard_step)
 
 
+class CadastroConcluidoView(LoginRequiredMixin, View):
+    """Tela de transição logo após concluir o cadastro (seção 3.5): pergunta
+    se a pessoa quer aproveitar e já fazer a solicitação de TFD agora, ou
+    prefere ver o painel primeiro — nunca força, só oferece o caminho."""
+
+    def get(self, request):
+        paciente = wizard.obter_paciente(request.user)
+        if not paciente.cadastro_completo:
+            return redirect("cadastro_paciente")
+        return render(request, "pacientes/cadastro_concluido.html")
+
+
 class WizardEtapaView(LoginRequiredMixin, View):
     """Uma tela por etapa, com salvamento de rascunho a cada 'Próximo' (seção 3.5)."""
 
@@ -60,8 +72,7 @@ class WizardEtapaView(LoginRequiredMixin, View):
         if etapa == ETAPA_REVISAO:
             ok, pendencias = wizard.concluir_cadastro(paciente)
             if ok:
-                messages.success(request, "Cadastro concluído! Agora você já pode solicitar seu TFD.")
-                return redirect("painel_paciente")
+                return redirect("cadastro_concluido")
             messages.error(
                 request,
                 "Ainda falta completar: " + ", ".join(pendencias) + ". Toque no bloco para corrigir.",

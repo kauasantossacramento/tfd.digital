@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from .models import Paciente
 
@@ -106,7 +107,7 @@ class WizardTests(TestCase):
             "comprovante_residencia": arquivo_fake("conta.pdf"),
         })
         resposta = self.client.post("/cadastro-paciente/etapa/5/")
-        self.assertRedirects(resposta, "/painel/")
+        self.assertRedirects(resposta, "/cadastro-paciente/concluido/")
         paciente = Paciente.objects.get(usuario=self.usuario)
         self.assertTrue(paciente.cadastro_completo)
         self.assertEqual(paciente.nome_completo, "Maria da Silva")
@@ -115,6 +116,19 @@ class WizardTests(TestCase):
         # nascida em 1950 → idosa → acompanhante garantido por lei
         self.assertTrue(paciente.eh_idoso)
         self.assertTrue(paciente.acompanhante_obrigatorio)
+
+    def test_tela_de_concluido_oferece_solicitar_ou_ver_painel(self):
+        Paciente.objects.create(
+            usuario=self.usuario, nome_completo="Maria da Silva", cadastro_completo=True,
+        )
+        resposta = self.client.get("/cadastro-paciente/concluido/")
+        self.assertContains(resposta, "Cadastro concluído")
+        self.assertContains(resposta, reverse("solicitacao_nova"))
+        self.assertContains(resposta, reverse("painel_paciente"))
+
+    def test_tela_de_concluido_exige_cadastro_completo(self):
+        resposta = self.client.get("/cadastro-paciente/concluido/")
+        self.assertRedirects(resposta, "/cadastro-paciente/")
 
     def test_concluir_sem_documentos_aponta_pendencia(self):
         self.client.post("/cadastro-paciente/etapa/1/", DADOS_ETAPA_1)
