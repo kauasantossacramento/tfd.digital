@@ -80,8 +80,10 @@ class EtapaSUSForm(forms.Form):
     titulo = "Seus dados do SUS"
     cartao_sus = forms.CharField(
         label="Número do Cartão SUS (CNS)",
+        required=False,
         widget=forms.TextInput(attrs={"inputmode": "numeric",
                                       "placeholder": "15 números"}),
+        help_text="Não sabe o número agora? Pode deixar em branco e enviar depois — isso não trava o resto do seu cadastro.",
     )
     eh_pcd = forms.BooleanField(
         label="Sou pessoa com deficiência (PCD)", required=False,
@@ -90,6 +92,8 @@ class EtapaSUSForm(forms.Form):
 
     def clean_cartao_sus(self):
         cns = re.sub(r"\D", "", self.cleaned_data["cartao_sus"])
+        if not cns:
+            return ""
         validar_cns(cns)
         return cns
 

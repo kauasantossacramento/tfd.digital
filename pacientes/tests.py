@@ -80,6 +80,15 @@ class WizardTests(TestCase):
         )
         self.assertContains(resposta, "inválido")
 
+    def test_cns_em_branco_nao_trava_o_cadastro(self):
+        """Quem não sabe o número do Cartão SUS agora pode deixar em
+        branco e continuar — o roteiro de voz da etapa promete isso
+        explicitamente (ia_assistente/prompts.py, "cadastro:3")."""
+        self.client.post("/cadastro-paciente/etapa/1/", DADOS_ETAPA_1)
+        self.client.post("/cadastro-paciente/etapa/2/", DADOS_ETAPA_2)
+        resposta = self.client.post("/cadastro-paciente/etapa/3/", {"cartao_sus": ""})
+        self.assertRedirects(resposta, "/cadastro-paciente/etapa/4/")
+
     def test_recomecar_zera_rascunho(self):
         self.client.post("/cadastro-paciente/etapa/1/", DADOS_ETAPA_1)
         self.client.post("/cadastro-paciente/", {"acao": "recomecar"})
